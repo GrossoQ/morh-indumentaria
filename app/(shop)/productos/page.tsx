@@ -1,0 +1,94 @@
+// app/(shop)/productos/page.tsx
+import { prisma } from "@/lib/prisma";
+import { ProductCard } from "@/components/shop/product-card";
+import { Filters } from "@/components/shop/filters";
+import { Prisma } from "@prisma/client";
+
+type SearchParams = {
+  genero?: string;
+  talle?: string;
+  tela?: string;
+  tipo?: string; // <-- Nuevo filtro (JACKET, PANTS, CAP)
+  q?: string;
+};
+
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const where: Prisma.ProductWhereInput = {
+    status: "ACTIVE",
+  };
+
+  if (searchParams.genero) {
+    where.gender = searchParams.genero as any;
+  }
+  if (searchParams.tela) {
+    where.fabric = { contains: searchParams.tela, mode: "insensitive" };
+  }
+  
+  // Filtro por Tipo de Prenda
+  if (searchParams.tipo) {
+    where.garmentType = searchParams.tipo as any;
+  }
+
+  // Buscador
+  if (searchParams.q) {
+    where.OR = [
+      { name: { contains: searchParams.q, mode: "insensitive" } },
+      { description: { contains: searchParams.q, mode: "insensitive" } },
+      { line: { contains: searchParams.q, mode: "insensitive" } },
+    ];
+  }
+
+  if (searchParams.talle) {
+    where.variants = {
+      some: {
+        size: searchParams.talle,
+        stock: { gt: 0 },
+      },
+    };
+  }
+
+  const products = await prisma.product.findMany({
+    where,
+    include: {
+      images: { take: 1, orderBy: { position: "asc" } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return (
+    <div className="container-page py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          {searchParams.q ? `Resultados para "${searchParams.q}"` : "Todos los productos"}
+        </h1>
+        <p className="text-gray-500 mt-1 dark:text-gray-400">
+          {products.length} {products.length === 1 ? "producto encontrado" : "productos encontrados"}
+        </p>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-8">
+        {/* Filtros Laterales */}
+        <Filters />
+
+        {/* Grilla de Productos */}
+        <div className="flex-1">
+          {products.length === 0 ? (
+            <div className="rounded-lg border-2 border-dashed border-gray-200 p-12 text-center dark:border-gray-800">
+              <p className="text-gray-500 dark:text-gray-400">No encontramos productos con esos filtros.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} isNew={false} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

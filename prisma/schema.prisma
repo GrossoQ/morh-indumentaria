@@ -1,0 +1,514 @@
+// prisma/schema.prisma
+// ============================================================
+// AMBOS MÉDICOS — E-commerce + Panel Admin
+// Stack: Next.js + Prisma + PostgreSQL
+// Precios en CENTAVOS (Int) para evitar errores de flotantes.
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Role {
+  ADMIN
+  SELLER      // vendedor: pedidos y stock
+  READONLY    // solo lectura
+  CUSTOMER
+}
+
+enum GarmentType {
+  JACKET   // chaqueta
+  PANTS    // pantalón
+  CAP      // cofia
+}
+
+enum Gender {
+  HOMBRE
+  MUJER
+  UNISEX
+}
+
+enum ProductStatus {
+  ACTIVE
+  HIDDEN
+}
+
+enum BundleType {
+  JACKET_PANTS   // chaqueta + pantalón (el más común)
+  FULL_SET       // chaqueta + pantalón + cofia
+}
+
+enum StockMovementType {
+  IN            // ingreso de mercadería
+  OUT           // salida manual
+  ADJUSTMENT    // ajuste
+  WASTE         // merma
+  RETURN        // devolución
+  SALE          // venta (confirmación de pago)
+  RESERVATION   // reserva temporal
+  RELEASE       // liberación de reserva
+}
+
+enum OrderStatus {
+  PENDING      // pendiente de pago
+  PAID         // pagado
+  PREPARING    // preparando
+  SHIPPED      // enviado
+  DELIVERED    // entregado
+  CANCELLED    // cancelado
+  REFUNDED     // reembolsado
+}
+
+enum PaymentMethod {
+  MERCADO_PAGO
+  TRANSFER
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REFUNDED
+}
+
+enum ShippingMethod {
+  CORREO_ARGENTINO
+  ANDREANI
+  PICKUP       // retiro en local
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+// ============================================================
+// USUARIOS
+// ============================================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  passwordHash  String?   // null si usa OAuth
+  phone         String?
+  role          Role      @default(CUSTOMER)
+  emailVerified DateTime?
+  image         String?
+
+  // Direcciones
+  addresses     Address[]
+  orders        Order[]
+
+  // Auditoría de stock
+  stockMovements StockMovement[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([role])
+}
+
+model Address {
+  id          String  @id @default(cuid())
+  userId      String
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  label       String? // "Casa", "Trabajo"
+  fullName    String
+  phone       String
+  street      String
+  number      String
+  apartment   String?
+  city        String
+  province    String
+  postalCode  String
+  isDefault   Boolean @default(false)
+
+  orders      Order[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ============================================================
+// CATÁLOGO
+// ============================================================
+
+/// Un modelo de ambo genera 3 Products (JACKET, PANTS, CAP) que comparten modelGroup.
+/// Así se pueden vender prendas sueltas y armar conjuntos.
+model Product {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  name          String
+  description   String        @db.Text
+  shortDesc     String?
+
+  /// Identificador del modelo de ambo al que pertenece esta prenda.
+  /// Ej: "classic-antifluido". Las 3 prendas del mismo modelo lo comparten.
+  modelGroup    String
+
+  garmentType   GarmentType
+  gender        Gender        @default(UNISEX)
+  fabric        String        // "Antifluido", "Spandex", "Arciel"...
+  line          String?       // marca/línea
+
+  status        ProductStatus @default(ACTIVE)
+
+  // Precio base de la prenda suelta (por si no hay variantes; igual cada variante manda)
+  basePrice     Int
+  installments  Int           @default(6)
+
+  // Imágenes: la primera es la principal
+  images        ProductImage[]
+
+  // Variantes (talle × color)
+  variants      Variant[]
+
+  // Relación con bundles donde participa esta prenda
+  bundleJackets Bundle[]      @relation("BundleJacket")
+  bundlePants   Bundle[]      @relation("BundlePants")
+  bundleCaps    Bundle[]      @relation("BundleCap")
+
+  // SEO
+  metaTitle     String?
+  metaDescription String?
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([modelGroup, garmentType]) // un solo Product por prenda dentro de un modelo
+  @@index([status])
+  @@index([garmentType])
+  @@index([gender])
+  @@index([modelGroup])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  url       String
+  alt       String?
+  position  Int     @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([productId, position])
+}
+
+model Variant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  sku       String  @unique
+  size      String  // XS, S, M, L, XL, XXL, XXXL
+  color     String  // nombre o hex: "Blanco", "Celeste", "Verde quirúrgico"
+  colorHex  String? // para swatch visual
+
+  price     Int     // precio de lista de esta variante (centavos)
+
+  stock     Int     @default(0)   // stock físico
+  reserved  Int     @default(0)   // reservado temporalmente en checkouts activos
+  minStock  Int     @default(2)   // alerta de stock mínimo
+
+  // weight en gramos, útil para envío
+  weight    Int     @default(500)
+
+  active    Boolean @default(true)
+
+  orderItems      OrderItem[]
+  stockMovements  StockMovement[]
+  reservations    StockReservation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@index([size])
+  @@index([color])
+  @@index([sku])
+}
+
+// ============================================================
+// CONJUNTOS (BUNDLES)
+// ============================================================
+
+/// Un Bundle NO tiene stock propio. Se compone de los Products del mismo modelGroup.
+/// El precio se calcula en runtime: sum(variant.price de cada prenda) * (1 - discountPct/100)
+model Bundle {
+  id          String     @id @default(cuid())
+
+  type        BundleType
+
+  // Productos que lo componen (todos del mismo modelGroup)
+  jacketId    String
+  jacket      Product    @relation("BundleJacket", fields: [jacketId], references: [id], onDelete: Cascade)
+  pantsId     String
+  pants       Product    @relation("BundlePants", fields: [pantsId], references: [id], onDelete: Cascade)
+  capId       String?    // null si type = JACKET_PANTS
+  cap         Product?   @relation("BundleCap", fields: [capId], references: [id], onDelete: SetNull)
+
+  // Descuento configurable (ej: 10 = 10% off sobre la suma)
+  discountPct Int        @default(10)
+
+  active      Boolean    @default(true)
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@unique([jacketId, pantsId, type])
+  @@index([type])
+  @@index([active])
+}
+
+// ============================================================
+// CARRITO (opcional: persistimos para invitados y logueados)
+// ============================================================
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String?
+  sessionId String?    @unique // para invitados (cookie)
+  items     CartItem[]
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String  @id @default(cuid())
+  cartId    String
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  // Si es prenda suelta:
+  variantId String?
+  // Si es conjunto: guardamos los 3 variantId elegidos + el bundleId
+  bundleId      String?
+  jacketVariantId String?
+  pantsVariantId  String?
+  capVariantId    String?
+
+  quantity  Int     @default(1)
+
+  createdAt DateTime @default(now())
+
+  @@index([cartId])
+}
+
+// ============================================================
+// PEDIDOS
+// ============================================================
+
+model Order {
+  id            String        @id @default(cuid())
+  orderNumber   String        @unique // ej: "AMB-2025-000123"
+
+  // Cliente: user logueado o null si es invitado
+  userId        String?
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestEmail    String?
+  guestName     String?
+  guestPhone    String?
+
+  status        OrderStatus   @default(PENDING)
+
+  // Dirección de envío (snapshot, no FK — por si el cliente edita después)
+  shippingAddressId String?
+  shippingAddress   Address?  @relation(fields: [shippingAddressId], references: [id], onDelete: SetNull)
+  shippingSnapshot  Json?     // {fullName, phone, street, number, city, province, postalCode}
+  shippingMethod    ShippingMethod @default(PICKUP)
+  shippingCost      Int       @default(0) // centavos
+
+  // Pago
+  paymentMethod     PaymentMethod
+  paymentStatus     PaymentStatus @default(PENDING)
+  paymentId         String?     // ID de Mercado Pago
+  paymentRef        String?     // referencia externa
+
+  // Cupón
+  couponId          String?
+  coupon            Coupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  // Totales (snapshot al momento del pedido)
+  subtotal          Int
+  discount          Int       @default(0)
+  total             Int
+
+  notes             String?   @db.Text
+  trackingNumber    String?
+
+  items             OrderItem[]
+  stockMovements    StockMovement[]
+
+  paidAt            DateTime?
+  shippedAt         DateTime?
+  deliveredAt       DateTime?
+  cancelledAt       DateTime?
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // Variante vendida (para descontar stock y trazabilidad)
+  variantId   String?
+  variant     Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  // Snapshot completo (para remito aunque cambie el catálogo)
+  productName String
+  sku         String
+  size        String
+  color       String
+  garmentType GarmentType
+  imageUrl    String?
+
+  // Si vino de un conjunto, qué tipo. Si es prenda suelta, null.
+  bundleType  BundleType?
+
+  unitPrice   Int     // centavos
+  quantity    Int
+  subtotal    Int
+
+  createdAt   DateTime @default(now())
+
+  @@index([orderId])
+  @@index([variantId])
+}
+
+// ============================================================
+// STOCK
+// ============================================================
+
+/// Ledger inmutable de movimientos de stock.
+/// El campo Variant.stock es la fuente "cacheada"; este ledger audita.
+model StockMovement {
+  id          String            @id @default(cuid())
+
+  variantId   String
+  variant     Variant           @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  type        StockMovementType
+  quantity    Int               // positivo o negativo según type
+  reason      String?           // motivo libre (ej: "Ingreso proveedor X")
+  note        String?           @db.Text
+
+  // Referencias opcionales
+  orderId     String?
+  order       Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  userId      String?           // quién lo hizo (admin)
+  user        User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // snapshot del stock después del movimiento (para auditoría rápida)
+  stockAfter  Int
+
+  createdAt   DateTime          @default(now())
+
+  @@index([variantId, createdAt])
+  @@index([type])
+  @@index([orderId])
+}
+
+/// Reservas temporales (15 min) durante el checkout.
+/// Job/cron libera las expiradas y suma de vuelta a `reserved`.
+model StockReservation {
+  id          String   @id @default(cuid())
+  variantId   String
+  variant     Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  quantity    Int
+  sessionId   String   // identifica el checkout
+  orderId     String?  // se setea si el checkout se completa
+
+  expiresAt   DateTime
+  releasedAt  DateTime?  // null = activa
+
+  createdAt   DateTime @default(now())
+
+  @@index([variantId, releasedAt])
+  @@index([expiresAt])
+  @@index([sessionId])
+}
+
+// ============================================================
+// CUPONES Y PROMOS
+// ============================================================
+
+model Coupon {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  type        CouponType
+  value       Int        // % o centavos según type
+
+  minSubtotal Int?       // mínimo de compra para aplicar
+
+  active      Boolean    @default(true)
+
+  startsAt    DateTime?
+  expiresAt   DateTime?
+
+  maxUses     Int?       // null = ilimitado
+  usedCount   Int        @default(0)
+
+  orders      Order[]
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([code])
+  @@index([active])
+}
+
+// ============================================================
+// CONFIGURACIÓN DEL NEGOCIO
+// ============================================================
+
+/// Settings globales editables desde /admin/configuracion
+model StoreSettings {
+  id                    String  @id @default("singleton")
+  businessName          String  @default("Ambos Médicos")
+  businessEmail         String  @default("hola@ambosmedicos.com.ar")
+  businessPhone        String  @default("+54 9 11 0000-0000")
+  whatsappNumber        String  @default("5491100000000")
+
+  // Descuento por transferencia (%)
+  transferDiscountPct   Int     @default(10)
+
+  // Envío
+  freeShippingThreshold Int?    // centavos; null = sin envío gratis automático
+  pickupAddress         String?
+
+  // Cuotas
+  defaultInstallments   Int     @default(6)
+
+  // Textos legales
+  legalTerms            String? @db.Text
+  legalReturns          String? @db.Text
+
+  updatedAt             DateTime @updatedAt
+}
