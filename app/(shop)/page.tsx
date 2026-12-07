@@ -45,12 +45,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-            {/* Categorías Rápidas */}
+      {/* Categorías Rápidas */}
       <section className="container-page py-16">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
-            { label: "Mujer", href: "/productos?genero=mujer", color: "bg-pink-100 text-pink-800 dark:bg-pink-950/30 dark:text-pink-300 dark:border dark:border-pink-900" },
-            { label: "Hombre", href: "/productos?genero=hombre", color: "bg-blue-100 text-blue-800 dark:bg-blue-950/30 dark:text-blue-300 dark:border dark:border-blue-900" },
+            { label: "Femenino", href: "/productos?genero=mujer", color: "bg-pink-100 text-pink-800 dark:bg-pink-950/30 dark:text-pink-300 dark:border dark:border-pink-900" },
+            { label: "Masculino", href: "/productos?genero=hombre", color: "bg-blue-100 text-blue-800 dark:bg-blue-950/30 dark:text-blue-300 dark:border dark:border-blue-900" },
             { label: "Unisex", href: "/productos?genero=unisex", color: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 dark:border dark:border-gray-700" },
             { label: "Ofertas", href: "/productos?oferta=true", color: "bg-accent-100 text-accent-800 dark:bg-accent-950/30 dark:text-accent-300 dark:border dark:border-accent-900" },
           ].map((cat) => (

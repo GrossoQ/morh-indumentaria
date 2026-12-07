@@ -85,8 +85,8 @@ export function ProductForm({ initialData }: { initialData?: any }) {
         status,
         variants: finalVariants.map(v => ({
           size: v.size,
-          color: v.color,
-          sku: v.sku || `${slug}-${v.size}-${v.color.replace(/\s+/g, '')}`.toUpperCase(),
+          color: v.color || "Único", // Si el color está vacío, guarda "Único"
+          sku: v.sku || `${slug}-${v.size}-${(v.color || "unico").replace(/\s+/g, '')}`.toUpperCase(),
           stock: Number(v.stock),
         })),
       };
@@ -223,13 +223,15 @@ export function ProductForm({ initialData }: { initialData?: any }) {
               <div className="flex-1">
                 <label className="text-xs text-gray-500 dark:text-gray-400">Talle</label>
                 <select value={v.size} onChange={e => updateVariant(index, "size", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white">
-                  {["XS", "S", "M", "L", "XL", "XXL", "XXXL", "Único"].map(s => <option key={s} value={s}>{s}</option>)}
+                  {["S", "M", "L", "XL", "XXL", "Único"].map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
-              <div className="flex-1">
-                <label className="text-xs text-gray-500 dark:text-gray-400">Color</label>
-                <input type="text" value={v.color} onChange={e => updateVariant(index, "color", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" />
-              </div>
+              {(garmentType === "PANTS" || garmentType === "CAP") && (
+                <div className="flex-1">
+                  <label className="text-xs text-gray-500 dark:text-gray-400">Color</label>
+                  <input type="text" value={v.color} onChange={e => updateVariant(index, "color", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" />
+                </div>
+              )}
               <div className="flex-1">
                 <label className="text-xs text-gray-500 dark:text-gray-400">SKU (opcional)</label>
                 <input type="text" value={v.sku} onChange={e => updateVariant(index, "sku", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" placeholder="Autogenerado" />

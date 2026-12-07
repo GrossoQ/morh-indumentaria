@@ -35,11 +35,27 @@ export default async function ProductsPage({
 
   // Buscador
   if (searchParams.q) {
-    where.OR = [
-      { name: { contains: searchParams.q, mode: "insensitive" } },
-      { description: { contains: searchParams.q, mode: "insensitive" } },
-      { line: { contains: searchParams.q, mode: "insensitive" } },
-    ];
+    const query = searchParams.q.toLowerCase().trim();
+    
+    // Si el cliente busca "chaqueta" o "jacket", filtramos por garmentType
+    const isJacketSearch = query.includes("chaqueta") || query.includes("jacket");
+    const isPantsSearch = query.includes("pantalon") || query.includes("pantalón") || query.includes("pants");
+    const isCapSearch = query.includes("cofia") || query.includes("cap");
+    
+    if (isJacketSearch) {
+      where.garmentType = "JACKET";
+    } else if (isPantsSearch) {
+      where.garmentType = "PANTS";
+    } else if (isCapSearch) {
+      where.garmentType = "CAP";
+    } else {
+      // Si no es una búsqueda por tipo, buscamos por nombre o descripción
+      where.OR = [
+        { name: { contains: searchParams.q, mode: "insensitive" } },
+        { description: { contains: searchParams.q, mode: "insensitive" } },
+        { line: { contains: searchParams.q, mode: "insensitive" } },
+      ];
+    }
   }
 
   if (searchParams.talle) {

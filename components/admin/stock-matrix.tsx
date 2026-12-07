@@ -13,7 +13,7 @@ type Variant = {
   stock: number;
 };
 
-const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+const SIZES = ["S", "M", "L", "XL", "XXL"];
 
 export function StockMatrix({ 
   productId, 

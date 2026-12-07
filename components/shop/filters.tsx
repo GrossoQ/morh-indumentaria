@@ -6,18 +6,20 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 
-const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+// Solo talles del S al XXL
+const SIZES = ["S", "M", "L", "XL", "XXL"];
+// Género simple
 const GENDERS = [
   { label: "Mujer", value: "MUJER" },
   { label: "Hombre", value: "HOMBRE" },
   { label: "Unisex", value: "UNISEX" },
 ];
+// Tipo de prenda
 const GARMENTS = [
   { label: "Chaquetas", value: "JACKET" },
   { label: "Pantalones", value: "PANTS" },
   { label: "Cofias", value: "CAP" },
 ];
-const FABRICS = ["Antifluido", "Spandex", "Arciel", "Algodón"];
 
 export function Filters() {
   const router = useRouter();
@@ -43,7 +45,6 @@ export function Filters() {
 
   const currentGender = searchParams.get("genero");
   const currentSize = searchParams.get("talle");
-  const currentFabric = searchParams.get("tela");
   const currentGarment = searchParams.get("tipo");
 
   return (
@@ -90,7 +91,7 @@ export function Filters() {
           </div>
         </div>
 
-        {/* Filtro Género */}
+        {/* Filtro Género (Simplificado) */}
         <div>
           <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Género</h3>
           <div className="space-y-2">
@@ -109,7 +110,7 @@ export function Filters() {
           </div>
         </div>
 
-        {/* Filtro Talle */}
+        {/* Filtro Talle (Solo S a XXL) */}
         <div>
           <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Talle</h3>
           <div className="flex flex-wrap gap-2">
@@ -125,25 +126,6 @@ export function Filters() {
               >
                 {size}
               </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Filtro Tela */}
-        <div>
-          <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Tela</h3>
-          <div className="space-y-2">
-            {FABRICS.map((fabric) => (
-              <label key={fabric} className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="tela"
-                  checked={currentFabric === fabric}
-                  onChange={() => updateFilter("tela", currentFabric === fabric ? null : fabric)}
-                  className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
-                />
-                <span className="text-sm text-gray-700 dark:text-gray-300">{fabric}</span>
-              </label>
             ))}
           </div>
         </div>

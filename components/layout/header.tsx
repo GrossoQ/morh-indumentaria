@@ -23,6 +23,15 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:border-gray-800 dark:bg-gray-950/95 dark:supports-[backdrop-filter]:bg-gray-950/80">
       <div className="container-page flex h-20 items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <span className="h-9 w-9 rounded-full overflow-hidden bg-white flex items-center justify-center shrink-0">
+            <img
+              src="/logo-morh.jpg"
+              alt="Logo MORH Indumentaria"
+              className="h-full w-full object-cover scale-105"
+            />
+          </span>
+        </Link>
         <Link href="/" className="flex items-center gap-2">
           <span className="text-2xl font-black tracking-tighter text-brand-700 dark:text-brand-400">
             MORH Indumentaria
