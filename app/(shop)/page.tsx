@@ -27,12 +27,16 @@ export default async function HomePage() {
             <p className="mt-6 text-lg text-gray-600 dark:text-gray-300">
               Ambos médicos, chaquetas y pantalones confeccionados con telas antifluido, spandex y arciel. Diseñados para tu confort.
             </p>
-            <div className="mt-8 flex gap-4">
+            <div className="mt-8 flex flex-wrap gap-4">
               <Link href="/productos">
-                <Button size="lg" variant="primary">Ver catálogo</Button>
+                <Button size="lg" variant="primary" className="shadow-lg shadow-accent-500/20 hover:shadow-accent-500/40 transition-all">
+                  Ver catálogo
+                </Button>
               </Link>
               <Link href="/productos?tipo=conjunto">
-                <Button size="lg" variant="outline" className="dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">Ver conjuntos</Button>
+                <Button size="lg" variant="outline" className="border-gray-300 bg-white/50 backdrop-blur-sm hover:bg-white dark:border-gray-700 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800">
+                  Ver conjuntos
+                </Button>
               </Link>
             </div>
           </div>
@@ -49,12 +53,12 @@ export default async function HomePage() {
       <section className="container-page py-16">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
-            { label: "Femenino", href: "/productos?genero=mujer", color: "bg-pink-100 text-pink-800 dark:bg-pink-950/30 dark:text-pink-300 dark:border dark:border-pink-900" },
-            { label: "Masculino", href: "/productos?genero=hombre", color: "bg-blue-100 text-blue-800 dark:bg-blue-950/30 dark:text-blue-300 dark:border dark:border-blue-900" },
-            { label: "Unisex", href: "/productos?genero=unisex", color: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 dark:border dark:border-gray-700" },
-            { label: "Ofertas", href: "/productos?oferta=true", color: "bg-accent-100 text-accent-800 dark:bg-accent-950/30 dark:text-accent-300 dark:border dark:border-accent-900" },
+            { label: "Femenino", href: "/productos?genero=FEMENINO", color: "bg-pink-50 text-pink-700 hover:bg-pink-100 dark:bg-pink-950/30 dark:text-pink-300 dark:hover:bg-pink-900/50 dark:border dark:border-pink-900/50" },
+            { label: "Masculino", href: "/productos?genero=MASCULINO", color: "bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/30 dark:text-blue-300 dark:hover:bg-blue-900/50 dark:border dark:border-blue-900/50" },
+            { label: "Unisex", href: "/productos?genero=UNISEX", color: "bg-gray-50 text-gray-700 hover:bg-gray-100 dark:bg-gray-800/50 dark:text-gray-300 dark:hover:bg-gray-800 dark:border dark:border-gray-700" },
+            { label: "Ver todo", href: "/productos", color: "bg-accent-50 text-accent-700 hover:bg-accent-100 dark:bg-accent-950/30 dark:text-accent-300 dark:hover:bg-accent-900/50 dark:border dark:border-accent-900/50" },
           ].map((cat) => (
-            <Link key={cat.label} href={cat.href} className={`flex h-24 items-center justify-center rounded-xl font-bold ${cat.color} transition-transform hover:scale-105`}>
+            <Link key={cat.label} href={cat.href} className={`flex h-20 items-center justify-center rounded-xl font-bold transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${cat.color}`}>
               {cat.label}
             </Link>
           ))}

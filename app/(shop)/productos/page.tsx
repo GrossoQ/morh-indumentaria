@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 
 type SearchParams = {
   genero?: string;
+  sexo?: string;
   talle?: string;
   tela?: string;
   tipo?: string; // <-- Nuevo filtro (JACKET, PANTS, CAP)
@@ -22,7 +23,18 @@ export default async function ProductsPage({
   };
 
   if (searchParams.genero) {
-    where.gender = searchParams.genero as any;
+    where.gender = searchParams.genero as any; // Femenino, Masculino o Unisex
+  }
+  if (searchParams.sexo) {
+    // El sexo vive en la variante, así que filtramos los productos que tengan
+    // al menos una variante con ese sexo (HOMBRE o MUJER)
+    where.variants = {
+      ...(where.variants as any),
+      some: {
+        ...((where.variants as any)?.some || {}),
+        contextura: searchParams.sexo,
+      },
+    };
   }
   if (searchParams.tela) {
     where.fabric = { contains: searchParams.tela, mode: "insensitive" };

@@ -42,10 +42,12 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button variant="ghost" size="sm" className="hidden md:flex dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white">
-            <User className="mr-2 h-4 w-4" />
-            Mi Cuenta
-          </Button>
+          <Link href="/login">
+            <Button variant="ghost" size="sm" className="hidden md:flex dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white">
+              <User className="mr-2 h-4 w-4" />
+              Mi Cuenta
+            </Button>
+          </Link>
           
           <Button variant="primary" size="sm" className="relative" onClick={openCart}>
             <ShoppingCart className="mr-2 h-4 w-4" />

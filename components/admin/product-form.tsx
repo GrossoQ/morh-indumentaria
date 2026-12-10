@@ -1,7 +1,7 @@
 // components/admin/product-form.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
@@ -11,7 +11,8 @@ type VariantForm = {
   size: string;
   color: string;
   sku: string;
-  stock: number;
+  stock: string; // <-- CAMBIAR A STRING
+  contextura: string;
 };
 
 export function ProductForm({ initialData }: { initialData?: any }) {
@@ -22,9 +23,8 @@ export function ProductForm({ initialData }: { initialData?: any }) {
   const [description, setDescription] = useState(initialData?.description || "");
   const [garmentType, setGarmentType] = useState(initialData?.garmentType || "JACKET");
   const [gender, setGender] = useState(initialData?.gender || "UNISEX");
-  const [fabric, setFabric] = useState(initialData?.fabric || "Antifluido");
-  const [basePrice, setBasePrice] = useState(initialData?.basePrice || 0);
-  const [imageUrl, setImageUrl] = useState(initialData?.images?.[0]?.url || "");
+  const [fabric, setFabric] = useState(initialData?.fabric || "Microfibra");
+const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() || "");  const [imageUrl, setImageUrl] = useState(initialData?.images?.[0]?.url || "");
   const [status, setStatus] = useState(initialData?.status || "ACTIVE");
   const [loading, setLoading] = useState(false);
 
@@ -34,12 +34,28 @@ export function ProductForm({ initialData }: { initialData?: any }) {
       size: v.size,
       color: v.color,
       sku: v.sku,
-      stock: v.stock,
-    })) || [{ size: "M", color: "Blanco", sku: "", stock: 0 }]
+      stock: v.stock?.toString() || "0",
+      contextura: v.contextura || "MUJER",
+    })) || [{ size: "M", color: "Único", sku: "", stock: "0", contextura: "MUJER" }]
   );
 
+  // Si cambia el tipo de prenda, ajustamos la tela y el color por defecto
+  useEffect(() => {
+    if (garmentType === "JACKET") {
+      setFabric("Microfibra");
+    } else if (garmentType === "PANTS") {
+      setFabric("Arciel Rígido");
+    }
+  }, [garmentType]);
+
   const addVariant = () => {
-    setVariants([...variants, { size: "M", color: "Blanco", sku: "", stock: 0 }]);
+    setVariants([...variants, { 
+      size: "M", 
+      color: garmentType === "JACKET" ? "Único" : "Blanco", 
+      sku: "", 
+      stock: "0", 
+      contextura: "MUJER" // <-- Por defecto Mujer
+    }]);
   };
 
   const removeVariant = (index: number) => {
@@ -57,7 +73,6 @@ export function ProductForm({ initialData }: { initialData?: any }) {
     setLoading(true);
 
     try {
-      // Generamos el slug automáticamente desde el nombre
       const slug = name
         .toLowerCase()
         .normalize("NFD")
@@ -65,10 +80,9 @@ export function ProductForm({ initialData }: { initialData?: any }) {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)+/g, "");
 
-      // Si no hay variantes, creamos una por defecto
       let finalVariants = variants;
       if (variants.length === 0) {
-        finalVariants = [{ size: "Único", color: "Único", sku: `${slug}-unico`, stock: 0 }];
+        finalVariants = [{ size: "Único", color: "Único", sku: `${slug}-unico`, stock: 0, contextura: "MUJER" }];
       }
 
       const method = isEditing ? "PUT" : "POST";
@@ -80,14 +94,15 @@ export function ProductForm({ initialData }: { initialData?: any }) {
         garmentType,
         gender,
         fabric,
-        basePrice: Number(basePrice),
+        basePrice: Number(basePrice) || 0,
         imageUrl,
         status,
         variants: finalVariants.map(v => ({
           size: v.size,
-          color: v.color || "Único", // Si el color está vacío, guarda "Único"
+          color: v.color || "Único",
+          contextura: v.contextura || "MUJER",
           sku: v.sku || `${slug}-${v.size}-${(v.color || "unico").replace(/\s+/g, '')}`.toUpperCase(),
-          stock: Number(v.stock),
+          stock: Number(v.stock) || 0, // <-- Convertir a número
         })),
       };
 
@@ -111,6 +126,11 @@ export function ProductForm({ initialData }: { initialData?: any }) {
     }
   };
 
+  // Opciones de tela según el tipo de prenda
+  const fabricOptions = garmentType === "JACKET" 
+    ? ["Microfibra", "Arciel Rígido", "Arciel Expandex"]
+    : ["Arciel Rígido", "Arciel Expandex"];
+
   return (
     <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl">
       {/* Datos Básicos */}
@@ -131,24 +151,33 @@ export function ProductForm({ initialData }: { initialData?: any }) {
             <select value={garmentType} onChange={e => setGarmentType(e.target.value)} className="input mt-1">
               <option value="JACKET">Chaqueta (JACKET)</option>
               <option value="PANTS">Pantalón (PANTS)</option>
-              <option value="CAP">Cofia (CAP)</option>
             </select>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Género</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Estilo</label>
             <select value={gender} onChange={e => setGender(e.target.value)} className="input mt-1">
               <option value="UNISEX">Unisex</option>
-              <option value="MUJER">Mujer</option>
-              <option value="HOMBRE">Hombre</option>
+              <option value="FEMENINO">Femenino</option>
+              <option value="MASCULINO">Masculino</option>
             </select>
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Tela</label>
-            <input type="text" value={fabric} onChange={e => setFabric(e.target.value)} className="input mt-1" />
+            <select value={fabric} onChange={e => setFabric(e.target.value)} className="input mt-1">
+              {fabricOptions.map(f => (
+                <option key={f} value={f}>{f}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Precio Base (en pesos)</label>
-            <input type="number" value={basePrice} onChange={e => setBasePrice(Number(e.target.value))} className="input mt-1" placeholder="Ej: 14500" />
+            <input 
+              type="number" 
+              value={basePrice} 
+              onChange={e => setBasePrice(e.target.value)} // <-- Guardar el string
+              className="input mt-1" 
+              placeholder="Ej: 14500" 
+            />
           </div>
           <div className="col-span-2">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Imagen Principal</label>
@@ -167,21 +196,13 @@ export function ProductForm({ initialData }: { initialData?: any }) {
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-
                     const formData = new FormData();
                     formData.append("file", file);
-
                     try {
-                      const res = await fetch("/api/admin/upload", {
-                        method: "POST",
-                        body: formData,
-                      });
+                      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
                       const data = await res.json();
-                      if (data.url) {
-                        setImageUrl(data.url);
-                      } else {
-                        alert(data.error || "Error al subir la imagen");
-                      }
+                      if (data.url) setImageUrl(data.url);
+                      else alert(data.error || "Error al subir la imagen");
                     } catch (err) {
                       alert("Error de conexión al subir la imagen");
                     }
@@ -189,7 +210,6 @@ export function ProductForm({ initialData }: { initialData?: any }) {
                 />
               </label>
             </div>
-            {/* Campo opcional para pegar URL a mano */}
             <input 
               type="url" 
               value={imageUrl} 
@@ -226,19 +246,32 @@ export function ProductForm({ initialData }: { initialData?: any }) {
                   {["S", "M", "L", "XL", "XXL", "Único"].map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
-              {(garmentType === "PANTS" || garmentType === "CAP") && (
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500 dark:text-gray-400">Color</label>
-                  <input type="text" value={v.color} onChange={e => updateVariant(index, "color", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" />
-                </div>
-              )}
+              
+              {/* INPUT DE COLOR - SIEMPRE VISIBLE */}
+              <div className="flex-1">
+                <label className="text-xs text-gray-500 dark:text-gray-400">Color</label>
+                <input type="text" value={v.color} onChange={e => updateVariant(index, "color", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" />
+              </div>
+
+              <div className="flex-1">
+                <label className="text-xs text-gray-500 dark:text-gray-400">Sexo</label>
+                <select value={v.contextura} onChange={e => updateVariant(index, "contextura", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white">
+                  <option value="MUJER">Mujer</option>
+                  <option value="HOMBRE">Hombre</option>
+                </select>
+              </div>
               <div className="flex-1">
                 <label className="text-xs text-gray-500 dark:text-gray-400">SKU (opcional)</label>
                 <input type="text" value={v.sku} onChange={e => updateVariant(index, "sku", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" placeholder="Autogenerado" />
               </div>
               <div className="w-24">
                 <label className="text-xs text-gray-500 dark:text-gray-400">Stock</label>
-                <input type="number" value={v.stock} onChange={e => updateVariant(index, "stock", Number(e.target.value))} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" />
+                <input 
+                  type="number" 
+                  value={v.stock} 
+                  onChange={e => updateVariant(index, "stock", e.target.value)} // <-- Guardar el string tal cual
+                  className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" 
+                />
               </div>
               <button type="button" onClick={() => removeVariant(index)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg dark:text-red-400 dark:hover:bg-red-950/50">
                 <Trash2 className="h-5 w-5" />

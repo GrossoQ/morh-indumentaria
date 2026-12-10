@@ -26,18 +26,19 @@ export function StockMatrix({
 }) {
   const router = useRouter();
   const [loadingId, setLoadingId] = useState<string | null>(null);
-  const [editedStocks, setEditedStocks] = useState<Record<string, number>>({});
-
+  const [editedStocks, setEditedStocks] = useState<Record<string, string>>({});
   const colors = Array.from(new Set(variants.map((v) => v.color)));
 
   const handleStockChange = (variantId: string, value: string) => {
-    const num = parseInt(value) || 0;
-    setEditedStocks((prev) => ({ ...prev, [variantId]: num }));
+    // Guardamos el string tal cual lo escribe el usuario (puede ser vacío)
+    setEditedStocks((prev) => ({ ...prev, [variantId]: value }));
   };
 
   const handleSave = async (variantId: string) => {
-    const newStock = editedStocks[variantId];
-    if (newStock === undefined) return;
+    const newStockString = editedStocks[variantId];
+    if (newStockString === undefined) return;
+    
+    const newStock = Number(newStockString) || 0; // <-- Convertir a número
 
     setLoadingId(variantId);
     try {
@@ -95,8 +96,8 @@ export function StockMatrix({
                     return <td key={size} className="px-4 py-4 text-center text-gray-300 dark:text-gray-600">-</td>;
                   }
 
-                  const isEditing = editedStocks[variant.id] !== undefined;
-                  const displayValue = isEditing ? editedStocks[variant.id] : variant.stock;
+                                    const isEditing = editedStocks[variant.id] !== undefined;
+                  const displayValue = isEditing ? editedStocks[variant.id] : variant.stock.toString();
 
                   return (
                     <td key={size} className="px-4 py-2 text-center">

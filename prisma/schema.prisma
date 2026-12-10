@@ -32,8 +32,8 @@ enum GarmentType {
 }
 
 enum Gender {
-  HOMBRE
-  MUJER
+  FEMENINO
+  MASCULINO
   UNISEX
 }
 
@@ -161,7 +161,7 @@ model Product {
   modelGroup    String
 
   garmentType   GarmentType
-  gender        Gender        @default(UNISEX)
+  gender        Gender        @default(UNISEX) // "Estilo" (Femenino/Masculino/Unisex)
   fabric        String        // "Antifluido", "Spandex", "Arciel"...
   line          String?       // marca/línea
 
@@ -216,9 +216,11 @@ model Variant {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   sku       String  @unique
-  size      String  // XS, S, M, L, XL, XXL, XXXL
+  size      String  // S, M, L, XL, XXL
   color     String  // nombre o hex: "Blanco", "Celeste", "Verde quirúrgico"
   colorHex  String? // para swatch visual
+
+  contextura  String  @default("MUJER") // "HOMBRE", "MUJER"
 
   price     Int     // precio de lista de esta variante (centavos)
 

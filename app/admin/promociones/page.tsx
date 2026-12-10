@@ -10,7 +10,7 @@ type Coupon = {
   id: string;
   code: string;
   type: string;
-  value: number;
+  value: string;
   expiresAt: string | null;
   maxUses: number | null;
   usedCount: number;
@@ -25,7 +25,7 @@ export default function AdminPromotionsPage() {
 
   const [code, setCode] = useState("");
   const [type, setType] = useState("PERCENT");
-  const [value, setValue] = useState(10);
+  const [value, setValue] = useState("10");
   const [minSubtotal, setMinSubtotal] = useState("");
   const [maxUses, setMaxUses] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -51,8 +51,9 @@ export default function AdminPromotionsPage() {
         body: JSON.stringify({
           code: code.toUpperCase(),
           type,
-          value: type === "PERCENT" ? Number(value) : Number(value),
-          minSubtotal: minSubtotal ? Math.round(Number(minSubtotal) * 100) : null,
+          // Si es porcentaje, Number(value). Si es monto fijo, Number(value) * 100 (o no, según cómo estés manejando los precios).
+          value: type === "PERCENT" ? Number(value) || 0 : Number(value) || 0, // <-- Ajustado
+          minSubtotal: minSubtotal ? Math.round(Number(minSubtotal)) : null,
           maxUses: maxUses ? Number(maxUses) : null,
           expiresAt: expiresAt || null,
         }),
@@ -125,7 +126,7 @@ export default function AdminPromotionsPage() {
                     {coupon.type === "PERCENT" ? "Porcentaje" : "Monto Fijo"}
                   </td>
                   <td className="px-6 py-4 font-medium text-gray-900 dark:text-gray-100">
-                    {coupon.type === "PERCENT" ? `${coupon.value}%` : formatPrice(coupon.value)}
+                    {coupon.type === "PERCENT" ? `${coupon.value}%` : formatPrice(Number(coupon.value))}
                   </td>
                   <td className="px-6 py-4 text-gray-500 dark:text-gray-400">
                     {coupon.expiresAt ? formatDate(coupon.expiresAt) : "Sin vencimiento"}
@@ -179,12 +180,12 @@ export default function AdminPromotionsPage() {
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Valor</label>
                 <input 
-                    type="number" 
-                    value={value} 
-                    onChange={e => setValue(Number(e.target.value))} 
-                    className="input mt-1" 
-                    placeholder={type === "PERCENT" ? "Ej: 10 (para 10%)" : "Ej: 1500 (para $1.500)"}
-                    required 
+                  type="number" 
+                  value={value} 
+                  onChange={e => setValue(e.target.value)} // <-- Guardar el string
+                  className="input mt-1" 
+                  placeholder={type === "PERCENT" ? "Ej: 10 (para 10%)" : "Ej: 1500 (para $1.500)"}
+                  required 
                 />
               </div>
               <div>

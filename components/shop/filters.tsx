@@ -9,16 +9,20 @@ import { Search } from "lucide-react";
 // Solo talles del S al XXL
 const SIZES = ["S", "M", "L", "XL", "XXL"];
 // Género simple
-const GENDERS = [
+const ESTILOS = [
+  { label: "Femenino", value: "FEMENINO" },
+  { label: "Masculino", value: "MASCULINO" },
+  { label: "Unisex", value: "UNISEX" },
+];
+// Sexo Hombre o Mujer
+const SEXOS = [
   { label: "Mujer", value: "MUJER" },
   { label: "Hombre", value: "HOMBRE" },
-  { label: "Unisex", value: "UNISEX" },
 ];
 // Tipo de prenda
 const GARMENTS = [
   { label: "Chaquetas", value: "JACKET" },
-  { label: "Pantalones", value: "PANTS" },
-  { label: "Cofias", value: "CAP" },
+  { label: "Pantalones", value: "PANTS" }
 ];
 
 export function Filters() {
@@ -30,6 +34,12 @@ export function Filters() {
 
   const updateFilter = (key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
+    
+    // Si cambia el género, reseteamos el sexo
+    if (key === "genero") {
+      params.delete("sexo");
+    }
+    
     if (value) {
       params.set(key, value);
     } else {
@@ -91,24 +101,45 @@ export function Filters() {
           </div>
         </div>
 
-        {/* Filtro Género (Simplificado) */}
+        {/* Filtro Estilo */}
         <div>
-          <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Género</h3>
+          <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Estilo</h3>
           <div className="space-y-2">
-            {GENDERS.map((g) => (
-              <label key={g.value} className="flex items-center gap-2 cursor-pointer">
+            {ESTILOS.map((e) => (
+              <label key={e.value} className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="radio"
                   name="genero"
-                  checked={currentGender === g.value}
-                  onChange={() => updateFilter("genero", currentGender === g.value ? null : g.value)}
+                  checked={currentGender === e.value}
+                  onChange={() => updateFilter("genero", currentGender === e.value ? null : e.value)}
                   className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
                 />
-                <span className="text-sm text-gray-700 dark:text-gray-300">{g.label}</span>
+                <span className="text-sm text-gray-700 dark:text-gray-300">{e.label}</span>
               </label>
             ))}
           </div>
         </div>
+
+        {/* Filtro Sexo (solo si el Estilo es Femenino o Masculino) */}
+        {(currentGender === "FEMENINO" || currentGender === "MASCULINO") && (
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Sexo</h3>
+            <div className="space-y-2">
+              {SEXOS.map((s) => (
+                <label key={s.value} className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="sexo"
+                    checked={searchParams.get("sexo") === s.value}
+                    onChange={() => updateFilter("sexo", searchParams.get("sexo") === s.value ? null : s.value)}
+                    className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
+                  />
+                  <span className="text-sm text-gray-700 dark:text-gray-300">{s.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Filtro Talle (Solo S a XXL) */}
         <div>

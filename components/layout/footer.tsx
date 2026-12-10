@@ -16,18 +16,15 @@ export function Footer() {
           <div>
             <h4 className="font-semibold text-gray-900 dark:text-white">Tienda</h4>
             <ul className="mt-4 space-y-2 text-sm text-gray-500 dark:text-gray-400">
-              <li><Link href="/productos?genero=mujer" className="hover:text-brand-600 dark:hover:text-brand-400">Mujer</Link></li>
-              <li><Link href="/productos?genero=hombre" className="hover:text-brand-600 dark:hover:text-brand-400">Hombre</Link></li>
-              <li><Link href="/productos?genero=unisex" className="hover:text-brand-600 dark:hover:text-brand-400">Unisex</Link></li>
-              <li><Link href="/productos?garment=cofia" className="hover:text-brand-600 dark:hover:text-brand-400">Cofias</Link></li>
+              <li><Link href="/productos?genero=FEMENINO" className="hover:text-brand-600 dark:hover:text-brand-400">Femenino</Link></li>
+              <li><Link href="/productos?genero=MASCULINO" className="hover:text-brand-600 dark:hover:text-brand-400">Masculino</Link></li>
+              <li><Link href="/productos?genero=UNISEX" className="hover:text-brand-600 dark:hover:text-brand-400">Unisex</Link></li>
+              <li><Link href="/productos" className="hover:text-brand-600 dark:hover:text-brand-400">Ver todo</Link></li>
             </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-gray-900 dark:text-white">Ayuda</h4>
             <ul className="mt-4 space-y-2 text-sm text-gray-500 dark:text-gray-400">
-              <li><Link href="/guia-de-talles" className="hover:text-brand-600 dark:hover:text-brand-400">Guía de talles</Link></li>
-              <li><Link href="/envios" className="hover:text-brand-600 dark:hover:text-brand-400">Envíos y devoluciones</Link></li>
-              <li><Link href="/contacto" className="hover:text-brand-600 dark:hover:text-brand-400">Contacto</Link></li>
+              <li><a href="#" className="hover:text-brand-600 dark:hover:text-brand-400">Guía de talles</a></li>
+              <li><a href="#" className="hover:text-brand-600 dark:hover:text-brand-400">Envíos y devoluciones</a></li>
+              <li><a href="#" className="hover:text-brand-600 dark:hover:text-brand-400">Contacto</a></li>
             </ul>
           </div>
           <div>

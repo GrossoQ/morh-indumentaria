@@ -7,7 +7,6 @@ import { ok, bad, handleError } from "@/lib/server/http";
 import { z } from "zod";
 import { ProductStatus, GarmentType, Gender } from "@prisma/client";
 
-// Validación de los datos (sin price en las variantes)
 const productSchema = z.object({
   name: z.string().min(3),
   slug: z.string().min(3),
@@ -24,6 +23,7 @@ const productSchema = z.object({
       color: z.string(),
       sku: z.string(),
       stock: z.number().int().nonnegative(),
+      contextura: z.string().optional(), // <-- Este se queda
     })
   ).min(1, "Debe haber al menos una variante"),
 });
@@ -56,7 +56,8 @@ export async function POST(req: NextRequest) {
               sku: v.sku,
               size: v.size,
               color: v.color,
-              price: input.basePrice, // <-- Usa el precio del producto
+              contextura: v.contextura || "UNISEX",
+              price: input.basePrice,
               stock: v.stock,
             })),
           },
@@ -112,7 +113,6 @@ export async function PUT(req: NextRequest) {
     const input = productSchema.parse(data);
 
     const product = await prisma.$transaction(async (tx) => {
-      // 1. Actualizamos el producto
       const updatedProduct = await tx.product.update({
         where: { id },
         data: {
@@ -127,7 +127,6 @@ export async function PUT(req: NextRequest) {
         },
       });
 
-      // 2. Actualizamos la imagen
       if (input.imageUrl) {
         await tx.productImage.deleteMany({ where: { productId: id } });
         await tx.productImage.create({
@@ -135,7 +134,6 @@ export async function PUT(req: NextRequest) {
         });
       }
 
-      // 3. Sincronizamos variantes
       await tx.variant.deleteMany({ where: { productId: id } });
       
       await tx.variant.createMany({
@@ -144,7 +142,8 @@ export async function PUT(req: NextRequest) {
           sku: v.sku,
           size: v.size,
           color: v.color,
-          price: input.basePrice, // <-- Usa el precio del producto
+          contextura: v.contextura || "UNISEX",
+          price: input.basePrice,
           stock: v.stock,
         })),
       });

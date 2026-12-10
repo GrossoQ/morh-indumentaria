@@ -11,6 +11,7 @@ type Variant = {
   size: string;
   color: string;
   colorHex: string | null;
+  contextura: string; // <-- AGREGADO
   price: number;
   stock: number;
   reserved: number;
@@ -21,6 +22,7 @@ type Product = {
   name: string;
   garmentType: "JACKET" | "PANTS" | "CAP";
   installments: number;
+  basePrice: number; // <-- AGREGAR ESTO
   images: { url: string }[];
   variants: Variant[];
 };
@@ -50,6 +52,7 @@ export function ProductPurchasePanel({
   const [pantsVariantId, setPantsVariantId] = useState<string | null>(null);
   const [capVariantId, setCapVariantId] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string>("");
+  const [selectedContextura, setSelectedContextura] = useState<string>("UNISEX"); // <-- MOVIDO ACÁ ARRIBA
 
   const jacketProduct = allProductsInModel.find(p => p.garmentType === "JACKET");
   const pantsProduct = allProductsInModel.find(p => p.garmentType === "PANTS");
@@ -58,25 +61,32 @@ export function ProductPurchasePanel({
   const hasPants = !!pantsProduct;
   const hasCap = !!capProduct;
   
-  // Por defecto, si hay pantalón, arrancamos en "Chaqueta + Pantalón". Si no, en "Solo esta prenda".
   const defaultMode = hasPants ? "JACKET_PANTS" : "SINGLE";
   const [mode, setMode] = useState<"JACKET_PANTS" | "FULL_SET" | "SINGLE">(defaultMode as any);
   
   const [bundleData, setBundleData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
-  // Colores disponibles (los sacamos del pantalón o la cofia, que son los que tienen colores reales)
+  // Colores disponibles (del pantalón o cofia)
   const colorSourceProduct = pantsProduct || capProduct;
   const availableColors = Array.from(new Set(colorSourceProduct?.variants.map(v => v.color) || []));
 
+  // Contexturas disponibles del producto actual
+  const contexturasDisponibles = Array.from(new Set(product.variants.map(v => v.contextura || "UNISEX")));
+
   useEffect(() => {
-    // Si es chaqueta y estamos en modo SINGLE, forzamos "Único"
+    // Inicializar contextura
+    if (contexturasDisponibles.length > 0 && !contexturasDisponibles.includes(selectedContextura)) {
+      setSelectedContextura(contexturasDisponibles[0]);
+    }
+  }, [contexturasDisponibles, selectedContextura]);
+
+  useEffect(() => {
+    // Inicializar color
     if (mode === "SINGLE" && product.garmentType === "JACKET") {
       setSelectedColor("Único");
       return;
     }
-    
-    // Si hay colores disponibles (pantalón/cofia), seleccionamos el primero
     if (availableColors.length > 0 && !availableColors.includes(selectedColor)) {
       setSelectedColor(availableColors[0]);
     }
@@ -116,16 +126,46 @@ export function ProductPurchasePanel({
     if (!prod) return <p className="text-sm text-red-500">Prenda no disponible</p>;
     
     const isJacket = prod.garmentType === "JACKET";
+    
+    // Filtrar por contextura y color
     const filteredVariants = isJacket 
-      ? prod.variants 
-      : prod.variants.filter(v => v.color === selectedColor);
+      ? prod.variants.filter(v => (v.contextura || "UNISEX") === selectedContextura)
+      : prod.variants.filter(v => v.color === selectedColor && (v.contextura || "UNISEX") === selectedContextura);
     
     const sizes = ["S", "M", "L", "XL", "XXL"];
     const prodColors = isJacket ? [] : Array.from(new Set(prod.variants.map(v => v.color)));
+    const prodContexturas = Array.from(new Set(prod.variants.map(v => v.contextura || "UNISEX")));
 
     return (
       <div className="mt-2">
-        {/* Selector de color mini (solo si no es chaqueta y hay más de un color) */}
+        {/* Selector de Contextura (solo si hay más de una) */}
+        {prodContexturas.length > 1 && (
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-xs text-gray-500 dark:text-gray-400">Sexo:</span>
+            <div className="flex gap-1.5">
+              {prodContexturas.map((ctx) => (
+                <button
+                  key={ctx}
+                  onClick={() => {
+                    setSelectedContextura(ctx);
+                    setJacketVariantId(null);
+                    setPantsVariantId(null);
+                    setCapVariantId(null);
+                  }}
+                  className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
+                    selectedContextura === ctx
+                      ? "bg-brand-600 text-white"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                  }`}
+                >
+                  {ctx === "HOMBRE" ? "Hombre" : ctx === "MUJER" ? "Mujer" : "Unisex"}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Selector de color mini (solo si no es chaqueta) */}
         {!isJacket && prodColors.length > 0 && (
           <div className="flex items-center gap-2 mb-3">
             <span className="text-xs text-gray-500 dark:text-gray-400">Color:</span>
@@ -189,7 +229,8 @@ export function ProductPurchasePanel({
 
   const singleVariant = product.variants.find(v => {
     const matchesColor = product.garmentType === "JACKET" || v.color === selectedColor;
-    if (!matchesColor) return false;
+    const matchesContextura = (v.contextura || "UNISEX") === selectedContextura;
+    if (!matchesColor || !matchesContextura) return false;
 
     if (product.garmentType === "JACKET") return v.id === jacketVariantId;
     if (product.garmentType === "PANTS") return v.id === pantsVariantId;
@@ -210,12 +251,10 @@ export function ProductPurchasePanel({
 
   return (
     <div className="space-y-6">
-      {/* Modo de Compra */}
       <div>
         <h3 className="text-sm font-semibold text-gray-900 mb-2 dark:text-white">Modo de compra</h3>
         <div className="space-y-3">
           
-          {/* Opción 1: Chaqueta + Pantalón */}
           {hasPants && (
             <label className={`flex flex-col p-4 border rounded-lg cursor-pointer transition-colors ${mode === "JACKET_PANTS" ? "border-brand-600 bg-brand-50/30 dark:border-brand-500 dark:bg-brand-900/10" : "border-gray-200 dark:border-gray-700"}`}>
               <div className="flex items-center gap-2">
@@ -238,32 +277,6 @@ export function ProductPurchasePanel({
             </label>
           )}
 
-          {/* Opción 2: Conjunto Completo */}
-          {hasPants && hasCap && (
-            <label className={`flex flex-col p-4 border rounded-lg cursor-pointer transition-colors ${mode === "FULL_SET" ? "border-brand-600 bg-brand-50/30 dark:border-brand-500 dark:bg-brand-900/10" : "border-gray-200 dark:border-gray-700"}`}>
-              <div className="flex items-center gap-2">
-                <input type="radio" checked={mode === "FULL_SET"} onChange={() => setMode("FULL_SET")} className="text-brand-600 dark:border-gray-600 dark:bg-gray-800" />
-                <span className="font-semibold text-gray-900 dark:text-white">Conjunto Completo (con cofia)</span>
-                {bundles.find(b => b.type === "FULL_SET") && (
-                  <span className="ml-auto bg-surgical-100 text-surgical-800 text-xs font-bold px-2 py-1 rounded dark:bg-surgical-900/30 dark:text-surgical-400">
-                    {bundles.find(b => b.type === "FULL_SET")?.discountPct}% OFF
-                  </span>
-                )}
-              </div>
-              {mode === "FULL_SET" && (
-                <div className="mt-4 pl-6">
-                  <p className="text-xs font-medium text-gray-500 mb-1 dark:text-gray-400">Talle Chaqueta</p>
-                  {renderSizeGrid(jacketProduct, jacketVariantId, setJacketVariantId)}
-                  <p className="text-xs font-medium text-gray-500 mt-3 mb-1 dark:text-gray-400">Talle Pantalón</p>
-                  {renderSizeGrid(pantsProduct, pantsVariantId, setPantsVariantId)}
-                  <p className="text-xs font-medium text-gray-500 mt-3 mb-1 dark:text-gray-400">Talle Cofia</p>
-                  {renderSizeGrid(capProduct, capVariantId, setCapVariantId)}
-                </div>
-              )}
-            </label>
-          )}
-
-          {/* Opción 3: Prenda Suelta */}
           <label className={`flex flex-col p-4 border rounded-lg cursor-pointer transition-colors ${mode === "SINGLE" ? "border-brand-600 bg-brand-50/30 dark:border-brand-500 dark:bg-brand-900/10" : "border-gray-200 dark:border-gray-700"}`}>
             <div className="flex items-center gap-2">
               <input type="radio" checked={mode === "SINGLE"} onChange={() => setMode("SINGLE")} className="text-brand-600 dark:border-gray-600 dark:bg-gray-800" />
@@ -281,7 +294,6 @@ export function ProductPurchasePanel({
         </div>
       </div>
 
-      {/* Precio y Agregar al Carrito */}
       <div className="border-t border-gray-200 pt-6 dark:border-gray-800">
         {bundleData && mode !== "SINGLE" && (
           <div className="mb-2 flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
