@@ -3,8 +3,8 @@
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState } from "react";
+import { SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Search } from "lucide-react";
 
 // Solo talles del S al XXL
 const SIZES = ["S", "M", "L", "XL", "XXL"];
@@ -22,134 +22,189 @@ const SEXOS = [
 // Tipo de prenda
 const GARMENTS = [
   { label: "Chaquetas", value: "JACKET" },
-  { label: "Pantalones", value: "PANTS" }
+  { label: "Pantalones", value: "PANTS" },
 ];
+
+const LABELS: Record<string, Record<string, string>> = {
+  tipo: Object.fromEntries(GARMENTS.map((g) => [g.value, g.label])),
+  genero: Object.fromEntries(ESTILOS.map((e) => [e.value, e.label])),
+  sexo: Object.fromEntries(SEXOS.map((s) => [s.value, s.label])),
+};
+
+const FILTER_KEYS = ["tipo", "genero", "sexo", "talle"] as const;
+
+function RadioGroup({
+  title,
+  name,
+  options,
+  current,
+  onChange,
+}: {
+  title: string;
+  name: string;
+  options: { label: string; value: string }[];
+  current: string | null;
+  onChange: (value: string | null) => void;
+}) {
+  return (
+    <div>
+      <h3 className="mb-2 text-sm font-semibold text-gray-900 dark:text-white">
+        {title}
+      </h3>
+      <div className="space-y-0.5">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-1 hover:bg-gray-50 md:min-h-8 dark:hover:bg-gray-800/50"
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={current === o.value}
+              // onChange no dispara al des-seleccionar un radio: se usa onClick
+              onChange={() => onChange(o.value)}
+              onClick={() => current === o.value && onChange(null)}
+              className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
+            />
+            <span className="text-sm text-gray-700 dark:text-gray-300">
+              {o.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function Filters() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
-
-  const updateFilter = (key: string, value: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
-    
-    // Si cambia el género, reseteamos el sexo
-    if (key === "genero") {
-      params.delete("sexo");
-    }
-    
-    if (value) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
-    }
-    router.push(`${pathname}?${params.toString()}`);
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    updateFilter("q", searchQuery.trim() || null);
-  };
 
   const currentGender = searchParams.get("genero");
   const currentSize = searchParams.get("talle");
   const currentGarment = searchParams.get("tipo");
+  const currentSexo = searchParams.get("sexo");
+
+  const activeFilters = FILTER_KEYS.filter((k) => searchParams.get(k));
+
+  const updateFilter = (key: string, value: string | null) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    // Si cambia el género, reseteamos el sexo
+    if (key === "genero") params.delete("sexo");
+    // Al filtrar, volver a la primera página
+    params.delete("page");
+
+    if (value) params.set(key, value);
+    else params.delete(key);
+
+    const qs = params.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    setIsOpen(false); // en mobile, cierra el panel para ver los resultados
+  };
+
+  const clearFilters = () => {
+    // Conserva la búsqueda del header (q)
+    const q = searchParams.get("q");
+    router.push(q ? `${pathname}?q=${encodeURIComponent(q)}` : pathname, {
+      scroll: false,
+    });
+    setIsOpen(false);
+  };
 
   return (
-    <div className="w-full md:w-64 flex-shrink-0">
-      {/* Buscador en Móvil */}
-      <form onSubmit={handleSearch} className="relative mb-6 md:hidden">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Buscar..."
-          className="w-full rounded-full border border-gray-300 bg-gray-50 py-2 pl-9 pr-4 text-sm focus:border-brand-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-        />
-      </form>
-
-      {/* Botón para abrir filtros en móvil */}
+    <div className="w-full shrink-0 md:sticky md:top-24 md:w-64 md:self-start">
+      {/* Botón para abrir filtros en mobile */}
       <Button
+        type="button"
         variant="outline"
-        className="w-full md:hidden mb-4 dark:border-gray-700 dark:text-gray-300"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setIsOpen((v) => !v)}
+        aria-expanded={isOpen}
+        aria-controls="filters-panel"
+        className="mb-3 h-11 w-full justify-center gap-2 border-gray-300 bg-white text-gray-800 hover:bg-gray-50 md:hidden dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800"
       >
+        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
         {isOpen ? "Ocultar filtros" : "Mostrar filtros"}
+        {activeFilters.length > 0 && (
+          <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1 text-xs font-bold text-white">
+            {activeFilters.length}
+          </span>
+        )}
       </Button>
 
-      <div className={`space-y-8 ${isOpen ? "block" : "hidden md:block"}`}>
-        
-        {/* Filtro Tipo de Prenda */}
-        <div>
-          <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Tipo de Prenda</h3>
-          <div className="space-y-2">
-            {GARMENTS.map((g) => (
-              <label key={g.value} className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="tipo"
-                  checked={currentGarment === g.value}
-                  onChange={() => updateFilter("tipo", currentGarment === g.value ? null : g.value)}
-                  className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
-                />
-                <span className="text-sm text-gray-700 dark:text-gray-300">{g.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
+      {/* Filtros activos (chips) */}
+      {activeFilters.length > 0 && (
+        <ul className="mb-3 flex flex-wrap gap-2 md:mb-4">
+          {activeFilters.map((key) => {
+            const value = searchParams.get(key)!;
+            const label = LABELS[key]?.[value] ?? value;
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  onClick={() => updateFilter(key, null)}
+                  aria-label={`Quitar filtro ${label}`}
+                  className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pl-3 pr-2 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:bg-brand-900/30 dark:text-brand-300 dark:hover:bg-brand-900/50"
+                >
+                  {key === "talle" ? `Talle ${label}` : label}
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-        {/* Filtro Estilo */}
-        <div>
-          <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Estilo</h3>
-          <div className="space-y-2">
-            {ESTILOS.map((e) => (
-              <label key={e.value} className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="genero"
-                  checked={currentGender === e.value}
-                  onChange={() => updateFilter("genero", currentGender === e.value ? null : e.value)}
-                  className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
-                />
-                <span className="text-sm text-gray-700 dark:text-gray-300">{e.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
+      <div
+        id="filters-panel"
+        className={`space-y-6 rounded-xl border border-gray-200 bg-white p-4 md:max-h-[calc(100vh-7rem)] md:overflow-y-auto md:rounded-none md:border-0 md:bg-transparent md:p-0 dark:border-gray-800 dark:bg-gray-900 md:dark:bg-transparent ${
+          isOpen ? "block" : "hidden md:block"
+        }`}
+      >
+        <RadioGroup
+          title="Tipo de prenda"
+          name="tipo"
+          options={GARMENTS}
+          current={currentGarment}
+          onChange={(v) => updateFilter("tipo", v)}
+        />
 
-        {/* Filtro Sexo (solo si el Estilo es Femenino o Masculino) */}
+        <RadioGroup
+          title="Estilo"
+          name="genero"
+          options={ESTILOS}
+          current={currentGender}
+          onChange={(v) => updateFilter("genero", v)}
+        />
+
+        {/* Sexo (solo si el Estilo es Femenino o Masculino) */}
         {(currentGender === "FEMENINO" || currentGender === "MASCULINO") && (
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Sexo</h3>
-            <div className="space-y-2">
-              {SEXOS.map((s) => (
-                <label key={s.value} className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="sexo"
-                    checked={searchParams.get("sexo") === s.value}
-                    onChange={() => updateFilter("sexo", searchParams.get("sexo") === s.value ? null : s.value)}
-                    className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
-                  />
-                  <span className="text-sm text-gray-700 dark:text-gray-300">{s.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+          <RadioGroup
+            title="Sexo"
+            name="sexo"
+            options={SEXOS}
+            current={currentSexo}
+            onChange={(v) => updateFilter("sexo", v)}
+          />
         )}
 
-        {/* Filtro Talle (Solo S a XXL) */}
+        {/* Talle (solo S a XXL) */}
         <div>
-          <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Talle</h3>
+          <h3 className="mb-2 text-sm font-semibold text-gray-900 dark:text-white">
+            Talle
+          </h3>
           <div className="flex flex-wrap gap-2">
             {SIZES.map((size) => (
               <button
                 key={size}
-                onClick={() => updateFilter("talle", currentSize === size ? null : size)}
-                className={`h-8 w-10 rounded border text-xs font-medium transition-colors ${
+                type="button"
+                aria-pressed={currentSize === size}
+                onClick={() =>
+                  updateFilter("talle", currentSize === size ? null : size)
+                }
+                className={`h-11 w-12 rounded-lg border text-sm font-medium transition-colors md:h-8 md:w-10 md:rounded md:text-xs ${
                   currentSize === size
                     ? "border-brand-600 bg-brand-50 text-brand-700 dark:border-brand-500 dark:bg-brand-900/30 dark:text-brand-300"
                     : "border-gray-300 text-gray-600 hover:border-gray-400 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-500"
@@ -162,16 +217,16 @@ export function Filters() {
         </div>
 
         {/* Limpiar filtros */}
-        <Button
-          variant="ghost"
-          className="w-full text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
-          onClick={() => {
-            setSearchQuery("");
-            router.push(pathname);
-          }}
-        >
-          Limpiar filtros
-        </Button>
+        {activeFilters.length > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
+            onClick={clearFilters}
+          >
+            Limpiar filtros
+          </Button>
+        )}
       </div>
     </div>
   );

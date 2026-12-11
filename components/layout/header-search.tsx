@@ -1,40 +1,66 @@
 // components/layout/header-search.tsx
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export function HeaderSearch() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const urlQuery = searchParams.get("q") || "";
+  const [query, setQuery] = useState(urlQuery);
 
+  // Mantiene el input sincronizado con la URL (ej: al volver atrás)
   useEffect(() => {
-    setQuery(searchParams.get("q") || "");
-  }, [searchParams]);
+    setQuery(urlQuery);
+  }, [urlQuery]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (query.trim()) {
-      router.push(`/productos?q=${encodeURIComponent(query.trim())}`);
-    } else {
-      router.push("/productos");
-    }
+    const q = query.trim();
+    router.push(q ? `/productos?q=${encodeURIComponent(q)}` : "/productos");
+    inputRef.current?.blur(); // cierra el teclado en mobile
+  };
+
+  const handleClear = () => {
+    setQuery("");
+    inputRef.current?.focus();
   };
 
   return (
-    <div className="hidden flex-1 max-w-2xl md:flex">
-      <form onSubmit={handleSearch} className="relative w-full">
-        <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400 dark:text-gray-500" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscá por modelo, tela o tipo de prenda..."
-          className="w-full rounded-full border border-gray-300 bg-gray-50 py-2.5 pl-10 pr-4 text-sm focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500 dark:focus:bg-gray-800"
-        />
-      </form>
-    </div>
+    <form
+      onSubmit={handleSearch}
+      role="search"
+      className="relative w-full md:mx-auto md:max-w-2xl"
+    >
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400 dark:text-gray-500"
+        aria-hidden="true"
+      />
+      <input
+        ref={inputRef}
+        type="search"
+        name="q"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        enterKeyHint="search"
+        autoComplete="off"
+        aria-label="Buscar productos"
+        placeholder="Buscá por modelo..."
+        className="w-full appearance-none rounded-full border border-gray-300 bg-gray-50 py-2.5 pl-10 pr-10 text-base focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500 dark:focus:bg-gray-800 [&::-webkit-search-cancel-button]:hidden"
+      />
+      {query && (
+        <button
+          type="button"
+          onClick={handleClear}
+          aria-label="Borrar búsqueda"
+          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:text-gray-500 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+    </form>
   );
 }

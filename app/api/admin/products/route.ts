@@ -15,12 +15,16 @@ const productSchema = z.object({
   gender: z.nativeEnum(Gender),
   fabric: z.string().min(2),
   basePrice: z.number().int().nonnegative(),
+  salePrice: z.number().int().nonnegative().nullable().optional(), // <-- NUEVO
+  saleEndsAt: z.string().nullable().optional(), // <-- NUEVO
+  salePct: z.number().int().nonnegative().nullable().optional(),
   status: z.nativeEnum(ProductStatus),
   imageUrl: z.string().url().optional().or(z.literal("")),
   variants: z.array(
     z.object({
       size: z.string(),
       color: z.string(),
+      salePct: z.number().int().nonnegative().nullable().optional(),
       sku: z.string(),
       stock: z.number().int().nonnegative(),
       contextura: z.string().optional(), // <-- Este se queda
@@ -47,6 +51,9 @@ export async function POST(req: NextRequest) {
           gender: input.gender,
           fabric: input.fabric,
           basePrice: input.basePrice,
+          salePrice: input.salePrice || null,
+          saleEndsAt: input.saleEndsAt ? new Date(input.saleEndsAt) : null,
+          salePct: input.salePct || null,
           status: input.status,
           images: input.imageUrl ? {
             create: [{ url: input.imageUrl, position: 0 }]
@@ -57,6 +64,7 @@ export async function POST(req: NextRequest) {
               size: v.size,
               color: v.color,
               contextura: v.contextura || "UNISEX",
+              salePct: v.salePct || null,
               price: input.basePrice,
               stock: v.stock,
             })),
@@ -123,6 +131,7 @@ export async function PUT(req: NextRequest) {
           gender: input.gender,
           fabric: input.fabric,
           basePrice: input.basePrice,
+          salePct: input.salePct || null,
           status: input.status,
         },
       });
@@ -144,6 +153,7 @@ export async function PUT(req: NextRequest) {
           color: v.color,
           contextura: v.contextura || "UNISEX",
           price: input.basePrice,
+          salePct: v.salePct || null,
           stock: v.stock,
         })),
       });

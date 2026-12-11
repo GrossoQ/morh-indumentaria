@@ -171,6 +171,9 @@ model Product {
   basePrice     Int
   installments  Int           @default(6)
 
+  salePct     Int?          // Porcentaje de oferta (ej: 10 para 10%)
+  saleEndsAt  DateTime?     // Fecha de vencimiento (opcional)
+
   // Imágenes: la primera es la principal
   images        ProductImage[]
 
@@ -223,6 +226,7 @@ model Variant {
   contextura  String  @default("MUJER") // "HOMBRE", "MUJER"
 
   price     Int     // precio de lista de esta variante (centavos)
+  salePct     Int?  // Porcentaje de oferta por variante
 
   stock     Int     @default(0)   // stock físico
   reserved  Int     @default(0)   // reservado temporalmente en checkouts activos

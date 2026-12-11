@@ -12,12 +12,16 @@ export default async function AdminProductsPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Productos</h1>
-        <Link href="/admin/productos/nuevo">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" /> Nuevo Producto
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="min-w-0 truncate text-xl font-bold text-gray-900 sm:text-2xl lg:text-3xl dark:text-white">
+          Productos
+        </h1>
+        <Link href="/admin/productos/nuevo" className="shrink-0">
+          <Button size="sm" className="sm:h-10 sm:px-4 sm:text-sm">
+            <Plus className="h-4 w-4 sm:mr-2" />
+            <span className="sm:hidden">Nuevo</span>
+            <span className="hidden sm:inline">Nuevo producto</span>
           </Button>
         </Link>
       </div>

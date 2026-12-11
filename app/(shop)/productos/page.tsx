@@ -9,8 +9,9 @@ type SearchParams = {
   sexo?: string;
   talle?: string;
   tela?: string;
-  tipo?: string; // <-- Nuevo filtro (JACKET, PANTS, CAP)
+  tipo?: string;
   q?: string;
+  oferta?: string;
 };
 
 export default async function ProductsPage({
@@ -38,6 +39,13 @@ export default async function ProductsPage({
   }
   if (searchParams.tela) {
     where.fabric = { contains: searchParams.tela, mode: "insensitive" };
+  }
+
+  if (searchParams.oferta === "true") {
+    where.AND = [
+      ...(where.AND as any || []),
+      { salePct: { not: null, gt: 0 } }, // <-- Asegurarnos de que sea > 0
+    ];
   }
   
   // Filtro por Tipo de Prenda

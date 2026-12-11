@@ -12,6 +12,7 @@ type VariantForm = {
   color: string;
   sku: string;
   stock: string; // <-- CAMBIAR A STRING
+  salePct?: string;
   contextura: string;
 };
 
@@ -24,7 +25,7 @@ export function ProductForm({ initialData }: { initialData?: any }) {
   const [garmentType, setGarmentType] = useState(initialData?.garmentType || "JACKET");
   const [gender, setGender] = useState(initialData?.gender || "UNISEX");
   const [fabric, setFabric] = useState(initialData?.fabric || "Microfibra");
-const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() || "");  const [imageUrl, setImageUrl] = useState(initialData?.images?.[0]?.url || "");
+  const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() || "");  const [imageUrl, setImageUrl] = useState(initialData?.images?.[0]?.url || "");
   const [status, setStatus] = useState(initialData?.status || "ACTIVE");
   const [loading, setLoading] = useState(false);
 
@@ -38,6 +39,14 @@ const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() ||
       contextura: v.contextura || "MUJER",
     })) || [{ size: "M", color: "Único", sku: "", stock: "0", contextura: "MUJER" }]
   );
+
+  const [salePrice, setSalePrice] = useState(initialData?.salePrice?.toString() || "");
+  const [saleEndsAt, setSaleEndsAt] = useState(
+    initialData?.saleEndsAt 
+      ? new Date(initialData.saleEndsAt).toISOString().split("T")[0] 
+      : ""
+  );
+  const [salePct, setSalePct] = useState(initialData?.salePct?.toString() || "");
 
   // Si cambia el tipo de prenda, ajustamos la tela y el color por defecto
   useEffect(() => {
@@ -82,7 +91,7 @@ const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() ||
 
       let finalVariants = variants;
       if (variants.length === 0) {
-        finalVariants = [{ size: "Único", color: "Único", sku: `${slug}-unico`, stock: 0, contextura: "MUJER" }];
+        finalVariants = [{ size: "Único", color: "Único", sku: `${slug}-unico`, stock: "0", contextura: "MUJER" }];
       }
 
       const method = isEditing ? "PUT" : "POST";
@@ -95,12 +104,16 @@ const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() ||
         gender,
         fabric,
         basePrice: Number(basePrice) || 0,
+        salePrice: salePrice ? Number(salePrice) : null,
+        saleEndsAt: saleEndsAt || null,
+        salePct: salePct ? Number(salePct) : null,
         imageUrl,
         status,
         variants: finalVariants.map(v => ({
           size: v.size,
           color: v.color || "Único",
           contextura: v.contextura || "MUJER",
+          salePct: v.salePct ? Number(v.salePct) : null,
           sku: v.sku || `${slug}-${v.size}-${(v.color || "unico").replace(/\s+/g, '')}`.toUpperCase(),
           stock: Number(v.stock) || 0, // <-- Convertir a número
         })),
@@ -171,12 +184,25 @@ const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() ||
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Precio Base (en pesos)</label>
+            <input type="number" value={basePrice} onChange={e => setBasePrice(e.target.value)} className="input mt-1" placeholder="Ej: 14500" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">% de Oferta (opcional)</label>
             <input 
               type="number" 
-              value={basePrice} 
-              onChange={e => setBasePrice(e.target.value)} // <-- Guardar el string
+              value={salePct} 
+              onChange={e => setSalePct(e.target.value)} 
               className="input mt-1" 
-              placeholder="Ej: 14500" 
+              placeholder="Ej: 10 (dejar vacío si no hay oferta)"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Oferta válida hasta</label>
+            <input 
+              type="date" 
+              value={saleEndsAt} 
+              onChange={e => setSaleEndsAt(e.target.value)} 
+              className="input mt-1" 
             />
           </div>
           <div className="col-span-2">
@@ -265,12 +291,13 @@ const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() ||
                 <input type="text" value={v.sku} onChange={e => updateVariant(index, "sku", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" placeholder="Autogenerado" />
               </div>
               <div className="w-24">
-                <label className="text-xs text-gray-500 dark:text-gray-400">Stock</label>
+                <label className="text-xs text-gray-500 dark:text-gray-400">% Oferta</label>
                 <input 
                   type="number" 
-                  value={v.stock} 
-                  onChange={e => updateVariant(index, "stock", e.target.value)} // <-- Guardar el string tal cual
+                  value={v.salePct || ""} 
+                  onChange={e => updateVariant(index, "salePct", e.target.value)} 
                   className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" 
+                  placeholder="0"
                 />
               </div>
               <button type="button" onClick={() => removeVariant(index)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg dark:text-red-400 dark:hover:bg-red-950/50">

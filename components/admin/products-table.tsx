@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
-import { Edit, Trash2, Loader2, Search } from "lucide-react";
+import { Edit, Trash2, Loader2, Search, Percent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Product = {
@@ -13,20 +13,23 @@ type Product = {
   name: string;
   garmentType: string;
   basePrice: number;
+  salePct: number | null; // <-- NUEVO
   status: string;
   variants: { stock: number }[];
 };
 
-export function ProductsTable({ initialProducts }: { initialProducts: Product[] }) {
+ export function ProductsTable({ initialProducts }: { initialProducts: Product[] }) {
   const router = useRouter();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
-  
-  // Estados para el buscador y filtros
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("ALL");
+  
+  // Estados para la oferta rápida
+  const [offerEditing, setOfferEditing] = useState<string | null>(null);
+  const [offerValue, setOfferValue] = useState("");
+  const [updatingOffer, setUpdatingOffer] = useState<string | null>(null);
 
-  // 1. Filtrar los productos según la búsqueda y el tipo
   const filteredProducts = initialProducts.filter((product) => {
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === "ALL" || product.garmentType === filterType;
@@ -41,7 +44,6 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
 
   const handleDeleteSelected = async () => {
     if (selectedIds.length === 0) return;
-    
     if (!confirm(`¿Seguro que querés eliminar ${selectedIds.length} productos?`)) return;
 
     setIsDeleting(true);
@@ -65,9 +67,32 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
     }
   };
 
+  // Actualizar oferta
+  const handleSaveOffer = async (productId: string) => {
+    setUpdatingOffer(productId);
+    try {
+      const res = await fetch(`/api/admin/products/${productId}/sale`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ salePct: offerValue && Number(offerValue) > 0 ? Number(offerValue) : null }),
+      });
+
+      if (res.ok) {
+        setOfferEditing(null);
+        setOfferValue("");
+        router.refresh();
+      } else {
+        alert("Error al actualizar la oferta");
+      }
+    } catch (e) {
+      alert("Error de conexión");
+    } finally {
+      setUpdatingOffer(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
-      {/* Barra de Búsqueda y Filtros */}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -87,11 +112,9 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
           <option value="ALL">Todos los tipos</option>
           <option value="JACKET">Chaquetas</option>
           <option value="PANTS">Pantalones</option>
-          <option value="CAP">Cofias</option>
         </select>
       </div>
 
-      {/* Barra de acciones masivas */}
       {selectedIds.length > 0 && (
         <div className="flex items-center justify-between rounded-lg bg-red-50 p-4 border border-red-200 dark:bg-red-950/30 dark:border-red-900">
           <p className="text-sm font-medium text-red-800 dark:text-red-400">
@@ -117,7 +140,8 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
               <th className="px-6 py-4 font-medium">Producto</th>
               <th className="px-6 py-4 font-medium">Tipo</th>
               <th className="px-6 py-4 font-medium">Precio Base</th>
-              <th className="px-6 py-4 font-medium">Stock Total</th>
+              <th className="px-6 py-4 font-medium">Oferta</th>
+              <th className="px-6 py-4 font-medium">Stock</th>
               <th className="px-6 py-4 font-medium">Estado</th>
               <th className="px-6 py-4 font-medium text-right">Acciones</th>
             </tr>
@@ -125,14 +149,15 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {filteredProducts.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-6 py-10 text-center text-gray-500 dark:text-gray-400">
-                  No se encontraron productos con esos filtros.
+                <td colSpan={8} className="px-6 py-10 text-center text-gray-500 dark:text-gray-400">
+                  No se encontraron productos.
                 </td>
               </tr>
             ) : (
               filteredProducts.map((product) => {
                 const totalStock = product.variants.reduce((acc, v) => acc + v.stock, 0);
                 const isSelected = selectedIds.includes(product.id);
+                const isEditingOffer = offerEditing === product.id;
 
                 return (
                   <tr key={product.id} className={`hover:bg-gray-50 dark:hover:bg-gray-800/50 ${isSelected ? "bg-brand-50/50 dark:bg-brand-900/20" : ""}`}>
@@ -147,6 +172,48 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
                     <td className="px-6 py-4 font-medium text-gray-900 dark:text-gray-100">{product.name}</td>
                     <td className="px-6 py-4 text-gray-500 dark:text-gray-400">{product.garmentType}</td>
                     <td className="px-6 py-4 font-medium text-gray-900 dark:text-gray-100">{formatPrice(product.basePrice)}</td>
+                    <td className="px-6 py-4">
+                      {isEditingOffer ? (
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="number"
+                            value={offerValue}
+                            onChange={(e) => setOfferValue(e.target.value)}
+                            placeholder="%"
+                            className="w-16 rounded border border-brand-500 bg-white px-2 py-1 text-sm dark:bg-gray-800 dark:text-white"
+                            autoFocus
+                          />
+                          <button
+                            onClick={() => handleSaveOffer(product.id)}
+                            disabled={updatingOffer === product.id}
+                            className="text-green-600 hover:text-green-700"
+                          >
+                            {updatingOffer === product.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "✓"}
+                          </button>
+                          <button
+                            onClick={() => { setOfferEditing(null); setOfferValue(""); }}
+                            className="text-red-500 hover:text-red-700"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => {
+                            setOfferEditing(product.id);
+                            setOfferValue(product.salePct?.toString() || "");
+                          }}
+                          className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-bold ${
+                            product.salePct 
+                              ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" 
+                              : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          }`}
+                        >
+                          <Percent className="h-3 w-3" />
+                          {product.salePct && product.salePct > 0 ? product.salePct : "Sin oferta"}
+                        </button>
+                      )}
+                    </td>
                     <td className="px-6 py-4 text-gray-900 dark:text-gray-100">{totalStock} uds.</td>
                     <td className="px-6 py-4">
                       <span className={`px-2 py-1 rounded-full text-xs font-bold ${
