@@ -5,6 +5,7 @@ import { useState, useEffect, useMemo } from "react";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/lib/store/cart";
+import { ShoppingBag } from "lucide-react";
 
 type Variant = {
   id: string;
@@ -185,14 +186,13 @@ export function ProductPurchasePanel({
   allProductsInModel: Product[];
   bundles: BundleAvailability[];
 }) {
-  const { addItem } = useCartStore();
+  const { addItem, openCart } = useCartStore();
 
   const [jacketVariantId, setJacketVariantId] = useState<string | null>(null);
   const [pantsVariantId, setPantsVariantId] = useState<string | null>(null);
   const [capVariantId, setCapVariantId] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string>("");
 
-  // Un solo estado de contextura para todo el conjunto
   const [selectedContextura, setSelectedContextura] = useState<string>("UNISEX");
 
   const jacketProduct = allProductsInModel.find((p) => p.garmentType === "JACKET");
@@ -207,14 +207,12 @@ export function ProductPurchasePanel({
   const [bundleData, setBundleData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
-  // Colores disponibles (memoizados para no disparar los efectos en cada render)
   const colorSourceProduct = pantsProduct || capProduct;
   const availableColors = useMemo(
     () => Array.from(new Set(colorSourceProduct?.variants.map((v) => v.color) || [])),
     [colorSourceProduct]
   );
 
-  // Contexturas disponibles
   const contextSourceProduct = pantsProduct || jacketProduct || capProduct;
   const availableContexturas = useMemo(
     () =>
@@ -224,7 +222,6 @@ export function ProductPurchasePanel({
     [contextSourceProduct]
   );
 
-  // Inicializar color
   useEffect(() => {
     if (mode === "SINGLE" && product.garmentType === "JACKET") {
       setSelectedColor("Único");
@@ -235,7 +232,6 @@ export function ProductPurchasePanel({
     }
   }, [availableColors, selectedColor, mode, product.garmentType]);
 
-  // Inicializar contextura
   useEffect(() => {
     if (
       availableContexturas.length > 0 &&
@@ -245,7 +241,6 @@ export function ProductPurchasePanel({
     }
   }, [availableContexturas, selectedContextura]);
 
-  // Calcular precio del bundle
   useEffect(() => {
     if (mode === "SINGLE") {
       setBundleData(null);
@@ -274,7 +269,6 @@ export function ProductPurchasePanel({
 
   const handleColorChange = (color: string) => {
     setSelectedColor(color);
-    // El color es común al conjunto: se resetean las prendas que dependen de él
     setPantsVariantId(null);
     setCapVariantId(null);
   };
@@ -327,14 +321,42 @@ export function ProductPurchasePanel({
 
   const gridProps = { selectedColor, selectedContextura };
 
+  const handleAddToCart = () => {
+    const title =
+      mode === "SINGLE"
+        ? product.name
+        : mode === "JACKET_PANTS"
+          ? `${product.name.split("—")[0]} — Chaqueta + Pantalón`
+          : `${product.name.split("—")[0]} — Conjunto Completo`;
+
+    addItem({
+      type: mode,
+      quantity: 1,
+      title,
+      imageUrl: product.images?.[0]?.url || null,
+      price: discountPrice || currentPrice,
+      color: selectedColor,
+      jacketVariantId: jacketVariantId || undefined,
+      pantsVariantId: pantsVariantId || undefined,
+      capVariantId: capVariantId || undefined,
+      jacketSize: jacketProduct?.variants.find((v) => v.id === jacketVariantId)?.size,
+      pantsSize: pantsProduct?.variants.find((v) => v.id === pantsVariantId)?.size,
+      capSize: capProduct?.variants.find((v) => v.id === capVariantId)?.size,
+    });
+    
+    // En celular, abrimos el carrito automáticamente
+    if (window.innerWidth < 1024) {
+      openCart();
+    }
+  };
+
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-5 pb-24 sm:space-y-6 lg:pb-0">
       <div className="space-y-4">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
           Modo de compra
         </h3>
 
-        {/* Sexo (único para todo el conjunto) */}
         {availableContexturas.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -348,7 +370,6 @@ export function ProductPurchasePanel({
                   aria-pressed={selectedContextura === ctx}
                   onClick={() => {
                     setSelectedContextura(ctx);
-                    // Resetear todos los talles al cambiar de sexo
                     setJacketVariantId(null);
                     setPantsVariantId(null);
                     setCapVariantId(null);
@@ -366,7 +387,6 @@ export function ProductPurchasePanel({
           </div>
         )}
 
-        {/* Color (único para todo el conjunto) */}
         {showColors && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -546,43 +566,24 @@ export function ProductPurchasePanel({
           )}
         </div>
 
-        <Button
-          size="lg"
-          className="h-12 w-full text-base sm:text-lg"
-          disabled={!isAvailable || loading}
-          suppressHydrationWarning
-          onClick={() => {
-            const title =
-              mode === "SINGLE"
-                ? product.name
-                : mode === "JACKET_PANTS"
-                  ? `${product.name.split("—")[0]} — Chaqueta + Pantalón`
-                  : `${product.name.split("—")[0]} — Conjunto Completo`;
-
-            addItem({
-              type: mode,
-              quantity: 1,
-              title,
-              imageUrl: product.images?.[0]?.url || null,
-              price: discountPrice || currentPrice,
-              color: selectedColor,
-              jacketVariantId: jacketVariantId || undefined,
-              pantsVariantId: pantsVariantId || undefined,
-              capVariantId: capVariantId || undefined,
-              jacketSize: jacketProduct?.variants.find((v) => v.id === jacketVariantId)?.size,
-              pantsSize: pantsProduct?.variants.find((v) => v.id === pantsVariantId)?.size,
-              capSize: capProduct?.variants.find((v) => v.id === capVariantId)?.size,
-            });
-          }}
-        >
-          {loading
-            ? "Calculando..."
-            : !hasSizesSelected
-              ? "Seleccioná un talle"
-              : !isAvailable
-                ? "Sin stock"
-                : "Agregar al carrito"}
-        </Button>
+        {/* Botón de agregar (visible en desktop) */}
+        <div className="hidden lg:block">
+          <Button
+            size="lg"
+            className="h-12 w-full text-base sm:text-lg"
+            disabled={!isAvailable || loading}
+            suppressHydrationWarning
+            onClick={handleAddToCart}
+          >
+            {loading
+              ? "Calculando..."
+              : !hasSizesSelected
+                ? "Seleccioná un talle"
+                : !isAvailable
+                  ? "Sin stock"
+                  : "Agregar al carrito"}
+          </Button>
+        </div>
 
         {(discountPrice || currentPrice) > 0 && (
           <p className="mt-3 text-center text-sm text-gray-500 dark:text-gray-400">
@@ -592,6 +593,36 @@ export function ProductPurchasePanel({
             )}
           </p>
         )}
+      </div>
+
+      {/* Barra fija inferior (solo mobile y tablet) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur lg:hidden dark:border-gray-800 dark:bg-gray-950/95">
+        <div className="mx-auto flex max-w-2xl items-center gap-3">
+          <div className="shrink-0">
+            <span className="block text-xs text-gray-500 dark:text-gray-400">
+              Total
+            </span>
+            <span className="text-lg font-bold text-gray-900 dark:text-white">
+              {loading ? "..." : formatPrice(discountPrice || currentPrice)}
+            </span>
+          </div>
+          <Button
+            size="lg"
+            className="h-11 flex-1 text-base"
+            disabled={!isAvailable || loading}
+            suppressHydrationWarning
+            onClick={handleAddToCart}
+          >
+            <ShoppingBag className="mr-2 h-5 w-5" />
+            {loading
+              ? "Calculando..."
+              : !hasSizesSelected
+                ? "Seleccioná un talle"
+                : !isAvailable
+                  ? "Sin stock"
+                  : "Agregar"}
+          </Button>
+        </div>
       </div>
     </div>
   );

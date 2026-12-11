@@ -11,6 +11,7 @@ type Variant = {
   size: string;
   color: string;
   stock: number;
+  contextura: string; // <-- NUEVO
 };
 
 const SIZES = ["S", "M", "L", "XL", "XXL"];
@@ -27,10 +28,15 @@ export function StockMatrix({
   const router = useRouter();
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [editedStocks, setEditedStocks] = useState<Record<string, string>>({});
-  const colors = Array.from(new Set(variants.map((v) => v.color)));
+
+  // Agrupamos por contextura + color
+  const rows = Array.from(
+    new Map(
+      variants.map((v) => [`${v.contextura}-${v.color}`, { contextura: v.contextura, color: v.color }])
+    ).values()
+  );
 
   const handleStockChange = (variantId: string, value: string) => {
-    // Guardamos el string tal cual lo escribe el usuario (puede ser vacío)
     setEditedStocks((prev) => ({ ...prev, [variantId]: value }));
   };
 
@@ -38,7 +44,7 @@ export function StockMatrix({
     const newStockString = editedStocks[variantId];
     if (newStockString === undefined) return;
     
-    const newStock = Number(newStockString) || 0; // <-- Convertir a número
+    const newStock = Number(newStockString) || 0;
 
     setLoadingId(variantId);
     try {
@@ -79,6 +85,7 @@ export function StockMatrix({
         <table className="w-full text-sm text-left">
           <thead className="bg-gray-50 text-gray-700 dark:bg-gray-800/50 dark:text-gray-300">
             <tr>
+              <th className="px-6 py-3 font-medium">Sexo</th>
               <th className="px-6 py-3 font-medium">Color</th>
               {SIZES.map((size) => (
                 <th key={size} className="px-4 py-3 font-medium text-center">{size}</th>
@@ -86,17 +93,30 @@ export function StockMatrix({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-            {colors.map((color) => (
-              <tr key={color} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30">
-                <td className="px-6 py-4 font-medium text-gray-900 dark:text-gray-100">{color}</td>
+            {rows.map((row) => (
+              <tr key={`${row.contextura}-${row.color}`} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30">
+                <td className="px-6 py-4">
+                  <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${
+                    row.contextura === "HOMBRE"
+                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                      : "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400"
+                  }`}>
+                    {row.contextura === "HOMBRE" ? "Hombre" : "Mujer"}
+                  </span>
+                </td>
+                <td className="px-6 py-4 font-medium text-gray-900 dark:text-gray-100">
+                  {row.color}
+                </td>
                 {SIZES.map((size) => {
-                  const variant = variants.find((v) => v.color === color && v.size === size);
+                  const variant = variants.find(
+                    (v) => v.color === row.color && v.size === size && v.contextura === row.contextura
+                  );
                   
                   if (!variant) {
                     return <td key={size} className="px-4 py-4 text-center text-gray-300 dark:text-gray-600">-</td>;
                   }
 
-                                    const isEditing = editedStocks[variant.id] !== undefined;
+                  const isEditing = editedStocks[variant.id] !== undefined;
                   const displayValue = isEditing ? editedStocks[variant.id] : variant.stock.toString();
 
                   return (

@@ -11,7 +11,7 @@ type VariantForm = {
   size: string;
   color: string;
   sku: string;
-  stock: string; // <-- CAMBIAR A STRING
+  stock: string;
   salePct?: string;
   contextura: string;
 };
@@ -25,7 +25,8 @@ export function ProductForm({ initialData }: { initialData?: any }) {
   const [garmentType, setGarmentType] = useState(initialData?.garmentType || "JACKET");
   const [gender, setGender] = useState(initialData?.gender || "UNISEX");
   const [fabric, setFabric] = useState(initialData?.fabric || "Microfibra");
-  const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() || "");  const [imageUrl, setImageUrl] = useState(initialData?.images?.[0]?.url || "");
+  const [basePrice, setBasePrice] = useState(initialData?.basePrice?.toString() || "");
+  const [imageUrl, setImageUrl] = useState(initialData?.images?.[0]?.url || "");
   const [status, setStatus] = useState(initialData?.status || "ACTIVE");
   const [loading, setLoading] = useState(false);
 
@@ -48,7 +49,6 @@ export function ProductForm({ initialData }: { initialData?: any }) {
   );
   const [salePct, setSalePct] = useState(initialData?.salePct?.toString() || "");
 
-  // Si cambia el tipo de prenda, ajustamos la tela y el color por defecto
   useEffect(() => {
     if (garmentType === "JACKET") {
       setFabric("Microfibra");
@@ -63,7 +63,7 @@ export function ProductForm({ initialData }: { initialData?: any }) {
       color: garmentType === "JACKET" ? "Único" : "Blanco", 
       sku: "", 
       stock: "0", 
-      contextura: "MUJER" // <-- Por defecto Mujer
+      contextura: "MUJER"
     }]);
   };
 
@@ -115,7 +115,7 @@ export function ProductForm({ initialData }: { initialData?: any }) {
           contextura: v.contextura || "MUJER",
           salePct: v.salePct ? Number(v.salePct) : null,
           sku: v.sku || `${slug}-${v.size}-${(v.color || "unico").replace(/\s+/g, '')}`.toUpperCase(),
-          stock: Number(v.stock) || 0, // <-- Convertir a número
+          stock: Number(v.stock) || 0,
         })),
       };
 
@@ -139,23 +139,23 @@ export function ProductForm({ initialData }: { initialData?: any }) {
     }
   };
 
-  // Opciones de tela según el tipo de prenda
   const fabricOptions = garmentType === "JACKET" 
     ? ["Microfibra", "Arciel Rígido", "Arciel Expandex"]
     : ["Arciel Rígido", "Arciel Expandex"];
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl">
+    <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
       {/* Datos Básicos */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4 dark:border-gray-800 dark:bg-gray-900">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm space-y-4 dark:border-gray-800 dark:bg-gray-900">
         <h2 className="text-lg font-bold text-gray-900 border-b pb-2 dark:text-white dark:border-gray-800">Datos Básicos</h2>
         
-        <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2">
+        {/* CAMBIO: grid-cols-1 en celular, grid-cols-2 en desktop */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="sm:col-span-2">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Nombre del Producto</label>
             <input type="text" value={name} onChange={e => setName(e.target.value)} className="input mt-1" required placeholder="Ej: Minnie Azul" />
           </div>
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Descripción</label>
             <textarea value={description} onChange={e => setDescription(e.target.value)} className="input mt-1 h-24" required />
           </div>
@@ -205,7 +205,7 @@ export function ProductForm({ initialData }: { initialData?: any }) {
               className="input mt-1" 
             />
           </div>
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Imagen Principal</label>
             <div className="mt-1 flex items-center gap-4">
               {imageUrl && (
@@ -255,52 +255,52 @@ export function ProductForm({ initialData }: { initialData?: any }) {
       </div>
 
       {/* Variantes */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <div className="flex items-center justify-between border-b pb-2 mb-4 dark:border-gray-800">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">Variantes (Talles y Colores)</h2>
           <Button type="button" variant="outline" size="sm" onClick={addVariant} className="dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:bg-transparent">
-            <Plus className="h-4 w-4 mr-2" /> Agregar Variante
+            <Plus className="h-4 w-4 mr-1 sm:mr-2" /> Agregar
           </Button>
         </div>
         
-        <div className="space-y-3">
+        <div className="space-y-4">
           {variants.map((v, index) => (
-            <div key={index} className="flex items-end gap-3 rounded-lg p-3 bg-gray-50 dark:bg-gray-800/50">
-              <div className="flex-1">
-                <label className="text-xs text-gray-500 dark:text-gray-400">Talle</label>
-                <select value={v.size} onChange={e => updateVariant(index, "size", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white">
-                  {["S", "M", "L", "XL", "XXL", "Único"].map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
+            // CAMBIO: en celular se apilan los inputs, en desktop es flex
+            <div key={index} className="rounded-lg p-3 bg-gray-50 dark:bg-gray-800/50 flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="grid grid-cols-2 gap-3 sm:flex-1 sm:flex sm:gap-3">
+                <div className="sm:flex-1">
+                  <label className="text-xs text-gray-500 dark:text-gray-400">Talle</label>
+                  <select value={v.size} onChange={e => updateVariant(index, "size", e.target.value)} className="input py-1.5 mt-1 dark:bg-gray-900 dark:border-gray-700 dark:text-white">
+                    {["S", "M", "L", "XL", "XXL", "Único"].map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+                <div className="sm:flex-1">
+                  <label className="text-xs text-gray-500 dark:text-gray-400">Color</label>
+                  <input type="text" value={v.color} onChange={e => updateVariant(index, "color", e.target.value)} className="input py-1.5 mt-1 dark:bg-gray-900 dark:border-gray-700 dark:text-white" />
+                </div>
+                <div className="sm:flex-1">
+                  <label className="text-xs text-gray-500 dark:text-gray-400">Sexo</label>
+                  <select value={v.contextura} onChange={e => updateVariant(index, "contextura", e.target.value)} className="input py-1.5 mt-1 dark:bg-gray-900 dark:border-gray-700 dark:text-white">
+                    <option value="MUJER">Mujer</option>
+                    <option value="HOMBRE">Hombre</option>
+                  </select>
+                </div>
+                <div className="sm:flex-1">
+                  <label className="text-xs text-gray-500 dark:text-gray-400">SKU (opcional)</label>
+                  <input type="text" value={v.sku} onChange={e => updateVariant(index, "sku", e.target.value)} className="input py-1.5 mt-1 dark:bg-gray-900 dark:border-gray-700 dark:text-white" placeholder="Autogenerado" />
+                </div>
+                <div className="sm:w-24">
+                  <label className="text-xs text-gray-500 dark:text-gray-400">% Oferta</label>
+                  <input 
+                    type="number" 
+                    value={v.salePct || ""} 
+                    onChange={e => updateVariant(index, "salePct", e.target.value)} 
+                    className="input py-1.5 mt-1 dark:bg-gray-900 dark:border-gray-700 dark:text-white" 
+                    placeholder="0"
+                  />
+                </div>
               </div>
-              
-              {/* INPUT DE COLOR - SIEMPRE VISIBLE */}
-              <div className="flex-1">
-                <label className="text-xs text-gray-500 dark:text-gray-400">Color</label>
-                <input type="text" value={v.color} onChange={e => updateVariant(index, "color", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" />
-              </div>
-
-              <div className="flex-1">
-                <label className="text-xs text-gray-500 dark:text-gray-400">Sexo</label>
-                <select value={v.contextura} onChange={e => updateVariant(index, "contextura", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white">
-                  <option value="MUJER">Mujer</option>
-                  <option value="HOMBRE">Hombre</option>
-                </select>
-              </div>
-              <div className="flex-1">
-                <label className="text-xs text-gray-500 dark:text-gray-400">SKU (opcional)</label>
-                <input type="text" value={v.sku} onChange={e => updateVariant(index, "sku", e.target.value)} className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" placeholder="Autogenerado" />
-              </div>
-              <div className="w-24">
-                <label className="text-xs text-gray-500 dark:text-gray-400">% Oferta</label>
-                <input 
-                  type="number" 
-                  value={v.salePct || ""} 
-                  onChange={e => updateVariant(index, "salePct", e.target.value)} 
-                  className="input py-1.5 dark:bg-gray-900 dark:border-gray-700 dark:text-white" 
-                  placeholder="0"
-                />
-              </div>
-              <button type="button" onClick={() => removeVariant(index)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg dark:text-red-400 dark:hover:bg-red-950/50">
+              <button type="button" onClick={() => removeVariant(index)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg dark:text-red-400 dark:hover:bg-red-950/50 self-end sm:self-auto shrink-0">
                 <Trash2 className="h-5 w-5" />
               </button>
             </div>
@@ -308,7 +308,7 @@ export function ProductForm({ initialData }: { initialData?: any }) {
         </div>
       </div>
 
-      <div className="flex justify-end gap-4">
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button type="button" variant="outline" onClick={() => router.push("/admin/productos")} className="dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:bg-transparent">
           Cancelar
         </Button>

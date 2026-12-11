@@ -3,8 +3,18 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { formatPrice, formatDate } from "@/lib/utils";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle, Package, Truck, XCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+import { OrderActions } from "@/components/admin/order-actions";
+
+const STATUS_LABELS: Record<string, string> = {
+  PENDING: "Pendiente",
+  PAID: "Pagado",
+  PREPARING: "Preparando",
+  SHIPPED: "Enviado",
+  DELIVERED: "Entregado",
+  CANCELLED: "Cancelado",
+  REFUNDED: "Reembolsado",
+};
 
 const STATUS_STYLES: Record<string, string> = {
   PENDING: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
@@ -13,10 +23,8 @@ const STATUS_STYLES: Record<string, string> = {
   SHIPPED: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300",
   DELIVERED: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300",
   CANCELLED: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+  REFUNDED: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
 };
-
-const actionBtn =
-  "h-11 w-full justify-start dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800";
 
 export default async function OrderDetailPage({
   params,
@@ -33,6 +41,7 @@ export default async function OrderDetailPage({
   const statusStyle =
     STATUS_STYLES[order.status] ??
     "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200";
+  const statusLabel = STATUS_LABELS[order.status] ?? order.status;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -123,25 +132,12 @@ export default async function OrderDetailPage({
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyle}`}
                 >
-                  {order.status}
+                  {statusLabel}
                 </span>
               </div>
 
-              <Button className={actionBtn} variant="outline">
-                <Package className="mr-2 h-4 w-4 shrink-0" /> Marcar como Preparando
-              </Button>
-              <Button className={actionBtn} variant="outline">
-                <Truck className="mr-2 h-4 w-4 shrink-0" /> Marcar como Enviado
-              </Button>
-              <Button className={actionBtn} variant="outline">
-                <CheckCircle className="mr-2 h-4 w-4 shrink-0" /> Marcar como Entregado
-              </Button>
-              <Button
-                className={`${actionBtn} text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/30`}
-                variant="outline"
-              >
-                <XCircle className="mr-2 h-4 w-4 shrink-0" /> Cancelar Pedido
-              </Button>
+              {/* Componente con los botones funcionales */}
+              <OrderActions orderId={order.id} currentStatus={order.status} />
             </div>
           </div>
         </div>
