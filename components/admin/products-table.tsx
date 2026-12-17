@@ -1,7 +1,7 @@
 // components/admin/products-table.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
@@ -18,22 +18,66 @@ type Product = {
   variants: { stock: number }[];
 };
 
+type SortOption = "name" | "price_desc" | "price_asc" | "stock_desc" | "stock_asc" | "offer_first" | "status_first";
+
 export function ProductsTable({ initialProducts }: { initialProducts: Product[] }) {
   const router = useRouter();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // Filtros combinables
   const [filterType, setFilterType] = useState("ALL");
+  const [filterStatus, setFilterStatus] = useState("ALL");
+  const [filterOffer, setFilterOffer] = useState("ALL");
+  const [sortBy, setSortBy] = useState<SortOption>("name");
   
   const [offerEditing, setOfferEditing] = useState<string | null>(null);
   const [offerValue, setOfferValue] = useState("");
   const [updatingOffer, setUpdatingOffer] = useState<string | null>(null);
 
-  const filteredProducts = initialProducts.filter((product) => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesType = filterType === "ALL" || product.garmentType === filterType;
-    return matchesSearch && matchesType;
-  });
+  const filteredAndSorted = useMemo(() => {
+    let result = initialProducts.filter((product) => {
+      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesType = filterType === "ALL" || product.garmentType === filterType;
+      const matchesStatus = filterStatus === "ALL" || product.status === filterStatus;
+      const hasOffer = product.salePct && product.salePct > 0;
+      const matchesOffer = filterOffer === "ALL" || (filterOffer === "WITH" && hasOffer) || (filterOffer === "WITHOUT" && !hasOffer);
+      return matchesSearch && matchesType && matchesStatus && matchesOffer;
+    });
+
+    result.sort((a, b) => {
+      const stockA = a.variants.reduce((acc, v) => acc + v.stock, 0);
+      const stockB = b.variants.reduce((acc, v) => acc + v.stock, 0);
+
+      switch (sortBy) {
+        case "name":
+          return a.name.localeCompare(b.name);
+        case "price_desc":
+          return b.basePrice - a.basePrice;
+        case "price_asc":
+          return a.basePrice - b.basePrice;
+        case "stock_desc":
+          return stockB - stockA;
+        case "stock_asc":
+          return stockA - stockB;
+        case "offer_first": {
+          const offerA = a.salePct && a.salePct > 0 ? 1 : 0;
+          const offerB = b.salePct && b.salePct > 0 ? 1 : 0;
+          return offerB - offerA;
+        }
+        case "status_first": {
+          const statusA = a.status === "ACTIVE" ? 0 : 1;
+          const statusB = b.status === "ACTIVE" ? 0 : 1;
+          return statusA - statusB;
+        }
+        default:
+          return 0;
+      }
+    });
+
+    return result;
+  }, [initialProducts, searchTerm, filterType, filterStatus, filterOffer, sortBy]);
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) =>
@@ -89,11 +133,21 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
     }
   };
 
+  const clearFilters = () => {
+    setSearchTerm("");
+    setFilterType("ALL");
+    setFilterStatus("ALL");
+    setFilterOffer("ALL");
+    setSortBy("name");
+  };
+
+  const hasActiveFilters = searchTerm || filterType !== "ALL" || filterStatus !== "ALL" || filterOffer !== "ALL";
+
   return (
     <div className="space-y-4">
       {/* Barra de búsqueda y filtros */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      <div className="space-y-3">
+        <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
@@ -103,15 +157,68 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
             className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-4 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
           />
         </div>
-        <select
-          value={filterType}
-          onChange={(e) => setFilterType(e.target.value)}
-          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-        >
-          <option value="ALL">Todos los tipos</option>
-          <option value="JACKET">Chaquetas</option>
-          <option value="PANTS">Pantalones</option>
-        </select>
+
+        <div className="flex flex-wrap gap-2">
+          <select
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value)}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+          >
+            <option value="ALL">Todos los tipos</option>
+            <option value="JACKET">Chaquetas</option>
+            <option value="PANTS">Pantalones</option>
+          </select>
+
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+          >
+            <option value="ALL">Todos los estados</option>
+            <option value="ACTIVE">Activos</option>
+            <option value="HIDDEN">Ocultos</option>
+          </select>
+
+          <select
+            value={filterOffer}
+            onChange={(e) => setFilterOffer(e.target.value)}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+          >
+            <option value="ALL">Todas las ofertas</option>
+            <option value="WITH">Con oferta</option>
+            <option value="WITHOUT">Sin oferta</option>
+          </select>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+          >
+            <option value="name">Nombre (A-Z)</option>
+            <option value="price_desc">Precio (mayor a menor)</option>
+            <option value="price_asc">Precio (menor a mayor)</option>
+            <option value="stock_desc">Stock (mayor a menor)</option>
+            <option value="stock_asc">Stock (menor a mayor)</option>
+            <option value="offer_first">Oferta primero</option>
+            <option value="status_first">Activos primero</option>
+          </select>
+
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+              className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+            >
+              Limpiar filtros
+            </Button>
+          )}
+        </div>
+
+        {/* Contador de resultados */}
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          {filteredAndSorted.length} de {initialProducts.length} productos
+        </p>
       </div>
 
       {/* Barra de acciones masivas */}
@@ -135,12 +242,12 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
 
       {/* ===== Mobile: cards ===== */}
       <ul className="space-y-3 md:hidden">
-        {filteredProducts.length === 0 ? (
+        {filteredAndSorted.length === 0 ? (
           <li className="rounded-xl border border-gray-200 bg-white p-6 text-center text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
-            No se encontraron productos.
+            No se encontraron productos con esos filtros.
           </li>
         ) : (
-          filteredProducts.map((product) => {
+          filteredAndSorted.map((product) => {
             const totalStock = product.variants.reduce((acc, v) => acc + v.stock, 0);
             const isSelected = selectedIds.includes(product.id);
             const isEditingOffer = offerEditing === product.id;
@@ -257,14 +364,14 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-              {filteredProducts.length === 0 ? (
+              {filteredAndSorted.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-6 py-10 text-center text-gray-500 dark:text-gray-400">
-                    No se encontraron productos.
+                    No se encontraron productos con esos filtros.
                   </td>
                 </tr>
               ) : (
-                filteredProducts.map((product) => {
+                filteredAndSorted.map((product) => {
                   const totalStock = product.variants.reduce((acc, v) => acc + v.stock, 0);
                   const isSelected = selectedIds.includes(product.id);
                   const isEditingOffer = offerEditing === product.id;

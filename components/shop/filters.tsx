@@ -179,15 +179,25 @@ export function Filters() {
           onChange={(v) => updateFilter("genero", v)}
         />
 
-        {/* Sexo (solo si el Estilo es Femenino o Masculino) */}
-        {(currentGender === "FEMENINO" || currentGender === "MASCULINO") && (
-          <RadioGroup
-            title="Sexo"
-            name="sexo"
-            options={SEXOS}
-            current={currentSexo}
-            onChange={(v) => updateFilter("sexo", v)}
-          />
+        {/* Filtro Sexo (se muestra si hay un estilo seleccionado) */}
+        {currentGender && (
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Sexo</h3>
+            <div className="space-y-2">
+              {SEXOS.map((s) => (
+                <label key={s.value} className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="sexo"
+                    checked={searchParams.get("sexo") === s.value}
+                    onChange={() => updateFilter("sexo", searchParams.get("sexo") === s.value ? null : s.value)}
+                    className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
+                  />
+                  <span className="text-sm text-gray-700 dark:text-gray-300">{s.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
         )}
 
         {/* Talle (solo S a XXL) */}

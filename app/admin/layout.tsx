@@ -15,6 +15,12 @@ export default async function AdminLayout({
     redirect("/login");
   }
 
+  // Verificar que el usuario tenga rol de admin/vendedor/readonly
+  const role = (session.user as any)?.role;
+  if (!role || !["ADMIN", "SELLER", "READONLY"].includes(role)) {
+    redirect("/cuenta");
+  }
+
   return (
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950">
       <Sidebar />

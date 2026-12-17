@@ -22,6 +22,10 @@ export function Footer() {
               Indumentaria sanitaria de alta calidad. Confort y durabilidad para
               tus jornadas.
             </p>
+            <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">
+              CUIT: [completar]<br />
+              [completar dirección]
+            </p>
           </div>
 
           {/* Columna 2: Tienda */}
@@ -40,10 +44,10 @@ export function Footer() {
           <div>
             <h4 className={titleClass}>Ayuda</h4>
             <ul className="text-sm text-gray-500 dark:text-gray-400">
-              <li><a href="#" className={linkClass}>Guía de talles</a></li>
-              <li><a href="#" className={linkClass}>Envíos</a></li>
-              <li><a href="#" className={linkClass}>Devoluciones</a></li>
-              <li><a href="#" className={linkClass}>Contacto</a></li>
+              <li><Link href="/devoluciones" className={linkClass}>Devoluciones</Link></li>
+              <li><Link href="/terminos" className={linkClass}>Términos</Link></li>
+              <li><Link href="/privacidad" className={linkClass}>Privacidad</Link></li>
+              <li><Link href="/contacto" className={linkClass}>Contacto</Link></li>
             </ul>
           </div>
 
@@ -75,23 +79,31 @@ export function Footer() {
         </div>
 
         {/* Barra inferior (pr deja lugar a los botones flotantes) */}
-        <div className="container-page mt-6 flex flex-col gap-1 border-t border-gray-200 pt-4 pr-16 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:pr-20 dark:border-gray-800 dark:text-gray-400">
+        <div className="container-page mt-6 flex flex-col gap-2 border-t border-gray-200 pt-4 pr-16 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:pr-20 dark:border-gray-800 dark:text-gray-400">
           <p>© {new Date().getFullYear()} MORH Indumentaria. Todos los derechos reservados.</p>
-          <a
-            href="https://www.argentina.gob.ar/produccion/defensadelconsumidor"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-brand-600 hover:underline dark:hover:text-brand-400"
-          >
-            Defensa del Consumidor
-          </a>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link
+              href="/arrepentimiento"
+              className="font-medium hover:text-brand-600 hover:underline dark:hover:text-brand-400"
+            >
+              Botón de Arrepentimiento
+            </Link>
+            <a
+              href="https://www.argentina.gob.ar/produccion/defensadelconsumidor"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-brand-600 hover:underline dark:hover:text-brand-400"
+            >
+              Defensa del Consumidor
+            </a>
+          </div>
         </div>
       </footer>
 
       {/* Botones flotantes (más chicos) */}
       <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] right-3 z-50 flex flex-col gap-2 sm:bottom-5 sm:right-5">
         <a
-          href="https://instagram.com/tu_usuario_de_instagram"
+          href="https://www.instagram.com/morhindumentaria/?hl=es"
           target="_blank"
           rel="noopener noreferrer"
           className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white shadow-lg transition-transform hover:scale-110 sm:h-12 sm:w-12"

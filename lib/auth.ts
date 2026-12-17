@@ -24,9 +24,7 @@ export const authOptions: NextAuthOptions = {
         const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
         if (!isValid) return null;
 
-        // Solo dejamos pasar a admins, vendedores o solo lectura
-        if (!["ADMIN", "SELLER", "READONLY"].includes(user.role)) return null;
-
+        // Permitir TODOS los roles (admin, vendedor, readonly, customer)
         return {
           id: user.id,
           email: user.email,
@@ -53,7 +51,7 @@ export const authOptions: NextAuthOptions = {
     },
   },
   pages: {
-    signIn: "/login", // Si no está logueado, lo manda acá
+    signIn: "/login",
   },
   session: {
     strategy: "jwt",

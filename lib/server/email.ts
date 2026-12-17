@@ -44,3 +44,38 @@ export async function sendOrderConfirmation(args: SendOrderConfirmationArgs) {
     return { success: false, error };
   }
 }
+// Agregar al final de lib/server/email.ts:
+
+export async function sendArrepentimientoEmail(args: {
+  to: string;
+  orderNumber: string;
+  customerName: string;
+}) {
+  try {
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h1 style="color: #1f7a92;">Solicitud de arrepentimiento recibida</h1>
+        <p>Hola ${args.customerName},</p>
+        <p>Recibimos tu solicitud de arrepentimiento para el pedido <strong>${args.orderNumber}</strong>.</p>
+        <p>En breve nos pondremos en contacto para coordinar la devolución del producto.</p>
+        <p>Gracias,<br>Equipo de MORH Indumentaria</p>
+      </div>
+    `;
+
+    const { data, error } = await resend.emails.send({
+      from: process.env.EMAIL_FROM || "onboarding@resend.dev",
+      to: [args.to],
+      subject: `Solicitud de arrepentimiento — Pedido ${args.orderNumber}`,
+      html,
+    });
+
+    if (error) {
+      console.error("Error enviando email de arrepentimiento:", error);
+      return { success: false, error };
+    }
+    return { success: true, data };
+  } catch (error) {
+    console.error("Excepción enviando email de arrepentimiento:", error);
+    return { success: false, error };
+  }
+}

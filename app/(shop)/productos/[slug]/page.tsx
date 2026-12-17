@@ -47,14 +47,28 @@ export async function generateMetadata({
     product.description?.slice(0, 155) ||
     `${product.name}: indumentaria sanitaria de MORH Indumentaria.`;
   const image = product.images[0]?.url;
+  
+  // Calcular precio con descuento si aplica
+  const finalPrice = product.salePct && product.salePct > 0
+    ? Math.round(product.basePrice * (1 - product.salePct / 100))
+    : product.basePrice;
 
   return {
-    title: `${product.name} | MORH Indumentaria`,
+    title: `${product.name} — $${finalPrice.toLocaleString("es-AR")} | MORH Indumentaria`,
     description,
     openGraph: {
+      title: `${product.name} — MORH Indumentaria`,
+      description,
+      images: image ? [{ url: image, width: 800, height: 800, alt: product.name }] : undefined,
+      type: "website",
+      locale: "es_AR",
+      siteName: "MORH Indumentaria",
+    },
+    twitter: {
+      card: "summary_large_image",
       title: product.name,
       description,
-      images: image ? [{ url: image }] : undefined,
+      images: image ? [image] : undefined,
     },
   };
 }
@@ -87,6 +101,35 @@ export default async function ProductPage({
 
   return (
     <div className="container-page py-4 sm:py-8">
+      {/* JSON-LD para SEO */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: product.name,
+            description: product.description,
+            image: product.images.map((img) => img.url),
+            sku: product.variants[0]?.sku,
+            brand: { "@type": "Brand", name: "MORH Indumentaria" },
+            offers: {
+              "@type": "AggregateOffer",
+              priceCurrency: "ARS",
+              lowPrice: product.salePct && product.salePct > 0
+                ? Math.round(product.basePrice * (1 - product.salePct / 100))
+                : product.basePrice,
+              highPrice: product.basePrice,
+              offerCount: product.variants.filter((v) => v.stock > 0).length,
+              availability: product.variants.some((v) => v.stock > 0)
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+              url: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/productos/${product.slug}`,
+              seller: { "@type": "Organization", name: "MORH Indumentaria" },
+            },
+          }),
+        }}
+      />
       {/* Breadcrumb */}
       <nav
         aria-label="Ruta de navegación"
