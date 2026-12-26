@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { User, Package, MapPin } from "lucide-react";
 import { ProfileEditor } from "@/components/shop/profile-editor";
+import { LogoutButton } from "@/components/shop/logout-button";
 
 export default async function AccountPage() {
   const session = await getServerSession(authOptions);
@@ -75,6 +76,10 @@ export default async function AccountPage() {
             {addressCount} {addressCount === 1 ? "dirección guardada" : "direcciones guardadas"}
           </p>
         </Link>
+      </div>
+
+      <div className="mt-8 flex justify-end">
+        <LogoutButton />
       </div>
     </div>
   );

@@ -51,7 +51,12 @@ export function ProfileEditor({ user }: { user: { name: string | null; email: st
             <Save className="h-4 w-4 mr-1" />
             {saving ? "Guardando..." : "Guardar"}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
+          <Button 
+            size="sm" 
+            variant="outline" 
+            onClick={() => setEditing(false)}
+            className="dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
+          >
             <X className="h-4 w-4 mr-1" />
             Cancelar
           </Button>
@@ -71,7 +76,12 @@ export function ProfileEditor({ user }: { user: { name: string | null; email: st
       <p className="text-sm text-gray-600 dark:text-gray-400">
         <strong>Teléfono:</strong> {user.phone || "No registrado"}
       </p>
-      <Button size="sm" variant="outline" onClick={() => setEditing(true)} className="mt-2">
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setEditing(true)}
+        className="mt-2 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
+      >
         <Edit2 className="h-4 w-4 mr-1" />
         Editar datos
       </Button>

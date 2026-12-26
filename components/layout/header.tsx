@@ -4,23 +4,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ShoppingCart, User, Menu, X } from "lucide-react";
+import { ShoppingCart, User, Menu, X, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HeaderSearch } from "./header-search";
 import { useCartStore } from "@/lib/store/cart";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { useSession, signOut } from "next-auth/react";
+import type { LucideIcon } from "lucide-react";
 
-const NAV_LINKS = [
+const NAV_LINKS: { href: string; label: string; icon?: LucideIcon }[] = [
   { href: "/", label: "Inicio" },
   { href: "/productos", label: "Todos los productos" },
   { href: "/productos?genero=FEMENINO", label: "Femenino" },
   { href: "/productos?genero=MASCULINO", label: "Masculino" },
   { href: "/productos?genero=UNISEX", label: "Unisex" },
-  { href: "/productos?oferta=true", label: "Ofertas 🔥" },
-  { href: "/login", label: "Mi Cuenta", icon: User },
+  { href: "/productos?oferta=true", label: "Ofertas 🔥" }
 ];
 
 export function Header() {
+  const { data: session, status } = useSession();
+  const isLoggedIn = status === "authenticated";
+  const userRole = (session?.user as any)?.role;
+  const accountHref = isLoggedIn
+    ? (userRole && ["ADMIN", "SELLER", "READONLY"].includes(userRole) ? "/admin" : "/cuenta")
+    : "/login";
   const pathname = usePathname();
   const { openCart, getItemCount } = useCartStore();
   const [mounted, setMounted] = useState(false);
@@ -82,14 +89,14 @@ export function Header() {
         <div className="order-2 ml-auto flex items-center gap-1.5 sm:gap-2 md:order-3 md:ml-0">
           <ThemeToggle />
 
-          <Link href="/login" className="hidden md:block">
+          <Link href={accountHref} className="hidden md:block">
             <Button
               variant="ghost"
               size="sm"
               className="dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
             >
               <User className="mr-2 h-4 w-4" aria-hidden="true" />
-              Mi Cuenta
+              {isLoggedIn ? (session?.user?.name?.split(" ")[0] || "Mi Cuenta") : "Mi Cuenta"}
             </Button>
           </Link>
 
@@ -127,7 +134,7 @@ export function Header() {
         </div>
       </div>
 
-      {/* Menú mobile (flota sobre el contenido) */}
+      {/* Menú mobile */}
       {menuOpen && (
         <nav
           id="mobile-nav"
@@ -147,6 +154,52 @@ export function Header() {
                 </Link>
               </li>
             ))}
+            {/* BOTÓN DE CERRAR SESIÓN (si está logueado) */}
+            {isLoggedIn && (
+              <li>
+                <button
+                  onClick={() => signOut({ callbackUrl: "/" })}
+                  className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Cerrar sesión
+                </button>
+              </li>
+            )}
+            {/* Mi Cuenta / Cerrar sesión en mobile */}
+            {isLoggedIn ? (
+              <>
+                <li>
+                  <Link
+                    href={accountHref}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                  >
+                    <User className="h-4 w-4" aria-hidden="true" />
+                    {session?.user?.name?.split(" ")[0] || "Mi Cuenta"}
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    onClick={() => signOut({ callbackUrl: "/" })}
+                    className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                  >
+                    Cerrar sesión
+                  </button>
+                </li>
+              </>
+            ) : (
+              <li>
+                <Link
+                  href="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                >
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  Mi Cuenta
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
       )}

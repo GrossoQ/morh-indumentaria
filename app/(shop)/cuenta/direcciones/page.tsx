@@ -3,7 +3,9 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Loader2, Edit } from "lucide-react";
+import Link from "next/link";
+import { Plus, Trash2, Loader2, Edit, ArrowLeft } from "lucide-react";
+
 
 type Address = {
   id: string;
@@ -84,6 +86,13 @@ export default function AddressesPage() {
 
   return (
     <div className="container-page py-8 sm:py-12 max-w-4xl">
+      <Link
+        href="/cuenta"
+        className="inline-flex items-center text-sm text-gray-500 hover:text-brand-600 mb-4 dark:text-gray-400 dark:hover:text-brand-400"
+      >
+        <ArrowLeft className="mr-1 h-4 w-4" /> Volver a mi cuenta
+      </Link>
+
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
           Mis Direcciones
@@ -137,7 +146,12 @@ export default function AddressesPage() {
             </div>
           </div>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => { setShowForm(false); setEditingId(null); }}>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => { setShowForm(false); setEditingId(null); }}
+              className="dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
+            >
               Cancelar
             </Button>
             <Button type="submit" disabled={saving}>
@@ -159,40 +173,45 @@ export default function AddressesPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {addresses.map((addr) => (
-            <div key={addr.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-              <div className="flex justify-between items-start gap-3">
-                <div>
-                  <p className="font-bold text-gray-900 dark:text-white">
-                    {addr.label || "Dirección"} {addr.isDefault && <span className="text-xs text-brand-600">(Predeterminada)</span>}
-                  </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                    {addr.street} {addr.number}{addr.apartment ? `, ${addr.apartment}` : ""}
-                  </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    {addr.city}, {addr.province} — CP {addr.postalCode}
-                  </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
-                    {addr.fullName} · {addr.phone}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleEdit(addr)}
-                    className="text-brand-600 hover:text-brand-700 dark:text-brand-400"
-                  >
-                    <Edit className="h-5 w-5" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(addr.id)}
-                    className="text-red-500 hover:text-red-700 dark:text-red-400"
-                  >
-                    <Trash2 className="h-5 w-5" />
-                  </button>
+          {addresses.map((addr) => {
+            // Ocultar la dirección que estamos editando
+            if (editingId === addr.id) return null;
+            
+            return (
+              <div key={addr.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <div className="flex justify-between items-start gap-3">
+                  <div>
+                    <p className="font-bold text-gray-900 dark:text-white">
+                      {addr.label || "Dirección"} {addr.isDefault && <span className="text-xs text-brand-600">(Predeterminada)</span>}
+                    </p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      {addr.street} {addr.number}{addr.apartment ? `, ${addr.apartment}` : ""}
+                    </p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {addr.city}, {addr.province} — CP {addr.postalCode}
+                    </p>
+                    <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
+                      {addr.fullName} · {addr.phone}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEdit(addr)}
+                      className="text-brand-600 hover:text-brand-700 dark:text-brand-400"
+                    >
+                      <Edit className="h-5 w-5" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(addr.id)}
+                      className="text-red-500 hover:text-red-700 dark:text-red-400"
+                    >
+                      <Trash2 className="h-5 w-5" />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

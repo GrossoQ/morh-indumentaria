@@ -33,14 +33,59 @@ const CATEGORIES = [
 
 export default async function HomePage() {
   // Productos destacados: los 4 activos más recientes
-  const featuredProducts = await prisma.product.findMany({
-    where: { status: "ACTIVE" },
+  // Obtener los productos más vendidos (según pedidos pagados)
+  const paidOrders = await prisma.order.findMany({
+    where: { status: "PAID" },
+    include: {
+      items: {
+        include: {
+          variant: { select: { productId: true } },
+        },
+      },
+    },
+  });
+
+  // Contar unidades vendidas por producto
+  const salesByProduct: Record<string, number> = {};
+  for (const order of paidOrders) {
+    for (const item of order.items) {
+      const productId = item.variant?.productId;
+      if (productId) {
+        salesByProduct[productId] = (salesByProduct[productId] || 0) + item.quantity;
+      }
+    }
+  }
+
+  // Ordenar por cantidad vendida (descendente) y tomar los 4 primeros
+  const topProductIds = Object.entries(salesByProduct)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([id]) => id);
+
+  // Si hay menos de 4 productos vendidos, completar con los más recientes
+  const fallbackIds = await prisma.product.findMany({
+    where: {
+      status: "ACTIVE",
+      id: { notIn: topProductIds },
+    },
+    take: Math.max(0, 4 - topProductIds.length),
+    select: { id: true },
     orderBy: { createdAt: "desc" },
-    take: 4,
+  });
+
+  const finalIds = [...topProductIds, ...fallbackIds.map((p) => p.id)];
+
+  const featuredProducts = await prisma.product.findMany({
+    where: { id: { in: finalIds } },
     include: {
       images: { take: 1, orderBy: { position: "asc" } },
     },
   });
+
+  // Reordenar según el orden de ventas
+  const orderedProducts = finalIds
+    .map((id) => featuredProducts.find((p) => p.id === id))
+    .filter(Boolean) as typeof featuredProducts;
 
   return (
     <div className="pb-12 sm:pb-20">
@@ -110,7 +155,7 @@ export default async function HomePage() {
       <section className="container-page">
         <div className="mb-5 flex items-end justify-between gap-3 sm:mb-8 sm:items-center">
           <h2 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">
-            Destacados de la semana
+            Los más vendidos
           </h2>
           <Link
             href="/productos"
@@ -120,14 +165,14 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        {featuredProducts.length === 0 ? (
+        {orderedProducts.length === 0 ? (
           <p className="rounded-xl border border-gray-200 bg-white px-6 py-10 text-center text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
             Pronto vamos a tener novedades.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:gap-6">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} isNew={true} />
+            {orderedProducts.map((product) => (
+              <ProductCard key={product.id} product={product} isNew={false} />
             ))}
           </div>
         )}
