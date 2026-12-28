@@ -2,30 +2,69 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 
 export function HeaderSearch() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const inputRef = useRef<HTMLInputElement>(null);
   const urlQuery = searchParams.get("q") || "";
   const [query, setQuery] = useState(urlQuery);
 
-  // Mantiene el input sincronizado con la URL (ej: al volver atrás)
+  // Mantiene el input sincronizado con la URL (sin pisar mientras el usuario escribe)
   useEffect(() => {
-    setQuery(urlQuery);
+    if (document.activeElement !== inputRef.current) {
+      setQuery(urlQuery);
+    }
   }, [urlQuery]);
+
+  // Búsqueda en tiempo real con debounce (300ms) solo en /productos
+  useEffect(() => {
+    if (pathname !== "/productos") return;
+    const q = query.trim();
+    if (q === urlQuery) return;
+
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("page");
+      if (q) params.set("q", q);
+      else params.delete("q");
+
+      const qs = params.toString();
+      router.replace(qs ? `/productos?${qs}` : "/productos", { scroll: false });
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [query, urlQuery, pathname, router, searchParams]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
-    router.push(q ? `/productos?q=${encodeURIComponent(q)}` : "/productos");
+    const params =
+      pathname === "/productos"
+        ? new URLSearchParams(searchParams.toString())
+        : new URLSearchParams();
+
+    params.delete("page");
+    if (q) params.set("q", q);
+    else params.delete("q");
+
+    const qs = params.toString();
+    router.push(qs ? `/productos?${qs}` : "/productos", { scroll: false });
     inputRef.current?.blur(); // cierra el teclado en mobile
   };
 
   const handleClear = () => {
     setQuery("");
+    if (pathname === "/productos" && urlQuery) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("q");
+      params.delete("page");
+      const qs = params.toString();
+      router.replace(qs ? `/productos?${qs}` : "/productos", { scroll: false });
+    }
     inputRef.current?.focus();
   };
 

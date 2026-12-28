@@ -87,8 +87,10 @@ export function Filters() {
   const currentSize = searchParams.get("talle");
   const currentGarment = searchParams.get("tipo");
   const currentSexo = searchParams.get("sexo");
+  const currentQuery = searchParams.get("q");
 
   const activeFilters = FILTER_KEYS.filter((k) => searchParams.get(k));
+  const hasAnyFilter = activeFilters.length > 0 || Boolean(currentQuery);
 
   const updateFilter = (key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -107,11 +109,7 @@ export function Filters() {
   };
 
   const clearFilters = () => {
-    // Conserva la búsqueda del header (q)
-    const q = searchParams.get("q");
-    router.push(q ? `${pathname}?q=${encodeURIComponent(q)}` : pathname, {
-      scroll: false,
-    });
+    router.push(pathname, { scroll: false });
     setIsOpen(false);
   };
 
@@ -136,8 +134,21 @@ export function Filters() {
       </Button>
 
       {/* Filtros activos (chips) */}
-      {activeFilters.length > 0 && (
+      {hasAnyFilter && (
         <ul className="mb-3 flex flex-wrap gap-2 md:mb-4">
+          {currentQuery && (
+            <li>
+              <button
+                type="button"
+                onClick={() => updateFilter("q", null)}
+                aria-label={`Quitar búsqueda ${currentQuery}`}
+                className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pl-3 pr-2 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:bg-brand-900/30 dark:text-brand-300 dark:hover:bg-brand-900/50"
+              >
+                &ldquo;{currentQuery}&rdquo;
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </li>
+          )}
           {activeFilters.map((key) => {
             const value = searchParams.get(key)!;
             const label = LABELS[key]?.[value] ?? value;
@@ -228,7 +239,7 @@ export function Filters() {
         </div>
 
         {/* Limpiar filtros */}
-        {activeFilters.length > 0 && (
+        {hasAnyFilter && (
           <Button
             type="button"
             variant="ghost"

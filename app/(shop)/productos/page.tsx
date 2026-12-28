@@ -64,14 +64,14 @@ export default async function ProductsPage({
     const isPantsSearch = query.includes("pantalon") || query.includes("pantalón") || query.includes("pants");
     const isCapSearch = query.includes("cofia") || query.includes("cap");
     
-    if (isJacketSearch) {
+    if (isJacketSearch && !searchParams.tipo) {
       where.garmentType = "JACKET";
-    } else if (isPantsSearch) {
+    } else if (isPantsSearch && !searchParams.tipo) {
       where.garmentType = "PANTS";
-    } else if (isCapSearch) {
+    } else if (isCapSearch && !searchParams.tipo) {
       where.garmentType = "CAP";
     } else {
-      // Si no es una búsqueda por tipo, buscamos por nombre o descripción
+      // Si no es una búsqueda por tipo (o ya hay un filtro de tipo), buscamos por texto
       where.OR = [
         { name: { contains: searchParams.q, mode: "insensitive" } },
         { description: { contains: searchParams.q, mode: "insensitive" } },
