@@ -26,17 +26,6 @@ export default async function ProductsPage({
   if (searchParams.genero) {
     where.gender = searchParams.genero as any; // Femenino, Masculino o Unisex
   }
-  if (searchParams.sexo) {
-    // El sexo vive en la variante, así que filtramos los productos que tengan
-    // al menos una variante con ese sexo (HOMBRE o MUJER)
-    where.variants = {
-      ...(where.variants as any),
-      some: {
-        ...((where.variants as any)?.some || {}),
-        contextura: searchParams.sexo,
-      },
-    };
-  }
   if (searchParams.tela) {
     where.fabric = { contains: searchParams.tela, mode: "insensitive" };
   }
@@ -80,11 +69,16 @@ export default async function ProductsPage({
     }
   }
 
-  if (searchParams.talle) {
+  // Combinar filtros de variante (contextura y talle) en un único `some`
+  // para que ambos se cumplan en la misma variante y no se pisen entre sí.
+  if (searchParams.sexo || searchParams.talle) {
     where.variants = {
       some: {
-        size: searchParams.talle,
-        stock: { gt: 0 },
+        active: true,
+        ...(searchParams.sexo ? { contextura: searchParams.sexo } : {}),
+        ...(searchParams.talle
+          ? { size: searchParams.talle, stock: { gt: 0 } }
+          : {}),
       },
     };
   }
