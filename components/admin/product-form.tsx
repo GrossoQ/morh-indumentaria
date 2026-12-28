@@ -41,7 +41,6 @@ export function ProductForm({ initialData }: { initialData?: any }) {
     })) || [{ size: "M", color: "Único", sku: "", stock: "0", contextura: "MUJER" }]
   );
 
-  const [salePrice, setSalePrice] = useState(initialData?.salePrice?.toString() || "");
   const [saleEndsAt, setSaleEndsAt] = useState(
     initialData?.saleEndsAt 
       ? new Date(initialData.saleEndsAt).toISOString().split("T")[0] 
@@ -104,7 +103,6 @@ export function ProductForm({ initialData }: { initialData?: any }) {
         gender,
         fabric,
         basePrice: Number(basePrice) || 0,
-        salePrice: salePrice ? Number(salePrice) : null,
         saleEndsAt: saleEndsAt || null,
         salePct: salePct ? Number(salePct) : null,
         imageUrl,

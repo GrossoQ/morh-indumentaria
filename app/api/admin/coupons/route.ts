@@ -23,10 +23,17 @@ const couponSchema = z.object({
     }, { message: "La fecha de vencimiento debe ser en el futuro" }),
 });
 
+const WRITE_ROLES = ["ADMIN", "SELLER"];
+const READ_ROLES = ["ADMIN", "SELLER", "READONLY"];
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return bad("No autorizado", 401);
+    const role = (session.user as { role?: string })?.role;
+    if (!role || !WRITE_ROLES.includes(role)) {
+      return bad("No tenés permisos para realizar esta acción", 403);
+    }
 
     const body = await req.json();
     const input = couponSchema.parse(body);
@@ -57,6 +64,10 @@ export async function DELETE(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return bad("No autorizado", 401);
+    const role = (session.user as { role?: string })?.role;
+    if (!role || !WRITE_ROLES.includes(role)) {
+      return bad("No tenés permisos para realizar esta acción", 403);
+    }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -74,6 +85,10 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return bad("No autorizado", 401);
+    const role = (session.user as { role?: string })?.role;
+    if (!role || !READ_ROLES.includes(role)) {
+      return bad("No tenés permisos para acceder a este recurso", 403);
+    }
 
     const coupons = await prisma.coupon.findMany({
       orderBy: { createdAt: "desc" },

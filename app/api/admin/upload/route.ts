@@ -10,10 +10,16 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+const ALLOWED_ROLES = ["ADMIN", "SELLER"];
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    const role = (session.user as { role?: string })?.role;
+    if (!role || !ALLOWED_ROLES.includes(role)) {
+      return NextResponse.json({ error: "No tenés permisos para realizar esta acción" }, { status: 403 });
+    }
 
     const formData = await req.formData();
     const file = formData.get("file") as File;

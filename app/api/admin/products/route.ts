@@ -7,6 +7,8 @@ import { ok, bad, handleError } from "@/lib/server/http";
 import { z } from "zod";
 import { ProductStatus, GarmentType, Gender } from "@prisma/client";
 
+const ALLOWED_ROLES = ["ADMIN", "SELLER"];
+
 const productSchema = z.object({
   name: z.string().min(3),
   slug: z.string().min(3),
@@ -15,8 +17,7 @@ const productSchema = z.object({
   gender: z.nativeEnum(Gender),
   fabric: z.string().min(2),
   basePrice: z.number().int().nonnegative(),
-  salePrice: z.number().int().nonnegative().nullable().optional(), // <-- NUEVO
-  saleEndsAt: z.string().nullable().optional(), // <-- NUEVO
+  saleEndsAt: z.string().nullable().optional(),
   salePct: z.number().int().nonnegative().nullable().optional(),
   status: z.nativeEnum(ProductStatus),
   imageUrl: z.string().url().optional().or(z.literal("")),
@@ -36,6 +37,10 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return bad("No autorizado", 401);
+    const role = (session.user as { role?: string })?.role;
+    if (!role || !ALLOWED_ROLES.includes(role)) {
+      return bad("No tenés permisos para realizar esta acción", 403);
+    }
 
     const body = await req.json();
     const input = productSchema.parse(body);
@@ -51,7 +56,6 @@ export async function POST(req: NextRequest) {
           gender: input.gender,
           fabric: input.fabric,
           basePrice: input.basePrice,
-          salePrice: input.salePrice || null,
           saleEndsAt: input.saleEndsAt ? new Date(input.saleEndsAt) : null,
           salePct: input.salePct || null,
           status: input.status,
@@ -89,6 +93,10 @@ export async function DELETE(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return bad("No autorizado", 401);
+    const role = (session.user as { role?: string })?.role;
+    if (!role || !ALLOWED_ROLES.includes(role)) {
+      return bad("No tenés permisos para realizar esta acción", 403);
+    }
 
     const { ids } = await req.json();
 
@@ -112,6 +120,10 @@ export async function PUT(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return bad("No autorizado", 401);
+    const role = (session.user as { role?: string })?.role;
+    if (!role || !ALLOWED_ROLES.includes(role)) {
+      return bad("No tenés permisos para realizar esta acción", 403);
+    }
 
     const body = await req.json();
     const { id, ...data } = body;
