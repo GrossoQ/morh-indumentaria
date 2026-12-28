@@ -12,6 +12,11 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered") === "true";
   const reset = searchParams.get("reset") === "true";
+  const rawCallbackUrl = searchParams.get("callbackUrl") || "";
+  const callbackUrl =
+    rawCallbackUrl.startsWith("/") && !rawCallbackUrl.startsWith("//")
+      ? rawCallbackUrl
+      : "";
   
   const isDev = process.env.NODE_ENV === "development";
 
@@ -39,7 +44,9 @@ function LoginForm() {
         const session = await getSession();
         const role = (session?.user as any)?.role;
 
-        if (role && ["ADMIN", "SELLER", "READONLY"].includes(role)) {
+        if (callbackUrl) {
+          router.push(callbackUrl);
+        } else if (role && ["ADMIN", "SELLER", "READONLY"].includes(role)) {
           router.push("/admin");
         } else {
           router.push("/cuenta");
@@ -122,7 +129,14 @@ function LoginForm() {
 
         <p className="text-center text-sm text-gray-500 dark:text-gray-400">
           ¿No tenés cuenta?{" "}
-          <Link href="/registro" className="text-brand-600 hover:underline dark:text-brand-400">
+          <Link
+            href={
+              callbackUrl
+                ? `/registro?callbackUrl=${encodeURIComponent(callbackUrl)}`
+                : "/registro"
+            }
+            className="text-brand-600 hover:underline dark:text-brand-400"
+          >
             Registrate
           </Link>
         </p>

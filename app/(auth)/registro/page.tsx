@@ -1,13 +1,22 @@
 // app/(auth)/registro/page.tsx
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawCallbackUrl = searchParams.get("callbackUrl") || "";
+  const callbackUrl =
+    rawCallbackUrl.startsWith("/") && !rawCallbackUrl.startsWith("//")
+      ? rawCallbackUrl
+      : "";
+  const loginHref = callbackUrl
+    ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`
+    : "/login";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +42,11 @@ export default function RegisterPage() {
         throw new Error(data.error || "Error al registrarse");
       }
 
-      router.push("/login?registered=true");
+      router.push(
+        callbackUrl
+          ? `/login?registered=true&callbackUrl=${encodeURIComponent(callbackUrl)}`
+          : "/login?registered=true"
+      );
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -111,7 +124,7 @@ export default function RegisterPage() {
         <p className="text-center text-sm text-gray-500 dark:text-gray-400">
           ¿Ya tenés cuenta?{" "}
           <Link
-            href="/login"
+            href={loginHref}
             className="text-brand-600 hover:underline dark:text-brand-400"
           >
             Iniciar sesión
@@ -119,5 +132,19 @@ export default function RegisterPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-950">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-600 border-t-transparent" />
+        </div>
+      }
+    >
+      <RegisterForm />
+    </Suspense>
   );
 }

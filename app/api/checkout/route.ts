@@ -1,6 +1,8 @@
 // app/api/checkout/route.ts
 import { NextRequest } from "next/server";
+import { getServerSession } from "next-auth";
 import { MercadoPagoConfig, Preference } from "mercadopago";
+import { authOptions } from "@/lib/auth";
 import { ok, bad, handleError } from "@/lib/server/http";
 
 const client = new MercadoPagoConfig({ 
@@ -9,6 +11,11 @@ const client = new MercadoPagoConfig({
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return bad("Debés iniciar sesión para finalizar la compra", 401);
+    }
+
     const body = await req.json();
     const { items, customer, shipping } = body;
 
@@ -32,8 +39,8 @@ export async function POST(req: NextRequest) {
       body: {
         items: mpItems,
         payer: {
-          email: customer.email || "test_user_123@testuser.com",
-          name: customer.name || "Test",
+          email: customer.email || session.user.email || "test_user_123@testuser.com",
+          name: customer.name || session.user.name || "Test",
         },
         back_urls: {
           success: `${baseUrl}/checkout/exito`,
@@ -45,8 +52,9 @@ export async function POST(req: NextRequest) {
         statement_descriptor: "AMBOS MEDICOS",
         // Guardamos los datos del cliente en la preferencia para recuperarlos en el webhook
           metadata: {
-          customer_email: customer.email,
-          customer_name: customer.name,
+          user_id: (session.user as { id?: string }).id || "",
+          customer_email: customer.email || session.user.email,
+          customer_name: customer.name || session.user.name,
           customer_phone: customer.phone,
           shipping_method: shipping.method,
           shipping_address: shipping.address,

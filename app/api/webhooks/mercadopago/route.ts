@@ -153,6 +153,7 @@ export async function POST(req: NextRequest) {
         const created = await tx.order.create({
           data: {
             orderNumber: newOrderNumber(),
+            userId: metadata.user_id || null,
             guestName: metadata.customer_name,
             guestEmail: metadata.customer_email,
             guestPhone: metadata.customer_phone,

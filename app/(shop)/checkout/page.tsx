@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Check, ChevronDown, Store, Truck, ShieldCheck } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { Check, ChevronDown, Store, Truck, ShieldCheck, Lock } from "lucide-react";
 import { useCartStore } from "@/lib/store/cart";
 import { formatPrice } from "@/lib/utils";
 
@@ -68,6 +69,7 @@ function Stepper({ step }: { step: number }) {
 }
 
 export default function CheckoutPage() {
+  const { data: session, status } = useSession();
   const { items, getTotal } = useCartStore();
 
   const [mounted, setMounted] = useState(false);
@@ -86,17 +88,60 @@ export default function CheckoutPage() {
   const [shippingMethod, setShippingMethod] =
     useState<ShippingMethod>("PICKUP");
 
+  useEffect(() => {
+    if (session?.user) {
+      setEmail((prev) => prev || session.user?.email || "");
+      setName((prev) => prev || session.user?.name || "");
+    }
+  }, [session]);
+
   const goTo = (n: number) => {
     setError("");
     setStep(n);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  if (!mounted) {
+  if (!mounted || status === "loading") {
     return (
       <div className="container-page py-8">
         <div className="mx-auto h-8 w-48 animate-pulse rounded bg-gray-200 dark:bg-gray-800" />
         <div className="mx-auto mt-8 h-64 max-w-2xl animate-pulse rounded-xl bg-gray-100 dark:bg-gray-900" />
+      </div>
+    );
+  }
+
+  if (status === "unauthenticated") {
+    return (
+      <div className="container-page py-12 sm:py-20">
+        <div className="mx-auto max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm sm:p-8 dark:border-gray-800 dark:bg-gray-900">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
+            <Lock className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
+            Iniciá sesión para continuar
+          </h1>
+          <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
+            Para finalizar tu compra necesitás iniciar sesión o crear una cuenta.
+            Tu carrito va a seguir guardado.
+          </p>
+          <div className="space-y-3">
+            <Link href="/login?callbackUrl=/checkout" className={primaryBtn}>
+              Iniciar sesión
+            </Link>
+            <Link
+              href="/registro?callbackUrl=/checkout"
+              className={secondaryBtn}
+            >
+              Crear cuenta
+            </Link>
+          </div>
+          <Link
+            href="/carrito"
+            className="mt-5 inline-block text-sm text-gray-500 hover:underline dark:text-gray-400"
+          >
+            Volver al carrito
+          </Link>
+        </div>
       </div>
     );
   }
