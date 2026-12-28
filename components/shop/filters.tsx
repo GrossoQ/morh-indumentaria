@@ -21,6 +21,7 @@ const SEXOS = [
 ];
 // Tipo de prenda
 const GARMENTS = [
+  { label: "Conjuntos", value: "CONJUNTO" },
   { label: "Chaquetas", value: "JACKET" },
   { label: "Pantalones", value: "PANTS" },
 ];

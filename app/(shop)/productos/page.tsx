@@ -49,7 +49,9 @@ export default async function ProductsPage({
   }
   
   // Filtro por Tipo de Prenda
-  if (searchParams.tipo) {
+  if (searchParams.tipo === "CONJUNTO") {
+    where.bundleJackets = { some: { active: true } };
+  } else if (searchParams.tipo) {
     where.garmentType = searchParams.tipo as any;
   }
 
