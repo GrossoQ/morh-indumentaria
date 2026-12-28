@@ -79,3 +79,44 @@ export async function sendArrepentimientoEmail(args: {
     return { success: false, error };
   }
 }
+
+export async function sendPasswordResetEmail(args: {
+  to: string;
+  resetUrl: string;
+  customerName?: string | null;
+}) {
+  try {
+    const greeting = args.customerName ? `Hola ${args.customerName},` : "Hola,";
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #111827;">
+        <h1 style="color: #1f7a92;">Restablecer contraseña</h1>
+        <p>${greeting}</p>
+        <p>Recibimos una solicitud para restablecer la contraseña de tu cuenta en <strong>MORH Indumentaria</strong>.</p>
+        <p style="margin: 24px 0;">
+          <a href="${args.resetUrl}" style="background-color: #1f7a92; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600;">
+            Restablecer contraseña
+          </a>
+        </p>
+        <p style="font-size: 14px; color: #4b5563;">Este enlace vence en 1 hora. Si no solicitaste este cambio, podés ignorar este correo.</p>
+        <p style="font-size: 12px; color: #6b7280; word-break: break-all;">Si el botón no funciona, copiá y pegá este enlace en tu navegador:<br>${args.resetUrl}</p>
+        <p>Gracias,<br>Equipo de MORH Indumentaria</p>
+      </div>
+    `;
+
+    const { data, error } = await resend.emails.send({
+      from: process.env.EMAIL_FROM || "onboarding@resend.dev",
+      to: [args.to],
+      subject: "Restablecer contraseña — MORH Indumentaria",
+      html,
+    });
+
+    if (error) {
+      console.error("Error enviando email de recuperación:", error);
+      return { success: false, error };
+    }
+    return { success: true, data };
+  } catch (error) {
+    console.error("Excepción enviando email de recuperación:", error);
+    return { success: false, error };
+  }
+}

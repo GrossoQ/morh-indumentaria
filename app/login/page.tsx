@@ -11,6 +11,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered") === "true";
+  const reset = searchParams.get("reset") === "true";
   
   const isDev = process.env.NODE_ENV === "development";
 
@@ -70,6 +71,12 @@ function LoginForm() {
           </div>
         )}
 
+        {reset && (
+          <div className="rounded-lg bg-green-50 p-3 text-center text-sm text-green-700 dark:bg-green-900/30 dark:text-green-400">
+            ¡Contraseña actualizada! Ahora podés iniciar sesión.
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="mt-8 space-y-6">
           <div className="space-y-4">
             <div>
@@ -85,9 +92,17 @@ function LoginForm() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Contraseña
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Contraseña
+                </label>
+                <Link
+                  href="/recuperar-contrasena"
+                  className="text-xs text-brand-600 hover:underline dark:text-brand-400"
+                >
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </div>
               <input
                 type="password"
                 value={password}
