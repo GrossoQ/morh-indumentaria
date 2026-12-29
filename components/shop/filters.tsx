@@ -2,24 +2,21 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X, Ruler } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-// Solo talles del S al XXL
-const SIZES = ["S", "M", "L", "XL", "XXL"];
-// Género simple
+const SIZES = ["XS", "S", "M", "L", "XL", "Único"];
 const ESTILOS = [
   { label: "Femenino", value: "FEMENINO" },
   { label: "Masculino", value: "MASCULINO" },
   { label: "Unisex", value: "UNISEX" },
 ];
-// Sexo Hombre o Mujer
 const SEXOS = [
   { label: "Mujer", value: "MUJER" },
   { label: "Hombre", value: "HOMBRE" },
 ];
-// Tipo de prenda
 const GARMENTS = [
   { label: "Conjuntos", value: "CONJUNTO" },
   { label: "Chaquetas", value: "JACKET" },
@@ -32,52 +29,70 @@ const LABELS: Record<string, Record<string, string>> = {
   sexo: Object.fromEntries(SEXOS.map((s) => [s.value, s.label])),
 };
 
-const FILTER_KEYS = ["tipo", "genero", "sexo", "talle"] as const;
+const FILTER_KEYS = ["tipo", "genero", "sexo", "talle", "color"] as const;
 
-function RadioGroup({
+function ChipGroup({
   title,
-  name,
   options,
   current,
-  onChange,
+  onSelect,
+  horizontal = false,
 }: {
   title: string;
-  name: string;
-  options: { label: string; value: string }[];
+  options: { label: string; value: string; swatch?: string }[];
   current: string | null;
-  onChange: (value: string | null) => void;
+  onSelect: (value: string | null) => void;
+  horizontal?: boolean;
 }) {
   return (
     <div>
-      <h3 className="mb-2 text-sm font-semibold text-gray-900 dark:text-white">
+      <h3 className="mb-2 font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
         {title}
       </h3>
-      <div className="space-y-0.5">
-        {options.map((o) => (
-          <label
-            key={o.value}
-            className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-1 hover:bg-gray-50 md:min-h-8 dark:hover:bg-gray-800/50"
-          >
-            <input
-              type="radio"
-              name={name}
-              checked={current === o.value}
-              // onChange no dispara al des-seleccionar un radio: se usa onClick
-              onChange={() => onChange(o.value)}
-              onClick={() => current === o.value && onChange(null)}
-              className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
-            />
-            <span className="text-sm text-gray-700 dark:text-gray-300">
-              {o.label}
-            </span>
-          </label>
-        ))}
+      <div
+        className={
+          horizontal
+            ? "flex items-center gap-2 overflow-x-auto pb-1"
+            : "flex flex-wrap gap-2"
+        }
+      >
+        {options.map((o) => {
+          const active = current === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelect(active ? null : o.value)}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-label text-label-sm transition-colors duration-150 ${
+                active
+                  ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
+                  : "border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark"
+              }`}
+            >
+              {o.swatch && (
+                <span
+                  className="h-3 w-3 rounded-full border border-mimo-outline-variant dark:border-mimo-outline-variant-dark"
+                  style={{ backgroundColor: o.swatch }}
+                  aria-hidden="true"
+                />
+              )}
+              <span>{o.label}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-export function Filters() {
+export function Filters({
+  availableColors = [],
+  currentOrder = "relevancia",
+}: {
+  availableColors?: string[];
+  currentOrder?: string;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -87,6 +102,7 @@ export function Filters() {
   const currentSize = searchParams.get("talle");
   const currentGarment = searchParams.get("tipo");
   const currentSexo = searchParams.get("sexo");
+  const currentColor = searchParams.get("color");
   const currentQuery = searchParams.get("q");
 
   const activeFilters = FILTER_KEYS.filter((k) => searchParams.get(k));
@@ -95,9 +111,7 @@ export function Filters() {
   const updateFilter = (key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
 
-    // Si cambia el género, reseteamos el sexo
     if (key === "genero") params.delete("sexo");
-    // Al filtrar, volver a la primera página
     params.delete("page");
 
     if (value) params.set(key, value);
@@ -105,7 +119,6 @@ export function Filters() {
 
     const qs = params.toString();
     router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    setIsOpen(false); // en mobile, cierra el panel para ver los resultados
   };
 
   const clearFilters = () => {
@@ -114,142 +127,262 @@ export function Filters() {
   };
 
   return (
-    <div className="w-full shrink-0 md:sticky md:top-24 md:w-64 md:self-start">
-      {/* Botón para abrir filtros en mobile */}
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => setIsOpen((v) => !v)}
-        aria-expanded={isOpen}
-        aria-controls="filters-panel"
-        className="mb-3 h-11 w-full justify-center gap-2 border-gray-300 bg-white text-gray-800 hover:bg-gray-50 md:hidden dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800"
-      >
-        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-        {isOpen ? "Ocultar filtros" : "Mostrar filtros"}
-        {activeFilters.length > 0 && (
-          <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1 text-xs font-bold text-white">
-            {activeFilters.length}
-          </span>
-        )}
-      </Button>
-
-      {/* Filtros activos (chips) */}
-      {hasAnyFilter && (
-        <ul className="mb-3 flex flex-wrap gap-2 md:mb-4">
-          {currentQuery && (
-            <li>
-              <button
-                type="button"
-                onClick={() => updateFilter("q", null)}
-                aria-label={`Quitar búsqueda ${currentQuery}`}
-                className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pl-3 pr-2 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:bg-brand-900/30 dark:text-brand-300 dark:hover:bg-brand-900/50"
-              >
-                &ldquo;{currentQuery}&rdquo;
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </li>
+    <>
+      {/* ================= MOBILE ================= */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {/* Título + Limpiar */}
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
+            Filtros
+          </h2>
+          {hasAnyFilter && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="font-label text-body-sm text-mimo-primary underline dark:text-mimo-primary-dark"
+            >
+              Limpiar
+            </button>
           )}
-          {activeFilters.map((key) => {
-            const value = searchParams.get(key)!;
-            const label = LABELS[key]?.[value] ?? value;
-            return (
-              <li key={key}>
+        </div>
+
+        {/* Chips de filtros activos */}
+        {hasAnyFilter && (
+          <ul className="flex flex-wrap gap-2">
+            {currentQuery && (
+              <li>
                 <button
                   type="button"
-                  onClick={() => updateFilter(key, null)}
-                  aria-label={`Quitar filtro ${label}`}
-                  className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pl-3 pr-2 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:bg-brand-900/30 dark:text-brand-300 dark:hover:bg-brand-900/50"
+                  onClick={() => updateFilter("q", null)}
+                  aria-label={`Quitar búsqueda ${currentQuery}`}
+                  className="inline-flex items-center gap-1 rounded-full bg-mimo-primary-container py-1 pl-3 pr-2 text-xs font-medium text-mimo-on-primary-container hover:opacity-90 dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark"
                 >
-                  {key === "talle" ? `Talle ${label}` : label}
+                  &ldquo;{currentQuery}&rdquo;
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <div
-        id="filters-panel"
-        className={`space-y-6 rounded-xl border border-gray-200 bg-white p-4 md:max-h-[calc(100vh-7rem)] md:overflow-y-auto md:rounded-none md:border-0 md:bg-transparent md:p-0 dark:border-gray-800 dark:bg-gray-900 md:dark:bg-transparent ${
-          isOpen ? "block" : "hidden md:block"
-        }`}
-      >
-        <RadioGroup
-          title="Tipo de prenda"
-          name="tipo"
-          options={GARMENTS}
-          current={currentGarment}
-          onChange={(v) => updateFilter("tipo", v)}
-        />
-
-        <RadioGroup
-          title="Estilo"
-          name="genero"
-          options={ESTILOS}
-          current={currentGender}
-          onChange={(v) => updateFilter("genero", v)}
-        />
-
-        {/* Filtro Sexo (se muestra si hay un estilo seleccionado) */}
-        {currentGender && (
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-3 dark:text-white">Sexo</h3>
-            <div className="space-y-2">
-              {SEXOS.map((s) => (
-                <label key={s.value} className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="sexo"
-                    checked={searchParams.get("sexo") === s.value}
-                    onChange={() => updateFilter("sexo", searchParams.get("sexo") === s.value ? null : s.value)}
-                    className="h-4 w-4 text-brand-600 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800"
-                  />
-                  <span className="text-sm text-gray-700 dark:text-gray-300">{s.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+            )}
+            {activeFilters.map((key) => {
+              const value = searchParams.get(key)!;
+              const label = LABELS[key]?.[value] ?? value;
+              return (
+                <li key={key}>
+                  <button
+                    type="button"
+                    onClick={() => updateFilter(key, null)}
+                    aria-label={`Quitar filtro ${label}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-mimo-primary-container py-1 pl-3 pr-2 text-xs font-medium text-mimo-on-primary-container hover:opacity-90 dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark"
+                  >
+                    {key === "talle" ? `Talle ${label}` : label}
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
 
-        {/* Talle (solo S a XXL) */}
-        <div>
-          <h3 className="mb-2 text-sm font-semibold text-gray-900 dark:text-white">
+        {/* Color (chips horizontales) */}
+        {availableColors.length > 0 && (
+          <ChipGroup
+            title="Color"
+            options={availableColors.map((c) => ({ label: c, value: c }))}
+            current={currentColor}
+            onSelect={(v) => updateFilter("color", v)}
+            horizontal
+          />
+        )}
+
+        {/* Talle (chips horizontales) */}
+        <div className="flex flex-col gap-2">
+          <h3 className="font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
             Talle
           </h3>
-          <div className="flex flex-wrap gap-2">
-            {SIZES.map((size) => (
-              <button
-                key={size}
-                type="button"
-                aria-pressed={currentSize === size}
-                onClick={() =>
-                  updateFilter("talle", currentSize === size ? null : size)
-                }
-                className={`h-11 w-12 rounded-lg border text-sm font-medium transition-colors md:h-8 md:w-10 md:rounded md:text-xs ${
-                  currentSize === size
-                    ? "border-brand-600 bg-brand-50 text-brand-700 dark:border-brand-500 dark:bg-brand-900/30 dark:text-brand-300"
-                    : "border-gray-300 text-gray-600 hover:border-gray-400 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-500"
-                }`}
-              >
-                {size}
-              </button>
-            ))}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {SIZES.map((size) => {
+              const active = currentSize === size;
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() =>
+                    updateFilter("talle", active ? null : size)
+                  }
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-label-sm transition-colors duration-150 ${
+                    active
+                      ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
+                      : "border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
+                  }`}
+                >
+                  {size}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Limpiar filtros */}
-        {hasAnyFilter && (
-          <Button
-            type="button"
-            variant="ghost"
-            className="w-full text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
-            onClick={clearFilters}
-          >
-            Limpiar filtros
-          </Button>
-        )}
+        {/* Tip de talles */}
+        <div className="flex items-start gap-2.5 rounded-mimo-md bg-mimo-lilac-container p-4 text-mimo-on-lilac-container dark:bg-mimo-lilac-container-dark dark:text-mimo-on-lilac-container-dark">
+          <Ruler className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="min-w-0 text-pretty font-body text-body-sm">
+            ¿Dudas con tu talle?{" "}
+            <Link
+              href="/#guia-talles"
+              className="font-label underline"
+            >
+              Mirá la guía de talles
+            </Link>
+            .
+          </p>
+        </div>
       </div>
-    </div>
+
+      {/* ================= DESKTOP ================= */}
+      <aside
+        aria-label="Filtros de catálogo"
+        className="hidden w-full shrink-0 md:sticky md:top-24 md:block md:w-72 md:self-start"
+      >
+        <div className="flex max-h-[calc(100vh-7rem)] flex-col gap-6 overflow-y-auto rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-5 shadow-sm dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
+          {/* Título + Limpiar */}
+          <div className="flex items-center justify-between">
+            <h2 className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
+              Filtros
+            </h2>
+            {hasAnyFilter && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="font-label text-body-sm text-mimo-primary hover:underline dark:text-mimo-primary-dark"
+              >
+                Limpiar todo
+              </button>
+            )}
+          </div>
+
+          {/* Filtros activos */}
+          {hasAnyFilter && (
+            <ul className="flex flex-wrap gap-2">
+              {currentQuery && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => updateFilter("q", null)}
+                    aria-label={`Quitar búsqueda ${currentQuery}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-mimo-primary-container py-1 pl-3 pr-2 text-xs font-medium text-mimo-on-primary-container hover:opacity-90 dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark"
+                  >
+                    &ldquo;{currentQuery}&rdquo;
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </li>
+              )}
+              {activeFilters.map((key) => {
+                const value = searchParams.get(key)!;
+                const label = LABELS[key]?.[value] ?? value;
+                return (
+                  <li key={key}>
+                    <button
+                      type="button"
+                      onClick={() => updateFilter(key, null)}
+                      aria-label={`Quitar filtro ${label}`}
+                      className="inline-flex items-center gap-1 rounded-full bg-mimo-primary-container py-1 pl-3 pr-2 text-xs font-medium text-mimo-on-primary-container hover:opacity-90 dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark"
+                    >
+                      {key === "talle" ? `Talle ${label}` : label}
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {/* Color */}
+          {availableColors.length > 0 && (
+            <ChipGroup
+              title="Color"
+              options={availableColors.map((c) => ({ label: c, value: c }))}
+              current={currentColor}
+              onSelect={(v) => updateFilter("color", v)}
+            />
+          )}
+
+          {/* Talle */}
+          <div className="border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
+            <h3 className="mb-2 font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+              Talle
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {SIZES.map((size) => {
+                const active = currentSize === size;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      updateFilter("talle", active ? null : size)
+                    }
+                    className={`h-8 min-w-[40px] rounded-full px-3 font-mono text-label-sm transition-colors duration-150 ${
+                      active
+                        ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
+                        : "border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
+                    }`}
+                  >
+                    {size}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Tipo de prenda */}
+          <div className="border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
+            <ChipGroup
+              title="Tipo de prenda"
+              options={GARMENTS}
+              current={currentGarment}
+              onSelect={(v) => updateFilter("tipo", v)}
+            />
+          </div>
+
+          {/* Estilo */}
+          <div className="border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
+            <ChipGroup
+              title="Estilo"
+              options={ESTILOS}
+              current={currentGender}
+              onSelect={(v) => updateFilter("genero", v)}
+            />
+          </div>
+
+          {/* Sexo (solo si hay estilo) */}
+          {currentGender && (
+            <div className="border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
+              <ChipGroup
+                title="Sexo"
+                options={SEXOS}
+                current={currentSexo}
+                onSelect={(v) => updateFilter("sexo", v)}
+              />
+            </div>
+          )}
+
+          {/* Tip de talles */}
+          <div className="flex items-start gap-2.5 rounded-mimo-md bg-mimo-lilac-container p-4 text-mimo-on-lilac-container dark:bg-mimo-lilac-container-dark dark:text-mimo-on-lilac-container-dark">
+            <Ruler className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <p className="min-w-0 text-pretty font-body text-body-sm">
+              ¿Dudas con tu talle?{" "}
+              <Link
+                href="/#guia-talles"
+                className="font-label underline"
+              >
+                Mirá la guía de talles
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 }

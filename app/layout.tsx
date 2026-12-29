@@ -1,6 +1,6 @@
 // app/layout.tsx
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Fredoka, Varela_Round, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers/providers";
 
@@ -8,6 +8,27 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
+});
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  variable: "--font-fredoka",
+  display: "swap",
+  weight: ["500", "600"],
+});
+
+const varela = Varela_Round({
+  subsets: ["latin"],
+  variable: "--font-varela",
+  display: "swap",
+  weight: "400",
+});
+
+const sourceCode = Source_Code_Pro({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+  weight: ["500"],
 });
 
 const appUrl =
@@ -19,10 +40,10 @@ const appUrl =
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover", // necesario para env(safe-area-inset-*)
+  viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#030712" },
+    { media: "(prefers-color-scheme: light)", color: "#FDF9F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#141310" },
   ],
 };
 
@@ -58,8 +79,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es-AR" className={inter.variable} suppressHydrationWarning>
-      <body className="bg-white font-sans text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100">
+    <html
+      lang="es-AR"
+      className={`${inter.variable} ${fredoka.variable} ${varela.variable} ${sourceCode.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="bg-mimo-background font-sans text-mimo-on-background antialiased dark:bg-mimo-background-dark dark:text-mimo-on-background-dark">
         <Providers>{children}</Providers>
       </body>
     </html>

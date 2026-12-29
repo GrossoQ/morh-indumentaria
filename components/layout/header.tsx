@@ -4,21 +4,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ShoppingCart, User, Menu, X, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+  ShoppingBag,
+  User,
+  Menu,
+  X,
+  LogOut,
+  Truck,
+  CreditCard,
+} from "lucide-react";
 import { HeaderSearch } from "./header-search";
 import { useCartStore } from "@/lib/store/cart";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useSession, signOut } from "next-auth/react";
-import type { LucideIcon } from "lucide-react";
 
-const NAV_LINKS: { href: string; label: string; icon?: LucideIcon }[] = [
-  { href: "/", label: "Inicio" },
-  { href: "/productos", label: "Todos los productos" },
+const NAV_LINKS: { href: string; label: string }[] = [
   { href: "/productos?genero=FEMENINO", label: "Femenino" },
   { href: "/productos?genero=MASCULINO", label: "Masculino" },
-  { href: "/productos?genero=UNISEX", label: "Unisex" },
-  { href: "/productos?oferta=true", label: "Ofertas 🔥" }
+  { href: "/productos?tipo=ESTAMPADO", label: "Estampados" },
+  { href: "/productos?tipo=LISO", label: "Lisos" },
+  { href: "/productos?oferta=true", label: "Ofertas" },
 ];
 
 export function Header() {
@@ -26,24 +31,23 @@ export function Header() {
   const isLoggedIn = status === "authenticated";
   const userRole = (session?.user as any)?.role;
   const accountHref = isLoggedIn
-    ? (userRole && ["ADMIN", "SELLER", "READONLY"].includes(userRole) ? "/admin" : "/cuenta")
+    ? userRole && ["ADMIN", "SELLER", "READONLY"].includes(userRole)
+      ? "/admin"
+      : "/cuenta"
     : "/login";
   const pathname = usePathname();
   const { openCart, getItemCount } = useCartStore();
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Evita el error de hidratación esperando a que el componente se monte
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Cerrar el menú al cambiar de página
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
-  // Cerrar el menú con Escape
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
@@ -54,155 +58,231 @@ export function Header() {
   const count = mounted ? getItemCount() : 0;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:border-gray-800 dark:bg-gray-950/95 dark:supports-[backdrop-filter]:bg-gray-950/80">
-      <div className="container-page flex flex-wrap items-center gap-x-3 gap-y-2 py-2 md:h-20 md:flex-nowrap md:gap-4 md:py-0">
-        {/* Logo + nombre */}
-        <Link
-          href="/"
-          className="order-1 flex min-w-0 shrink-0 items-center gap-2"
-          onClick={() => setMenuOpen(false)}
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
-            <img
-              src="/logo-morh.jpg"
-              alt="Logo MORH Indumentaria"
-              className="h-full w-full scale-105 object-cover"
-            />
-          </span>
-          <span className="truncate text-base font-black tracking-tighter text-brand-700 min-[400px]:text-lg sm:text-xl md:text-2xl dark:text-brand-400">
-            MORH <span className="hidden min-[360px]:inline">Indumentaria</span>
-          </span>
-        </Link>
-
-        {/* Buscador: 2da fila en mobile, centro en desktop */}
-        <div className="order-3 w-full md:order-2 md:w-auto md:flex-1">
-          <Suspense
-            fallback={
-              <div className="h-10 w-full rounded-full bg-gray-100 md:mx-auto md:max-w-2xl dark:bg-gray-800" />
-            }
-          >
-            <HeaderSearch />
-          </Suspense>
-        </div>
-
-        {/* Acciones */}
-        <div className="order-2 ml-auto flex items-center gap-1.5 sm:gap-2 md:order-3 md:ml-0">
-          <ThemeToggle />
-
-          <Link href={accountHref} className="hidden md:block">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
-            >
-              <User className="mr-2 h-4 w-4" aria-hidden="true" />
-              {isLoggedIn ? (session?.user?.name?.split(" ")[0] || "Mi Cuenta") : "Mi Cuenta"}
-            </Button>
-          </Link>
-
-          <Button
-            variant="primary"
-            size="sm"
-            className="relative"
-            onClick={openCart}
-            aria-label={`Abrir carrito${count > 0 ? ` (${count} productos)` : ""}`}
-          >
-            <ShoppingCart className="h-4 w-4 sm:mr-2" aria-hidden="true" />
-            <span className="hidden sm:inline">Carrito</span>
-            {mounted && count > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-gray-950">
-                {count > 99 ? "99+" : count}
+    <header className="sticky top-0 z-50 w-full">
+      {/* ===================================================== */}
+      {/* BARRA SUPERIOR DE ENVÍOS Y CUOTAS */}
+      {/* ===================================================== */}
+      <div className="w-full bg-mimo-primary px-4 py-2 text-mimo-on-primary lg:px-6 dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-1 text-center">
+          <div className="flex items-center gap-2">
+            <Truck className="h-4 w-4" aria-hidden="true" />
+            <span className="font-body text-body-sm">
+              <span className="sm:hidden">Envíos a todo el país · 6 cuotas sin interés</span>
+              <span className="hidden sm:inline">
+                Envíos a todo el país · Gratis desde $95.000
               </span>
-            )}
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            className="md:hidden dark:text-gray-300 dark:hover:bg-gray-800"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
+            </span>
+          </div>
+          <span
+            className="hidden text-mimo-primary-container sm:inline dark:text-mimo-primary-container-dark"
+            aria-hidden="true"
           >
-            {menuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
-          </Button>
+            |
+          </span>
+          <div className="hidden items-center gap-2 sm:flex">
+            <CreditCard className="h-4 w-4" aria-hidden="true" />
+            <span className="font-body text-body-sm">
+              Hasta 6 cuotas sin interés con todas las tarjetas
+            </span>
+          </div>
         </div>
       </div>
 
-      {/* Menú mobile */}
-      {menuOpen && (
-        <nav
-          id="mobile-nav"
-          aria-label="Menú principal"
-          className="absolute inset-x-0 top-full max-h-[70vh] overflow-y-auto border-b border-t border-gray-200 bg-white shadow-lg md:hidden dark:border-gray-800 dark:bg-gray-950"
-        >
-          <ul className="container-page flex flex-col py-2">
-            {NAV_LINKS.map(({ href, label, icon: Icon }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
-                >
-                  {Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
-                  {label}
-                </Link>
-              </li>
+      {/* ===================================================== */}
+      {/* HEADER PRINCIPAL */}
+      {/* ===================================================== */}
+      <div className="border-b border-mimo-outline-variant bg-mimo-surface-container-lowest shadow-sm dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
+        {/* Fila 1: logo + nav + buscador + acciones (desktop) */}
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 lg:px-6">
+          {/* Logo */}
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2.5"
+            onClick={() => setMenuOpen(false)}
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-mimo-primary-container dark:bg-mimo-primary-container-dark">
+              <img
+                src="/logo-morh.jpg"
+                alt="Logo MORH Indumentaria"
+                className="h-full w-full scale-105 object-cover"
+              />
+            </span>
+            <div className="flex flex-col">
+              <span className="font-headline text-title-lg leading-none text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                MORH Indumentaria
+              </span>
+              <span className="font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+                Indumentaria sanitaria
+              </span>
+            </div>
+          </Link>
+
+          {/* Nav desktop */}
+          <nav
+            aria-label="Categorías principales"
+            className="hidden items-center gap-6 lg:flex"
+          >
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="whitespace-nowrap font-label text-label-lg text-mimo-on-surface transition-colors duration-150 hover:text-mimo-primary dark:text-mimo-on-surface-dark dark:hover:text-mimo-primary-dark"
+              >
+                {link.label}
+              </Link>
             ))}
-            {/* BOTÓN DE CERRAR SESIÓN (si está logueado) */}
-            {isLoggedIn && (
-              <li>
-                <button
-                  onClick={() => signOut({ callbackUrl: "/" })}
-                  className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+          </nav>
+
+          {/* Buscador desktop + acciones */}
+          <div className="flex min-w-0 shrink-0 items-center gap-3">
+            <div className="hidden w-48 sm:block lg:w-64">
+              <Suspense
+                fallback={
+                  <div className="h-10 w-full rounded-full bg-mimo-surface-container-low dark:bg-mimo-surface-container-low-dark" />
+                }
+              >
+                <HeaderSearch />
+              </Suspense>
+            </div>
+
+            <ThemeToggle />
+
+            <Link href={accountHref} className="hidden lg:block">
+              <button
+                type="button"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface transition-colors duration-150 hover:bg-mimo-primary-container hover:text-mimo-on-primary-container dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-primary-container-dark dark:hover:text-mimo-on-primary-container-dark"
+                aria-label={
+                  isLoggedIn
+                    ? `Mi cuenta (${session?.user?.name?.split(" ")[0] || ""})`
+                    : "Mi cuenta"
+                }
+              >
+                <User className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </Link>
+
+            {/* Carrito */}
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={`Abrir carrito${count > 0 ? ` (${count} productos)` : ""}`}
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface transition-colors duration-150 hover:bg-mimo-primary-container hover:text-mimo-on-primary-container dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-primary-container-dark dark:hover:text-mimo-on-primary-container-dark"
+            >
+              <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+              {mounted && count > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1 -top-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-mimo-tertiary px-1.5 tabular-nums dark:bg-mimo-tertiary-dark"
                 >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  Cerrar sesión
-                </button>
-              </li>
-            )}
-            {/* Mi Cuenta / Cerrar sesión en mobile */}
-            {isLoggedIn ? (
-              <>
-                <li>
+                  <span className="font-body text-label-sm text-mimo-on-tertiary dark:text-mimo-on-tertiary-dark">
+                    {count > 99 ? "99+" : count}
+                  </span>
+                </span>
+              )}
+            </button>
+
+            {/* Hamburguesa mobile */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-mimo-surface-container-low text-mimo-on-surface lg:hidden dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark"
+            >
+              {menuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Fila 2: buscador + chips de categorías (mobile) */}
+        <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 pb-3 sm:hidden lg:px-6">
+          <div className="w-full">
+            <Suspense
+              fallback={
+                <div className="h-10 w-full rounded-full bg-mimo-surface-container-low dark:bg-mimo-surface-container-low-dark" />
+              }
+            >
+              <HeaderSearch />
+            </Suspense>
+          </div>
+          <nav
+            aria-label="Categorías rápidas"
+            className="flex items-center gap-2 overflow-x-auto pb-1"
+          >
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="whitespace-nowrap rounded-full bg-mimo-surface-container-low px-3 py-1 font-label text-label-sm text-mimo-on-surface dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        {/* Menú desplegable mobile */}
+        {menuOpen && (
+          <nav
+            id="mobile-nav"
+            aria-label="Menú principal"
+            className="absolute inset-x-0 top-full max-h-[70vh] overflow-y-auto border-b border-t border-mimo-outline-variant bg-mimo-surface-container-lowest shadow-lg lg:hidden dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark"
+          >
+            <ul className="mx-auto flex max-w-7xl flex-col px-4 py-2 lg:px-6">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
                   <Link
-                    href={accountHref}
+                    href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                    className="block rounded-lg px-2 py-3 font-label text-label-lg text-mimo-on-surface hover:bg-mimo-surface-container-low dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark"
                   >
-                    <User className="h-4 w-4" aria-hidden="true" />
-                    {session?.user?.name?.split(" ")[0] || "Mi Cuenta"}
+                    {link.label}
                   </Link>
                 </li>
+              ))}
+              {isLoggedIn ? (
+                <>
+                  <li>
+                    <Link
+                      href={accountHref}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 rounded-lg px-2 py-3 font-label text-label-lg text-mimo-on-surface hover:bg-mimo-surface-container-low dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark"
+                    >
+                      <User className="h-4 w-4" aria-hidden="true" />
+                      {session?.user?.name?.split(" ")[0] || "Mi Cuenta"}
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => signOut({ callbackUrl: "/" })}
+                      className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left font-label text-label-lg text-mimo-error hover:bg-mimo-error-container dark:text-mimo-error-dark dark:hover:bg-mimo-error-container-dark"
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      Cerrar sesión
+                    </button>
+                  </li>
+                </>
+              ) : (
                 <li>
-                  <button
-                    onClick={() => signOut({ callbackUrl: "/" })}
-                    className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-2 py-3 font-label text-label-lg text-mimo-on-surface hover:bg-mimo-surface-container-low dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark"
                   >
-                    Cerrar sesión
-                  </button>
+                    <User className="h-4 w-4" aria-hidden="true" />
+                    Mi Cuenta
+                  </Link>
                 </li>
-              </>
-            ) : (
-              <li>
-                <Link
-                  href="/login"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
-                >
-                  <User className="h-4 w-4" aria-hidden="true" />
-                  Mi Cuenta
-                </Link>
-              </li>
-            )}
-          </ul>
-        </nav>
-      )}
+              )}
+            </ul>
+          </nav>
+        )}
+      </div>
     </header>
   );
 }

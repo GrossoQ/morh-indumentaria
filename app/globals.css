@@ -7,10 +7,22 @@
     --background: 0 0% 100%;
     --foreground: 222 47% 11%;
     color-scheme: light;
+
+    /* Mimo Ambos — light */
+    --mimo-background: #FDF9F3;
+    --mimo-on-background: #2D3138;
+    --mimo-surface: #FDF9F3;
+    --mimo-on-surface: #2D3138;
   }
 
   .dark {
-    color-scheme: dark; /* inputs de fecha, scrollbars y controles nativos */
+    color-scheme: dark;
+
+    /* Mimo Ambos — dark */
+    --mimo-background: #141310;
+    --mimo-on-background: #E6E2DC;
+    --mimo-surface: #141310;
+    --mimo-on-surface: #E6E2DC;
   }
 
   html {
@@ -19,13 +31,13 @@
   }
 
   body {
-    @apply bg-white text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;
+    @apply bg-mimo-background text-mimo-on-background antialiased dark:bg-mimo-background-dark dark:text-mimo-on-background-dark;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  /* Scrollbar sutil (solo desktop; en celular no se muestra) */
+  /* Scrollbar sutil */
   * {
-    scrollbar-width: thin; /* Firefox */
+    scrollbar-width: thin;
     scrollbar-color: theme("colors.gray.300") transparent;
   }
   .dark * {
@@ -58,6 +70,7 @@
 }
 
 @layer components {
+  /* === VIEJOS (se mantienen en paralelo hasta migrar todo) === */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg
            bg-accent-500 px-6 py-3 font-semibold text-white
@@ -91,7 +104,6 @@
            dark:border-gray-800 dark:bg-gray-900;
   }
 
-  /* Efecto hover solo para cards clickeables y solo con mouse */
   @media (hover: hover) {
     .card-hover {
       @apply transition-shadow;
@@ -103,7 +115,6 @@
 
   .container-page {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
-    /* respeta el notch del iPhone en horizontal */
     padding-left: max(1rem, env(safe-area-inset-left));
     padding-right: max(1rem, env(safe-area-inset-right));
   }
@@ -118,5 +129,38 @@
       padding-left: max(2rem, env(safe-area-inset-left));
       padding-right: max(2rem, env(safe-area-inset-right));
     }
+  }
+
+  /* === NUEVOS (Mimo Ambos) — se usan en componentes migrados === */
+  .mimo-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full
+           bg-mimo-primary px-6 py-3 font-label text-label-lg text-mimo-on-primary
+           transition-all duration-state-change ease-state-change
+           hover:opacity-90 active:scale-95
+           disabled:cursor-not-allowed disabled:opacity-50
+           dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark;
+  }
+
+  .mimo-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full
+           bg-mimo-surface-container-lowest px-6 py-3 font-label text-label-lg text-mimo-on-surface
+           transition-colors duration-state-change ease-state-change
+           hover:bg-mimo-secondary-container hover:text-mimo-on-secondary-container
+           disabled:cursor-not-allowed disabled:opacity-50
+           dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark
+           dark:hover:bg-mimo-secondary-container-dark dark:hover:text-mimo-on-secondary-container-dark;
+  }
+
+  .mimo-input {
+    @apply w-full rounded-full border border-mimo-outline-variant bg-mimo-surface-container-low px-4 py-2.5
+           font-body text-body-md text-mimo-on-surface placeholder:text-mimo-on-surface-variant
+           focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20
+           dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark
+           dark:text-mimo-on-surface-dark dark:placeholder:text-mimo-on-surface-variant-dark;
+  }
+
+  .mimo-card {
+    @apply rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest
+           shadow-mimo dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark;
   }
 }

@@ -14,6 +14,7 @@ type ProductCardProps = {
     installments: number;
     images: { url: string; alt: string | null }[];
     garmentType: string;
+    variants?: { color: string; colorHex: string | null; size: string; stock: number }[];
   };
   isNew?: boolean;
   isOffer?: boolean;
@@ -38,7 +39,12 @@ function GarmentLabel({ type }: { type: string }) {
   );
 }
 
-export function ProductCard({ product, isNew, isOffer, isBundle }: ProductCardProps) {
+export function ProductCard({
+  product,
+  isNew,
+  isOffer,
+  isBundle,
+}: ProductCardProps) {
   const salePct =
     product.salePct && product.salePct > 0 && product.salePct < 100
       ? product.salePct
@@ -50,22 +56,39 @@ export function ProductCard({ product, isNew, isOffer, isBundle }: ProductCardPr
 
   const finalPrice = discountPrice ?? product.basePrice;
 
-  // Máximo 2 badges para que no tapen la foto
+  // Badges (máximo 2 para que no tapen la foto)
   const badges = [
-    isBundle && { text: "Conjunto", className: "bg-surgical-500" },
-    salePct && { text: `-${salePct}%`, className: "bg-red-500" },
-    isNew && { text: "Nuevo", className: "bg-brand-500" },
-    isOffer && !salePct && { text: "Destacado", className: "bg-accent-500" },
+    isBundle && { text: "Conjunto", className: "bg-mimo-secondary text-mimo-on-secondary" },
+    salePct && { text: `-${salePct}%`, className: "bg-mimo-tertiary text-mimo-on-tertiary" },
+    isNew && { text: "Nuevo", className: "bg-mimo-primary text-mimo-on-primary" },
+    isOffer && !salePct && { text: "Destacado", className: "bg-mimo-lilac-accent text-mimo-on-lilac-container" },
   ]
     .filter(Boolean)
     .slice(0, 2) as { text: string; className: string }[];
 
+  // Colores únicos y talles disponibles (solo si hay datos)
+  const colorMap = new Map<string, { name: string; hex: string | null }>();
+  const sizeSet = new Set<string>();
+  (product.variants ?? []).forEach((v) => {
+    if (v.stock > 0) {
+      if (!colorMap.has(v.color)) {
+        colorMap.set(v.color, { name: v.color, hex: v.colorHex });
+      }
+      if (v.size) sizeSet.add(v.size);
+    }
+  });
+  const colors = Array.from(colorMap.values()).slice(0, 5); // máx 5 swatches
+  const sizes = Array.from(sizeSet).sort((a, b) => {
+    const order = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "Único"];
+    return order.indexOf(a) - order.indexOf(b);
+  });
+
   return (
     <Link
       href={`/productos/${product.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-card transition-all hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-gray-800 dark:bg-gray-900"
+      className="group flex h-full flex-col gap-2.5 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-3 shadow-mimo transition-shadow hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mimo-primary dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark"
     >
-      <div className="relative aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-mimo-sm bg-mimo-surface-container-low dark:bg-mimo-surface-container-low-dark">
         <Image
           src={product.images[0]?.url || "/placeholder.svg"}
           alt={product.images[0]?.alt || product.name}
@@ -76,11 +99,11 @@ export function ProductCard({ product, isNew, isOffer, isBundle }: ProductCardPr
         />
 
         {badges.length > 0 && (
-          <div className="absolute left-2 top-2 flex flex-col gap-1 sm:left-3 sm:top-3">
+          <div className="absolute left-2 top-2 flex flex-col gap-1">
             {badges.map((b) => (
               <span
                 key={b.text}
-                className={`w-fit rounded px-1.5 py-0.5 text-[11px] font-bold text-white sm:px-2 sm:py-1 sm:text-xs ${b.className}`}
+                className={`w-fit rounded-full px-2 py-0.5 text-[11px] font-bold ${b.className}`}
               >
                 {b.text}
               </span>
@@ -89,37 +112,61 @@ export function ProductCard({ product, isNew, isOffer, isBundle }: ProductCardPr
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <p className="text-xs font-medium text-brand-600 dark:text-brand-400">
+      <div className="flex flex-1 flex-col gap-1.5">
+        <p className="font-label text-label-sm text-mimo-primary dark:text-mimo-primary-dark">
           <GarmentLabel type={product.garmentType} />
         </p>
 
-        <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+        <h3 className="line-clamp-2 font-headline text-body-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
           {product.name}
         </h3>
 
-        <div className="mt-auto pt-3">
+        {/* Precio */}
+        <div className="flex flex-wrap items-baseline gap-x-2">
           {discountPrice ? (
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <p className="text-lg font-bold text-red-600 sm:text-xl dark:text-red-400">
+            <>
+              <p className="font-headline text-title-md text-mimo-tertiary dark:text-mimo-tertiary-dark">
                 {formatPrice(discountPrice)}
               </p>
-              <p className="text-xs text-gray-400 line-through dark:text-gray-500">
+              <p className="text-xs text-mimo-on-surface-variant line-through dark:text-mimo-on-surface-variant-dark">
                 {formatPrice(product.basePrice)}
               </p>
-            </div>
+            </>
           ) : (
-            <p className="text-lg font-bold text-gray-900 sm:text-xl dark:text-white">
+            <p className="font-headline text-title-md text-mimo-primary dark:text-mimo-primary-dark">
               {formatPrice(product.basePrice)}
             </p>
           )}
-
-          {product.installments > 1 && (
-            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-              {formatInstallments(finalPrice, product.installments)}
-            </p>
-          )}
         </div>
+
+        {/* Cuotas */}
+        {product.installments > 1 && (
+          <p className="font-body text-[11px] text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+            {formatInstallments(finalPrice, product.installments)}
+          </p>
+        )}
+
+        {/* Swatches de color (solo si hay más de 1 color) */}
+        {colors.length > 1 && (
+          <div className="mt-1 flex items-center gap-1">
+            {colors.map((c) => (
+              <span
+                key={c.name}
+                className="h-3.5 w-3.5 rounded-full border border-mimo-outline-variant dark:border-mimo-outline-variant-dark"
+                style={{ backgroundColor: c.hex ?? "#ccc" }}
+                title={c.name}
+                aria-label={c.name}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Talles disponibles (solo si hay más de 1 talle) */}
+        {sizes.length > 1 && (
+          <span className="font-mono text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+            {sizes.slice(0, 5).join(" · ")}
+          </span>
+        )}
       </div>
     </Link>
   );

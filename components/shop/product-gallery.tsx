@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Sparkles } from "lucide-react";
 
 type GalleryImage = { id: string; url: string; alt: string | null };
 
@@ -25,13 +25,11 @@ export function ProductGallery({
   const [lightbox, setLightbox] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Si cambian las imágenes (otro producto), volver a la primera
   useEffect(() => {
     setIndex(0);
     scrollRef.current?.scrollTo({ left: 0 });
   }, [images]);
 
-  // Cerrar lightbox con Escape + bloquear scroll del fondo
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
@@ -48,21 +46,12 @@ export function ProductGallery({
     };
   }, [lightbox, list.length]);
 
-  // Mobile: detectar qué imagen está visible al deslizar
-  const handleScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const i = Math.round(el.scrollLeft / el.clientWidth);
-    if (i !== index) setIndex(i);
-  };
-
   const goTo = (i: number) => {
     setIndex(i);
     const el = scrollRef.current;
     if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
   };
 
-  // Desktop: zoom siguiendo el mouse
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
     setMousePos({
@@ -74,61 +63,45 @@ export function ProductGallery({
   const active = list[index] ?? list[0];
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      {/* ===== Mobile: carrusel con swipe ===== */}
-      <div className="relative md:hidden">
+    <div className="flex flex-col-reverse gap-3 sm:flex-row sm:gap-4">
+      {/* ===== Miniaturas: columna en desktop, grid 4 cols en mobile ===== */}
+      {list.length > 1 && (
         <div
-          ref={scrollRef}
-          onScroll={handleScroll}
-          className="flex aspect-square snap-x snap-mandatory overflow-x-auto rounded-2xl border border-gray-200 bg-gray-100 [-ms-overflow-style:none] [scrollbar-width:none] dark:border-gray-800 dark:bg-gray-800/50 [&::-webkit-scrollbar]:hidden"
+          role="tablist"
+          aria-label="Vistas del producto"
+          className="grid shrink-0 grid-cols-4 gap-2 sm:flex sm:w-20 sm:flex-col sm:gap-3"
         >
           {list.map((img, i) => (
             <button
               key={img.id}
               type="button"
-              onClick={() => setLightbox(true)}
-              aria-label={`Ampliar imagen ${i + 1} de ${list.length}`}
-              className="relative aspect-square w-full shrink-0 snap-center"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Ver imagen ${i + 1}`}
+              onClick={() => goTo(i)}
+              className={`relative aspect-[4/5] overflow-hidden rounded-mimo-sm border-2 bg-mimo-surface-container-low transition-colors sm:aspect-[5/6] dark:bg-mimo-surface-container-low-dark ${
+                i === index
+                  ? "border-mimo-primary dark:border-mimo-primary-dark"
+                  : "border-mimo-outline-variant hover:border-mimo-primary dark:border-mimo-outline-variant-dark dark:hover:border-mimo-primary-dark"
+              }`}
             >
               <Image
                 src={img.url}
                 alt={img.alt || productName}
                 fill
                 unoptimized
-                priority={i === 0}
-                sizes="100vw"
+                sizes="(min-width: 640px) 80px, 25vw"
                 className="object-cover"
               />
             </button>
           ))}
         </div>
+      )}
 
-        {list.length > 1 && (
-          <>
-            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
-              {index + 1} / {list.length}
-            </span>
-            <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
-              {list.map((img, i) => (
-                <button
-                  key={img.id}
-                  type="button"
-                  onClick={() => goTo(i)}
-                  aria-label={`Ir a la imagen ${i + 1}`}
-                  className={`h-2 rounded-full transition-all ${
-                    i === index ? "w-5 bg-brand-600" : "w-2 bg-white/80 ring-1 ring-black/10"
-                  }`}
-                />
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* ===== Desktop: imagen con zoom + miniaturas ===== */}
-      <div className="hidden space-y-4 md:block">
+      {/* ===== Imagen principal ===== */}
+      <div className="relative min-w-0 flex-1">
         <div
-          className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-800/50"
+          className="relative aspect-[4/5] cursor-zoom-in overflow-hidden rounded-mimo-xl border border-mimo-outline-variant bg-mimo-surface-container-low shadow-mimo dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark"
           onMouseEnter={() => setIsZoomed(true)}
           onMouseLeave={() => setIsZoomed(false)}
           onMouseMove={handleMouseMove}
@@ -140,41 +113,19 @@ export function ProductGallery({
             fill
             unoptimized
             priority
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 55vw, 100vw"
             className={`object-cover transition-transform duration-200 ${
               isZoomed ? "scale-150" : "scale-100"
             }`}
             style={{ transformOrigin: `${mousePos.x}% ${mousePos.y}%` }}
           />
-        </div>
 
-        {list.length > 1 && (
-          <div className="grid grid-cols-4 gap-2">
-            {list.map((img, i) => (
-              <button
-                key={img.id}
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-label={`Ver imagen ${i + 1}`}
-                aria-pressed={i === index}
-                className={`relative aspect-square overflow-hidden rounded-lg border-2 transition-colors ${
-                  i === index
-                    ? "border-brand-500 dark:border-brand-400"
-                    : "border-transparent hover:border-gray-300 dark:hover:border-gray-600"
-                }`}
-              >
-                <Image
-                  src={img.url}
-                  alt={img.alt || productName}
-                  fill
-                  unoptimized
-                  sizes="120px"
-                  className="object-cover"
-                />
-              </button>
-            ))}
-          </div>
-        )}
+          {/* Badge "Estampado original" */}
+          <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-mimo-lilac-container px-3 py-1.5 text-mimo-on-lilac-container sm:left-4 sm:top-4 sm:px-3.5 dark:bg-mimo-lilac-container-dark dark:text-mimo-on-lilac-container-dark">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <span className="font-label text-label-sm">Estampado original</span>
+          </span>
+        </div>
       </div>
 
       {/* ===== Pantalla completa ===== */}

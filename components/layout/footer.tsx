@@ -3,88 +3,106 @@ import Link from "next/link";
 import { Instagram, MessageCircle } from "lucide-react";
 
 const linkClass =
-  "inline-block py-0.5 hover:text-brand-600 focus-visible:text-brand-600 focus-visible:outline-none focus-visible:underline dark:hover:text-brand-400 dark:focus-visible:text-brand-400";
+  "inline-block py-0.5 font-body text-body-sm text-mimo-on-surface-variant hover:text-mimo-primary focus-visible:text-mimo-primary focus-visible:outline-none focus-visible:underline dark:text-mimo-on-surface-variant-dark dark:hover:text-mimo-primary-dark dark:focus-visible:text-mimo-primary-dark";
 
 const titleClass =
-  "mb-2 text-sm font-semibold text-gray-900 dark:text-white";
+  "mb-2 font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark";
+
+const chipClass =
+  "inline-block rounded-sm border border-mimo-outline-variant bg-mimo-surface-container-lowest px-3 py-1 font-body text-label-sm text-mimo-on-surface dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark";
 
 export function Footer() {
   return (
     <>
-      <footer className="mt-10 border-t border-gray-200 bg-gray-50 py-6 sm:mt-14 dark:border-gray-800 dark:bg-gray-950">
-        <div className="container-page grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
-          {/* Columna 1: Logo + descripción */}
-          <div className="col-span-2 md:col-span-1">
-            <h3 className="text-base font-bold text-brand-700 dark:text-brand-400">
-              MORH Indumentaria
-            </h3>
-            <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
-              Indumentaria sanitaria de alta calidad. Confort y durabilidad para
-              tus jornadas.
+      <footer className="border-t border-mimo-outline-variant bg-mimo-surface-container-low pt-12 pb-8 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 border-b border-mimo-outline-variant px-4 pb-10 sm:grid-cols-2 lg:grid-cols-12 lg:px-6 dark:border-mimo-outline-variant-dark">
+          {/* Columna 1: Marca + WhatsApp */}
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-mimo-primary-container dark:bg-mimo-primary-container-dark">
+                <img
+                  src="/logo-morh.jpg"
+                  alt="Logo MORH Indumentaria"
+                  className="h-full w-full scale-105 object-cover"
+                />
+              </span>
+              <span className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                MORH Indumentaria
+              </span>
+            </div>
+            <p className="text-pretty font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+              Indumentaria sanitaria diseñada y confeccionada en Argentina para
+              acompañar tu vocación.
             </p>
-            <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">
-              CUIT: [completar]<br />
-              [completar dirección]
-            </p>
+            <a
+              href="https://wa.me/5491100000000"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 self-start rounded-full bg-mimo-secondary-container px-4 py-2.5 font-label text-label-lg text-mimo-on-secondary-container transition-opacity duration-150 hover:opacity-90 dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <span>WhatsApp: +54 9 11 5555-0192</span>
+            </a>
           </div>
 
-          {/* Columna 2: Tienda */}
-          <div>
-            <h4 className={titleClass}>Tienda</h4>
-            <ul className="text-sm text-gray-500 dark:text-gray-400">
-              <li><Link href="/productos?genero=FEMENINO" className={linkClass}>Femenino</Link></li>
-              <li><Link href="/productos?genero=MASCULINO" className={linkClass}>Masculino</Link></li>
-              <li><Link href="/productos?genero=UNISEX" className={linkClass}>Unisex</Link></li>
-              <li><Link href="/productos" className={linkClass}>Ver todo</Link></li>
-              <li><Link href="/productos?oferta=true" className={linkClass}>Ofertas</Link></li>
+          {/* Columna 2: Redes */}
+          <div className="flex flex-col gap-3 lg:col-span-2">
+            <h3 className={titleClass}>Redes</h3>
+            <ul className="flex flex-col gap-2">
+              <li>
+                <a
+                  href="https://www.instagram.com/morhindumentaria/?hl=es"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
+                  Instagram @morhindumentaria
+                </a>
+              </li>
+              <li>
+                <a href="#" className={linkClass}>
+                  TikTok @morhindumentaria
+                </a>
+              </li>
+              <li>
+                <a href="#" className={linkClass}>
+                  Facebook MORH Indumentaria
+                </a>
+              </li>
             </ul>
           </div>
 
-          {/* Columna 3: Ayuda */}
-          <div>
-            <h4 className={titleClass}>Ayuda</h4>
-            <ul className="text-sm text-gray-500 dark:text-gray-400">
-              <li><Link href="/devoluciones" className={linkClass}>Devoluciones</Link></li>
-              <li><Link href="/terminos" className={linkClass}>Términos</Link></li>
-              <li><Link href="/privacidad" className={linkClass}>Privacidad</Link></li>
-              <li><Link href="/contacto" className={linkClass}>Contacto</Link></li>
-            </ul>
+          {/* Columna 3: Medios de pago */}
+          <div className="flex flex-col gap-3 lg:col-span-3">
+            <h3 className={titleClass}>Medios de pago</h3>
+            <div className="flex flex-wrap gap-2">
+              <span className={chipClass}>Mercado Pago</span>
+              <span className={chipClass}>Visa / Mastercard</span>
+              <span className={chipClass}>6 cuotas sin interés</span>
+              <span className={chipClass}>Transferencia 15% OFF</span>
+            </div>
           </div>
 
-          {/* Columna 4: Newsletter */}
-          <div className="col-span-2 md:col-span-1">
-            <h4 className={titleClass}>Newsletter</h4>
-            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-              Recibí ofertas y novedades.
-            </p>
-            <form className="flex flex-col gap-2 min-[400px]:flex-row md:flex-col xl:flex-row">
-              <input
-                type="email"
-                name="email"
-                inputMode="email"
-                autoComplete="email"
-                aria-label="Tu email"
-                placeholder="Tu email"
-                className="input min-w-0 flex-1 text-base sm:text-sm"
-                required
-              />
-              <button
-                type="submit"
-                className="btn-primary shrink-0 whitespace-nowrap px-4 py-2 text-sm"
-              >
-                Suscribirse
-              </button>
-            </form>
+          {/* Columna 4: Envíos */}
+          <div className="flex flex-col gap-3 lg:col-span-3">
+            <h3 className={titleClass}>Envíos a todo el país</h3>
+            <div className="flex flex-wrap gap-2">
+              <span className={chipClass}>Correo Argentino</span>
+              <span className={chipClass}>Andreani</span>
+              <span className={chipClass}>Moto CABA y GBA</span>
+            </div>
           </div>
         </div>
 
-        {/* Barra inferior (pr deja lugar a los botones flotantes) */}
-        <div className="container-page mt-6 flex flex-col gap-2 border-t border-gray-200 pt-4 pr-16 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:pr-20 dark:border-gray-800 dark:text-gray-400">
-          <p>© {new Date().getFullYear()} MORH Indumentaria. Todos los derechos reservados.</p>
+        {/* Barra inferior */}
+        <div className="mx-auto mt-6 flex max-w-7xl flex-col gap-2 px-4 pr-16 font-body text-label-sm text-mimo-on-surface-variant sm:flex-row sm:items-center sm:justify-between sm:pr-20 lg:px-6 dark:text-mimo-on-surface-variant-dark">
+          <span>
+            © {new Date().getFullYear()} MORH Indumentaria · Hecho en Argentina
+          </span>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <Link
               href="/arrepentimiento"
-              className="font-medium hover:text-brand-600 hover:underline dark:hover:text-brand-400"
+              className="font-medium hover:text-mimo-primary hover:underline dark:hover:text-mimo-primary-dark"
             >
               Botón de Arrepentimiento
             </Link>
@@ -92,7 +110,7 @@ export function Footer() {
               href="https://www.argentina.gob.ar/produccion/defensadelconsumidor"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-brand-600 hover:underline dark:hover:text-brand-400"
+              className="hover:text-mimo-primary hover:underline dark:hover:text-mimo-primary-dark"
             >
               Defensa del Consumidor
             </a>
@@ -100,7 +118,7 @@ export function Footer() {
         </div>
       </footer>
 
-      {/* Botones flotantes (más chicos) */}
+      {/* Botones flotantes */}
       <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] right-3 z-50 flex flex-col gap-2 sm:bottom-5 sm:right-5">
         <a
           href="https://www.instagram.com/morhindumentaria/?hl=es"
@@ -111,7 +129,6 @@ export function Footer() {
         >
           <Instagram className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
         </a>
-
         <a
           href="https://wa.me/5491100000000"
           target="_blank"

@@ -3,9 +3,14 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { formatPrice } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/lib/store/cart";
-import { ShoppingBag } from "lucide-react";
+import {
+  ShoppingBag,
+  Ruler,
+  CheckCircle2,
+  Package,
+  PenTool,
+} from "lucide-react";
 
 type Variant = {
   id: string;
@@ -21,6 +26,7 @@ type Variant = {
 type Product = {
   id: string;
   name: string;
+  description?: string | null;
   garmentType: "JACKET" | "PANTS" | "CAP";
   installments: number;
   basePrice: number;
@@ -43,6 +49,14 @@ type Mode = "JACKET_PANTS" | "FULL_SET" | "SINGLE";
 
 const SIZES = ["S", "M", "L", "XL", "XXL"];
 
+const SIZE_GUIDE = [
+  { size: "XS", chest: "82-86", waist: "62-66", hip: "88-92" },
+  { size: "S", chest: "87-91", waist: "67-71", hip: "93-97" },
+  { size: "M", chest: "92-97", waist: "72-77", hip: "98-103" },
+  { size: "L", chest: "98-104", waist: "78-84", hip: "104-110" },
+  { size: "XL", chest: "105-112", waist: "85-92", hip: "111-118" },
+];
+
 /* ---------- Grilla de talles ---------- */
 function SizeGrid({
   prod,
@@ -58,7 +72,11 @@ function SizeGrid({
   onSelect: (id: string) => void;
 }) {
   if (!prod) {
-    return <p className="text-sm text-red-500">Prenda no disponible</p>;
+    return (
+      <p className="font-body text-body-sm text-mimo-error dark:text-mimo-error-dark">
+        Prenda no disponible
+      </p>
+    );
   }
 
   const isJacket = prod.garmentType === "JACKET";
@@ -69,7 +87,7 @@ function SizeGrid({
   );
 
   return (
-    <div className="grid grid-cols-5 gap-2 sm:flex sm:flex-wrap">
+    <div className="grid grid-cols-5 gap-2">
       {SIZES.map((size) => {
         const variant = variants.find((v) => v.size === size);
         const available = variant ? variant.stock - variant.reserved : 0;
@@ -82,7 +100,7 @@ function SizeGrid({
               type="button"
               disabled
               aria-label={`Talle ${size}, agotado`}
-              className="h-11 w-full rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-400 line-through sm:w-14 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-600"
+              className="h-10 w-full rounded-full border border-mimo-outline-variant bg-mimo-surface-container-low font-mono text-mono-sm text-mimo-on-surface-variant line-through opacity-60 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-variant-dark"
             >
               {size}
             </button>
@@ -96,10 +114,10 @@ function SizeGrid({
             onClick={() => onSelect(variant.id)}
             aria-pressed={isSelected}
             aria-label={`Talle ${size}`}
-            className={`h-11 w-full rounded-lg border text-sm font-medium transition-colors sm:w-14 ${
+            className={`h-10 w-full rounded-full border font-mono text-mono-sm transition-colors duration-150 ${
               isSelected
-                ? "border-brand-600 bg-brand-50 text-brand-700 dark:border-brand-500 dark:bg-brand-900/30 dark:text-brand-300"
-                : "border-gray-300 text-gray-700 hover:border-brand-500 dark:border-gray-700 dark:text-gray-300 dark:hover:border-brand-500"
+                ? "border-mimo-primary bg-mimo-primary text-mimo-on-primary dark:border-mimo-primary-dark dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
+                : "border-mimo-outline-variant bg-mimo-surface-container-low text-mimo-on-surface hover:border-mimo-primary dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark dark:hover:border-mimo-primary-dark"
             }`}
           >
             {size}
@@ -121,7 +139,7 @@ function SizeSection({
 }) {
   return (
     <div className={className}>
-      <p className="mb-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
+      <p className="mb-1.5 font-label text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
         {label}
       </p>
       {children}
@@ -145,10 +163,10 @@ function ModeCard({
 }) {
   return (
     <div
-      className={`rounded-lg border transition-colors ${
+      className={`overflow-hidden rounded-mimo-lg border transition-colors ${
         active
-          ? "border-brand-600 bg-brand-50/30 dark:border-brand-500 dark:bg-brand-900/10"
-          : "border-gray-200 dark:border-gray-700"
+          ? "border-mimo-primary bg-mimo-surface-container-low dark:border-mimo-primary-dark dark:bg-mimo-surface-container-low-dark"
+          : "border-mimo-outline-variant dark:border-mimo-outline-variant-dark"
       }`}
     >
       <label className="flex cursor-pointer items-center gap-2.5 p-3 sm:p-4">
@@ -157,13 +175,13 @@ function ModeCard({
           name="purchase-mode"
           checked={active}
           onChange={onSelect}
-          className="h-4 w-4 shrink-0 text-brand-600 dark:border-gray-600 dark:bg-gray-800"
+          className="h-4 w-4 shrink-0 accent-[#24657E]"
         />
-        <span className="min-w-0 flex-1 text-sm font-semibold text-gray-900 sm:text-base dark:text-white">
+        <span className="min-w-0 flex-1 font-label text-label-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
           {title}
         </span>
         {badge && (
-          <span className="shrink-0 whitespace-nowrap rounded bg-surgical-100 px-2 py-1 text-xs font-bold text-surgical-800 dark:bg-surgical-900/30 dark:text-surgical-400">
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-mimo-secondary-container px-2.5 py-1 font-body text-label-sm text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark">
             {badge}
           </span>
         )}
@@ -192,8 +210,8 @@ export function ProductPurchasePanel({
   const [pantsVariantId, setPantsVariantId] = useState<string | null>(null);
   const [capVariantId, setCapVariantId] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string>("");
-
   const [selectedContextura, setSelectedContextura] = useState<string>("UNISEX");
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
 
   const jacketProduct = allProductsInModel.find((p) => p.garmentType === "JACKET");
   const pantsProduct = allProductsInModel.find((p) => p.garmentType === "PANTS");
@@ -343,277 +361,358 @@ export function ProductPurchasePanel({
       pantsSize: pantsProduct?.variants.find((v) => v.id === pantsVariantId)?.size,
       capSize: capProduct?.variants.find((v) => v.id === capVariantId)?.size,
     });
-    
-    // En celular, abrimos el carrito automáticamente
+
     if (window.innerWidth < 1024) {
       openCart();
     }
   };
 
+  const finalPrice = discountPrice || currentPrice;
+  const installmentAmount = product.installments
+    ? Math.round(finalPrice / product.installments)
+    : 0;
+  const transferPrice = Math.round(finalPrice * 0.85);
+
   return (
     <div className="space-y-5 pb-24 sm:space-y-6 lg:pb-0">
-      <div className="space-y-4">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-          Modo de compra
-        </h3>
+      {/* ===== Título + descripción ===== */}
+      <div className="flex flex-col gap-2">
+        <span className="font-label text-label-sm text-mimo-primary dark:text-mimo-primary-dark">
+          {product.garmentType === "JACKET"
+            ? "Chaqueta"
+            : product.garmentType === "PANTS"
+              ? "Pantalón"
+              : "Cofia"}
+        </span>
 
-        {availableContexturas.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-              Sexo:
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {availableContexturas.map((ctx) => (
-                <button
-                  key={ctx}
-                  type="button"
-                  aria-pressed={selectedContextura === ctx}
-                  onClick={() => {
-                    setSelectedContextura(ctx);
-                    setJacketVariantId(null);
-                    setPantsVariantId(null);
-                    setCapVariantId(null);
-                  }}
-                  className={`h-9 rounded-lg px-4 text-sm font-medium transition-colors ${
-                    selectedContextura === ctx
-                      ? "bg-brand-600 text-white"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                  }`}
-                >
-                  {ctx === "HOMBRE" ? "Hombre" : ctx === "MUJER" ? "Mujer" : "Unisex"}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        <h1 className="text-balance font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
+          {product.name}
+        </h1>
 
-        {showColors && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-              Color:
-              {selectedColor && (
-                <span className="ml-1 text-gray-900 dark:text-gray-100">
-                  {selectedColor}
-                </span>
-              )}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {availableColors.map((color) => {
-                const variant = colorSourceProduct?.variants.find((v) => v.color === color);
-                const active = selectedColor === color;
-                return (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => handleColorChange(color)}
-                    aria-label={`Color ${color}`}
-                    aria-pressed={active}
-                    title={color}
-                    className={`h-9 w-9 rounded-full border-2 transition-shadow ${
-                      active
-                        ? "border-brand-600 ring-2 ring-brand-600/30 ring-offset-2 dark:ring-offset-gray-950"
-                        : "border-gray-200 dark:border-gray-700"
-                    }`}
-                    style={{ backgroundColor: variant?.colorHex ?? "#ccc" }}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        <div className="space-y-3">
-          {hasPants && (
-            <ModeCard
-              active={mode === "JACKET_PANTS"}
-              title="Chaqueta + Pantalón"
-              badge={
-                bundles.find((b) => b.type === "JACKET_PANTS")
-                  ? `${bundles.find((b) => b.type === "JACKET_PANTS")?.discountPct}% OFF`
-                  : undefined
-              }
-              onSelect={() => setMode("JACKET_PANTS")}
-            >
-              <SizeSection label="Talle chaqueta">
-                <SizeGrid
-                  {...gridProps}
-                  prod={jacketProduct}
-                  selectedId={jacketVariantId}
-                  onSelect={setJacketVariantId}
-                />
-              </SizeSection>
-              <SizeSection label="Talle pantalón">
-                <SizeGrid
-                  {...gridProps}
-                  prod={pantsProduct}
-                  selectedId={pantsVariantId}
-                  onSelect={setPantsVariantId}
-                />
-              </SizeSection>
-            </ModeCard>
-          )}
-
-          {hasPants && hasCap && (
-            <ModeCard
-              active={mode === "FULL_SET"}
-              title="Conjunto completo (con cofia)"
-              badge={
-                bundles.find((b) => b.type === "FULL_SET")
-                  ? `${bundles.find((b) => b.type === "FULL_SET")?.discountPct}% OFF`
-                  : undefined
-              }
-              onSelect={() => setMode("FULL_SET")}
-            >
-              <SizeSection label="Talle chaqueta">
-                <SizeGrid
-                  {...gridProps}
-                  prod={jacketProduct}
-                  selectedId={jacketVariantId}
-                  onSelect={setJacketVariantId}
-                />
-              </SizeSection>
-              <SizeSection label="Talle pantalón">
-                <SizeGrid
-                  {...gridProps}
-                  prod={pantsProduct}
-                  selectedId={pantsVariantId}
-                  onSelect={setPantsVariantId}
-                />
-              </SizeSection>
-              <SizeSection label="Talle cofia">
-                <SizeGrid
-                  {...gridProps}
-                  prod={capProduct}
-                  selectedId={capVariantId}
-                  onSelect={setCapVariantId}
-                />
-              </SizeSection>
-            </ModeCard>
-          )}
-
-          <ModeCard
-            active={mode === "SINGLE"}
-            title="Solo esta prenda"
-            onSelect={() => setMode("SINGLE")}
-          >
-            <SizeSection label="Talle">
-              {product.garmentType === "JACKET" && (
-                <SizeGrid
-                  {...gridProps}
-                  prod={jacketProduct}
-                  selectedId={jacketVariantId}
-                  onSelect={setJacketVariantId}
-                />
-              )}
-              {product.garmentType === "PANTS" && (
-                <SizeGrid
-                  {...gridProps}
-                  prod={pantsProduct}
-                  selectedId={pantsVariantId}
-                  onSelect={setPantsVariantId}
-                />
-              )}
-              {product.garmentType === "CAP" && (
-                <SizeGrid
-                  {...gridProps}
-                  prod={capProduct}
-                  selectedId={capVariantId}
-                  onSelect={setCapVariantId}
-                />
-              )}
-            </SizeSection>
-          </ModeCard>
-        </div>
-      </div>
-
-      {/* Precio y compra */}
-      <div className="border-t border-gray-200 pt-5 sm:pt-6 dark:border-gray-800">
-        {bundleData && mode !== "SINGLE" && (
-          <div className="mb-2 flex items-center justify-between gap-2 text-sm text-gray-500 dark:text-gray-400">
-            <span>Precio por separado:</span>
-            <span className="line-through">{formatPrice(bundleData.pricing.subtotal)}</span>
-          </div>
-        )}
-
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-          <div className="min-w-0">
-            <span className="block text-sm text-gray-500 dark:text-gray-400">
-              Precio final:
-            </span>
-            {discountPrice ? (
-              <>
-                <span className="block text-sm text-gray-400 line-through dark:text-gray-500">
-                  {formatPrice(currentPrice)}
-                </span>
-                <span className="text-2xl font-bold text-red-600 sm:text-3xl dark:text-red-400">
-                  {formatPrice(discountPrice)}
-                </span>
-                <span className="ml-2 rounded bg-red-500 px-2 py-1 align-middle text-xs font-bold text-white">
-                  -{product.salePct}%
-                </span>
-              </>
-            ) : (
-              <span className="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white">
-                {loading ? "Calculando..." : formatPrice(currentPrice)}
-              </span>
-            )}
-          </div>
-
-          {bundleData && mode !== "SINGLE" && !discountPrice && (
-            <span className="rounded bg-surgical-50 px-2 py-1 text-sm font-semibold text-surgical-600 dark:bg-surgical-900/30 dark:text-surgical-400">
-              Ahorrás {formatPrice(bundleData.pricing.saving)}
-            </span>
-          )}
-        </div>
-
-        {/* Botón de agregar (visible en desktop) */}
-        <div className="hidden lg:block">
-          <Button
-            size="lg"
-            className="h-12 w-full text-base sm:text-lg"
-            disabled={!isAvailable || loading}
-            suppressHydrationWarning
-            onClick={handleAddToCart}
-          >
-            {loading
-              ? "Calculando..."
-              : !hasSizesSelected
-                ? "Seleccioná un talle"
-                : !isAvailable
-                  ? "Sin stock"
-                  : "Agregar al carrito"}
-          </Button>
-        </div>
-
-        {(discountPrice || currentPrice) > 0 && (
-          <p className="mt-3 text-center text-sm text-gray-500 dark:text-gray-400">
-            {product.installments} cuotas sin interés de{" "}
-            {formatPrice(
-              Math.round((discountPrice || currentPrice) / (product.installments || 1))
-            )}
+        {product.description && (
+          <p className="text-pretty whitespace-pre-line font-body text-body-md text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+            {product.description}
           </p>
         )}
       </div>
 
-      {/* Barra fija inferior (solo mobile y tablet) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur lg:hidden dark:border-gray-800 dark:bg-gray-950/95">
-        <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <div className="shrink-0">
-            <span className="block text-xs text-gray-500 dark:text-gray-400">
-              Total
+      {/* ===== Precio ===== */}
+      <div className="flex flex-col gap-1 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-low p-4 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          {discountPrice ? (
+            <>
+              <span className="font-headline text-display-lg-mobile text-mimo-primary tabular-nums leading-none sm:text-display-lg dark:text-mimo-primary-dark">
+                {formatPrice(discountPrice)}
+              </span>
+              <span className="font-body text-body-sm text-mimo-on-surface-variant line-through tabular-nums dark:text-mimo-on-surface-variant-dark">
+                {formatPrice(currentPrice)}
+              </span>
+            </>
+          ) : (
+            <span className="font-headline text-display-lg-mobile text-mimo-primary tabular-nums leading-none sm:text-display-lg dark:text-mimo-primary-dark">
+              {loading ? "Calculando..." : formatPrice(currentPrice)}
             </span>
-            <span className="text-lg font-bold text-gray-900 dark:text-white">
-              {loading ? "..." : formatPrice(discountPrice || currentPrice)}
+          )}
+        </div>
+
+        {finalPrice > 0 && (
+          <>
+            <p className="font-body text-body-sm text-mimo-secondary tabular-nums dark:text-mimo-secondary-dark">
+              15% OFF transf.: {formatPrice(transferPrice)}
+            </p>
+            {product.installments > 1 && (
+              <p className="font-body text-body-sm text-mimo-on-surface-variant tabular-nums dark:text-mimo-on-surface-variant-dark">
+                Hasta {product.installments} cuotas sin interés de{" "}
+                {formatPrice(installmentAmount)}
+              </p>
+            )}
+          </>
+        )}
+
+        {bundleData && mode !== "SINGLE" && (
+          <p className="mt-1 font-body text-body-sm text-mimo-secondary dark:text-mimo-secondary-dark">
+            Ahorrás {formatPrice(bundleData.pricing.saving)} comprando el conjunto
+          </p>
+        )}
+      </div>
+
+      {/* ===== Contextura (Sexo) ===== */}
+      {availableContexturas.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-label text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+            Sexo:
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {availableContexturas.map((ctx) => (
+              <button
+                key={ctx}
+                type="button"
+                aria-pressed={selectedContextura === ctx}
+                onClick={() => {
+                  setSelectedContextura(ctx);
+                  setJacketVariantId(null);
+                  setPantsVariantId(null);
+                  setCapVariantId(null);
+                }}
+                className={`h-9 rounded-full px-4 font-label text-label-sm transition-colors duration-150 ${
+                  selectedContextura === ctx
+                    ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
+                    : "bg-mimo-surface-container-low text-mimo-on-surface hover:bg-mimo-surface-container dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-dark"
+                }`}
+              >
+                {ctx === "HOMBRE" ? "Hombre" : ctx === "MUJER" ? "Mujer" : "Unisex"}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ===== Color ===== */}
+      {showColors && (
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <span className="font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+              Color
+            </span>
+            <span className="font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+              {selectedColor}
             </span>
           </div>
-          <Button
-            size="lg"
-            className="h-11 flex-1 text-base"
+          <div className="flex flex-wrap items-center gap-3" role="radiogroup" aria-label="Elegí el color">
+            {availableColors.map((color) => {
+              const variant = colorSourceProduct?.variants.find((v) => v.color === color);
+              const active = selectedColor === color;
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => handleColorChange(color)}
+                  aria-label={`Color ${color}`}
+                  aria-checked={active}
+                  role="radio"
+                  title={color}
+                  className={`h-10 w-10 rounded-full transition-transform duration-150 ${
+                    active
+                      ? "ring-2 ring-mimo-primary ring-offset-2 ring-offset-mimo-surface-container-lowest dark:ring-mimo-primary-dark dark:ring-offset-mimo-surface-container-lowest-dark"
+                      : "border border-mimo-outline-variant hover:scale-105 dark:border-mimo-outline-variant-dark"
+                  }`}
+                  style={{ backgroundColor: variant?.colorHex ?? "#ccc" }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ===== Modo de compra ===== */}
+      <div className="space-y-3">
+        {hasPants && (
+          <ModeCard
+            active={mode === "JACKET_PANTS"}
+            title="Chaqueta + Pantalón"
+            badge={
+              bundles.find((b) => b.type === "JACKET_PANTS")
+                ? `${bundles.find((b) => b.type === "JACKET_PANTS")?.discountPct}% OFF`
+                : undefined
+            }
+            onSelect={() => setMode("JACKET_PANTS")}
+          >
+            <SizeSection label="Talle chaqueta">
+              <SizeGrid
+                {...gridProps}
+                prod={jacketProduct}
+                selectedId={jacketVariantId}
+                onSelect={setJacketVariantId}
+              />
+            </SizeSection>
+            <SizeSection label="Talle pantalón">
+              <SizeGrid
+                {...gridProps}
+                prod={pantsProduct}
+                selectedId={pantsVariantId}
+                onSelect={setPantsVariantId}
+              />
+            </SizeSection>
+          </ModeCard>
+        )}
+
+        {hasPants && hasCap && (
+          <ModeCard
+            active={mode === "FULL_SET"}
+            title="Conjunto completo (con cofia)"
+            badge={
+              bundles.find((b) => b.type === "FULL_SET")
+                ? `${bundles.find((b) => b.type === "FULL_SET")?.discountPct}% OFF`
+                : undefined
+            }
+            onSelect={() => setMode("FULL_SET")}
+          >
+            <SizeSection label="Talle chaqueta">
+              <SizeGrid
+                {...gridProps}
+                prod={jacketProduct}
+                selectedId={jacketVariantId}
+                onSelect={setJacketVariantId}
+              />
+            </SizeSection>
+            <SizeSection label="Talle pantalón">
+              <SizeGrid
+                {...gridProps}
+                prod={pantsProduct}
+                selectedId={pantsVariantId}
+                onSelect={setPantsVariantId}
+              />
+            </SizeSection>
+            <SizeSection label="Talle cofia">
+              <SizeGrid
+                {...gridProps}
+                prod={capProduct}
+                selectedId={capVariantId}
+                onSelect={setCapVariantId}
+              />
+            </SizeSection>
+          </ModeCard>
+        )}
+
+        <ModeCard
+          active={mode === "SINGLE"}
+          title="Solo esta prenda"
+          onSelect={() => setMode("SINGLE")}
+        >
+          <SizeSection label="Talle">
+            {product.garmentType === "JACKET" && (
+              <SizeGrid
+                {...gridProps}
+                prod={jacketProduct}
+                selectedId={jacketVariantId}
+                onSelect={setJacketVariantId}
+              />
+            )}
+            {product.garmentType === "PANTS" && (
+              <SizeGrid
+                {...gridProps}
+                prod={pantsProduct}
+                selectedId={pantsVariantId}
+                onSelect={setPantsVariantId}
+              />
+            )}
+            {product.garmentType === "CAP" && (
+              <SizeGrid
+                {...gridProps}
+                prod={capProduct}
+                selectedId={capVariantId}
+                onSelect={setCapVariantId}
+              />
+            )}
+          </SizeSection>
+        </ModeCard>
+      </div>
+
+      {/* ===== Guía de talles (desplegable) ===== */}
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => setShowSizeGuide((v) => !v)}
+          aria-expanded={showSizeGuide}
+          className="inline-flex items-center gap-1.5 self-start font-label text-label-sm text-mimo-primary hover:underline dark:text-mimo-primary-dark"
+        >
+          <Ruler className="h-4 w-4" aria-hidden="true" />
+          Guía de talles
+        </button>
+
+        {showSizeGuide && (
+          <div className="overflow-x-auto rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-3 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
+            <table className="w-full text-left font-body text-label-sm tabular-nums text-mimo-on-surface dark:text-mimo-on-surface-dark">
+              <thead>
+                <tr className="border-b border-mimo-outline-variant text-mimo-on-surface-variant dark:border-mimo-outline-variant-dark dark:text-mimo-on-surface-variant-dark">
+                  <th className="py-1 pr-2">Talle</th>
+                  <th className="py-1 pr-2">Busto</th>
+                  <th className="py-1 pr-2">Cintura</th>
+                  <th className="py-1">Cadera</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SIZE_GUIDE.map((row) => (
+                  <tr
+                    key={row.size}
+                    className="border-b border-mimo-outline-variant last:border-0 dark:border-mimo-outline-variant-dark"
+                  >
+                    <td className="py-1 pr-2 font-mono">{row.size}</td>
+                    <td className="py-1 pr-2">{row.chest}</td>
+                    <td className="py-1 pr-2">{row.waist}</td>
+                    <td className="py-1">{row.hip}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* ===== Botón agregar (desktop) ===== */}
+      <div className="hidden lg:block">
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          disabled={!isAvailable || loading}
+          suppressHydrationWarning
+          className="mimo-btn-primary h-12 w-full text-base disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+          {loading
+            ? "Calculando..."
+            : !hasSizesSelected
+              ? "Seleccioná un talle"
+              : !isAvailable
+                ? "Sin stock"
+                : "Agregar al carrito"}
+        </button>
+      </div>
+
+      {/* ===== Atributos clave ===== */}
+      <ul className="flex flex-col gap-2.5 border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
+        <li className="flex items-start gap-2.5 font-body text-body-sm text-mimo-on-surface dark:text-mimo-on-surface-dark">
+          <CheckCircle2
+            className="mt-0.5 h-4 w-4 shrink-0 text-mimo-secondary dark:text-mimo-secondary-dark"
+            aria-hidden="true"
+          />
+          <span>Tela Arciel liviana antiarrugas, suave al tacto y de secado rápido</span>
+        </li>
+        <li className="flex items-start gap-2.5 font-body text-body-sm text-mimo-on-surface dark:text-mimo-on-surface-dark">
+          <Package
+            className="mt-0.5 h-4 w-4 shrink-0 text-mimo-secondary dark:text-mimo-secondary-dark"
+            aria-hidden="true"
+          />
+          <span>4 bolsillos profundos (2 en chaqueta + 2 en pantalón)</span>
+        </li>
+        <li className="flex items-start gap-2.5 font-body text-body-sm text-mimo-on-surface dark:text-mimo-on-surface-dark">
+          <PenTool
+            className="mt-0.5 h-4 w-4 shrink-0 text-mimo-secondary dark:text-mimo-secondary-dark"
+            aria-hidden="true"
+          />
+          <span>Bordado personalizado con tu nombre sin cargo adicional</span>
+        </li>
+      </ul>
+
+      {/* ===== Barra fija inferior (mobile) ===== */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-mimo-outline-variant bg-mimo-surface-container-lowest/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur lg:hidden dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark/95">
+        <div className="mx-auto flex max-w-2xl items-center gap-3">
+          <div className="shrink-0">
+            <span className="block font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+              Total
+            </span>
+            <span className="font-headline text-title-lg text-mimo-on-surface tabular-nums dark:text-mimo-on-surface-dark">
+              {loading ? "..." : formatPrice(finalPrice)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleAddToCart}
             disabled={!isAvailable || loading}
             suppressHydrationWarning
-            onClick={handleAddToCart}
+            className="mimo-btn-primary h-11 flex-1 text-base disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <ShoppingBag className="mr-2 h-5 w-5" />
+            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             {loading
               ? "Calculando..."
               : !hasSizesSelected
@@ -621,7 +720,7 @@ export function ProductPurchasePanel({
                 : !isAvailable
                   ? "Sin stock"
                   : "Agregar"}
-          </Button>
+          </button>
         </div>
       </div>
     </div>
