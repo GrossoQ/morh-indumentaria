@@ -129,36 +129,36 @@ export function Filters({
   return (
     <>
       {/* ================= MOBILE ================= */}
-      <div className="flex flex-col gap-3 md:hidden">
-        {/* Título + Limpiar */}
+      <div className="flex flex-col gap-2.5 md:hidden">
+        {/* Barra compacta: Filtros + Limpiar */}
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
-            Filtros
-          </h2>
+          <span className="font-label text-label-sm uppercase tracking-wide text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+            Filtrar
+          </span>
           {hasAnyFilter && (
             <button
               type="button"
               onClick={clearFilters}
-              className="font-label text-body-sm text-mimo-primary underline dark:text-mimo-primary-dark"
+              className="font-label text-label-sm text-mimo-primary underline dark:text-mimo-primary-dark"
             >
               Limpiar
             </button>
           )}
         </div>
 
-        {/* Chips de filtros activos */}
+        {/* Chips de filtros activos (si hay) */}
         {hasAnyFilter && (
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-1.5">
             {currentQuery && (
               <li>
                 <button
                   type="button"
                   onClick={() => updateFilter("q", null)}
                   aria-label={`Quitar búsqueda ${currentQuery}`}
-                  className="inline-flex items-center gap-1 rounded-full bg-mimo-primary-container py-1 pl-3 pr-2 text-xs font-medium text-mimo-on-primary-container hover:opacity-90 dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark"
+                  className="inline-flex items-center gap-1 rounded-full bg-mimo-primary-container py-0.5 pl-2.5 pr-1.5 text-xs font-medium text-mimo-on-primary-container hover:opacity-90 dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark"
                 >
                   &ldquo;{currentQuery}&rdquo;
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <X className="h-3 w-3" aria-hidden="true" />
                 </button>
               </li>
             )}
@@ -171,10 +171,10 @@ export function Filters({
                     type="button"
                     onClick={() => updateFilter(key, null)}
                     aria-label={`Quitar filtro ${label}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-mimo-primary-container py-1 pl-3 pr-2 text-xs font-medium text-mimo-on-primary-container hover:opacity-90 dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark"
+                    className="inline-flex items-center gap-1 rounded-full bg-mimo-primary-container py-0.5 pl-2.5 pr-1.5 text-xs font-medium text-mimo-on-primary-container hover:opacity-90 dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark"
                   >
                     {key === "talle" ? `Talle ${label}` : label}
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <X className="h-3 w-3" aria-hidden="true" />
                   </button>
                 </li>
               );
@@ -182,58 +182,66 @@ export function Filters({
           </ul>
         )}
 
-        {/* Color (chips horizontales) */}
+        {/* Color: una sola línea con scroll horizontal */}
         {availableColors.length > 0 && (
-          <ChipGroup
-            title="Color"
-            options={availableColors.map((c) => ({ label: c, value: c }))}
-            current={currentColor}
-            onSelect={(v) => updateFilter("color", v)}
-            horizontal
-          />
-        )}
-
-        {/* Talle (chips horizontales) */}
-        <div className="flex flex-col gap-2">
-          <h3 className="font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
-            Talle
-          </h3>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            {SIZES.map((size) => {
-              const active = currentSize === size;
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <span className="shrink-0 font-label text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+              Color:
+            </span>
+            {availableColors.map((c) => {
+              const active = currentColor === c;
               return (
                 <button
-                  key={size}
+                  key={c}
                   type="button"
                   aria-pressed={active}
-                  onClick={() =>
-                    updateFilter("talle", active ? null : size)
-                  }
-                  className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-label-sm transition-colors duration-150 ${
+                  onClick={() => updateFilter("color", active ? null : c)}
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-label text-label-sm transition-colors duration-150 ${
                     active
                       ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
-                      : "border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
+                      : "border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
                   }`}
                 >
-                  {size}
+                  {c}
                 </button>
               );
             })}
           </div>
+        )}
+
+        {/* Talle: una sola línea con scroll horizontal */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <span className="shrink-0 font-label text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+            Talle:
+          </span>
+          {SIZES.map((size) => {
+            const active = currentSize === size;
+            return (
+              <button
+                key={size}
+                type="button"
+                aria-pressed={active}
+                onClick={() => updateFilter("talle", active ? null : size)}
+                className={`shrink-0 rounded-full px-3 py-1 font-mono text-label-sm transition-colors duration-150 ${
+                  active
+                    ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
+                    : "border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
+                }`}
+              >
+                {size}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Tip de talles */}
-        <div className="flex items-start gap-2.5 rounded-mimo-md bg-mimo-lilac-container p-4 text-mimo-on-lilac-container dark:bg-mimo-lilac-container-dark dark:text-mimo-on-lilac-container-dark">
-          <Ruler className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <p className="min-w-0 text-pretty font-body text-body-sm">
+        {/* Tip de talles: compacto, en una línea */}
+        <div className="flex items-center gap-2 rounded-mimo-md bg-mimo-lilac-container px-3 py-2 text-mimo-on-lilac-container dark:bg-mimo-lilac-container-dark dark:text-mimo-on-lilac-container-dark">
+          <Ruler className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <p className="min-w-0 truncate font-body text-label-sm">
             ¿Dudas con tu talle?{" "}
-            <Link
-              href="/#guia-talles"
-              className="font-label underline"
-            >
-              Mirá la guía de talles
+            <Link href="/#guia-talles" className="font-label underline">
+              Mirá la guía
             </Link>
-            .
           </p>
         </div>
       </div>

@@ -185,53 +185,56 @@ export default async function HomePage() {
 
   return (
     <div className="pb-12 sm:pb-20">
-      {/* ===================================================== */}
-      {/* HERO BANNER */}
-      {/* ===================================================== */}
-      <section className="container-page pt-4 pb-10 sm:pt-8 sm:pb-16">
-        <div className="grid items-center gap-0 overflow-hidden rounded-mimo-lg border border-mimo-outline-variant bg-mimo-primary-container shadow-mimo lg:grid-cols-12 dark:border-mimo-outline-variant-dark dark:bg-mimo-primary-container-dark">
-          {/* Texto — mobile: después de la imagen */}
-          <div className="order-2 flex flex-col items-start gap-4 p-5 sm:gap-6 sm:p-10 lg:order-1 lg:col-span-6 lg:p-12">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-mimo-surface-container-lowest px-3 py-1.5 font-body text-body-sm text-mimo-on-primary-container shadow-sm sm:px-3.5 dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-primary-container-dark">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span className="sm:hidden">Nueva colección 2026</span>
-              <span className="hidden sm:inline">
-                Nueva colección pediátrica 2026
-              </span>
-            </span>
+  {/* ===================================================== */}
+  {/* HERO BANNER */}
+  {/* ===================================================== */}
+  <section className="container-page pt-4 pb-10 sm:pt-8 sm:pb-16">
+    <div className="grid items-stretch gap-0 overflow-hidden rounded-mimo-lg border border-mimo-outline-variant bg-mimo-primary-container shadow-mimo lg:grid-cols-12 dark:border-mimo-outline-variant-dark dark:bg-mimo-primary-container-dark">
+      {/* Texto — mobile: después de la imagen */}
+      <div className="order-2 flex flex-col items-start justify-center gap-4 p-5 sm:gap-6 sm:p-10 lg:order-1 lg:col-span-6 lg:p-12">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-mimo-surface-container-lowest px-3 py-1.5 font-body text-body-sm text-mimo-on-primary-container shadow-sm sm:px-3.5 dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-primary-container-dark">
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          <span className="sm:hidden">Nueva colección 2026</span>
+          <span className="hidden sm:inline">
+            Nueva colección pediátrica 2026
+          </span>
+        </span>
 
-            <h1 className="text-balance font-display text-display-lg-mobile text-mimo-on-primary-container sm:text-display-lg dark:text-mimo-on-primary-container-dark">
-              Ambos pensados para cuidar con una sonrisa
-            </h1>
+      <h1 className="text-balance font-display text-display-lg-mobile text-mimo-on-primary-container sm:text-display-lg dark:text-mimo-on-primary-container-dark">
+        Ambos pensados para cuidar con una sonrisa
+      </h1>
 
-            <p className="max-w-prose text-pretty font-body text-body-md text-mimo-on-primary-container sm:text-body-lg dark:text-mimo-on-primary-container-dark">
-              Telas suaves, estampados originales que tranquilizan a los chicos
-              y cortes cómodos diseñados para tus guardias y consultorios.
-            </p>
+      <p className="max-w-prose text-pretty font-body text-body-md text-mimo-on-primary-container sm:text-body-lg dark:text-mimo-on-primary-container-dark">
+        Telas suaves, estampados originales que tranquilizan a los chicos
+        y cortes cómodos diseñados para tus guardias y consultorios.
+      </p>
 
-            <div className="flex w-full flex-col items-stretch gap-3 pt-1 sm:w-auto sm:flex-row sm:items-center sm:gap-4 sm:pt-2">
-              <Link href="/productos" className="mimo-btn-primary w-full sm:w-auto">
-                <span>Ver colección</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="#guia-talles"
-                className="mimo-btn-secondary hidden sm:inline-flex"
-              >
-                Guía de talles
-              </Link>
-            </div>
-          </div>
+      <div className="flex w-full flex-col items-stretch gap-3 pt-1 sm:w-auto sm:flex-row sm:items-center sm:gap-4 sm:pt-2">
+        <Link href="/productos" className="mimo-btn-primary w-full sm:w-auto">
+          <span>Ver colección</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        <Link
+          href="#guia-talles"
+          className="mimo-btn-secondary hidden sm:inline-flex"
+        >
+          Guía de talles
+        </Link>
+      </div>
+    </div>
 
-          {/* Imagen — mobile: primero */}
-          <div className="relative order-1 aspect-[16/10] w-full bg-mimo-surface-container-low sm:aspect-auto sm:min-h-[280px] lg:order-2 lg:col-span-6 lg:min-h-[440px] dark:bg-mimo-surface-container-low-dark">
-            <div className="absolute inset-0 flex items-center justify-center px-6 text-center font-headline text-title-lg text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
-              {/* TODO: reemplazar por <Image src="..." /> de Cloudinary */}
-              Imagen de portada
-            </div>
-          </div>
-        </div>
-      </section>
+    {/* Imagen — mobile: primero; desktop: derecha */}
+    <div className="relative order-1 aspect-[16/10] w-full overflow-hidden bg-mimo-surface-container-low sm:aspect-auto sm:min-h-[280px] lg:order-2 lg:col-span-6 lg:min-h-[440px] dark:bg-mimo-surface-container-low-dark">
+      <img
+        src="https://res.cloudinary.com/oxgxqylb/image/upload/f_auto/q_auto/Gemini_Generated_Image_2.jpg"
+        alt="MORh Indumentaria - Ambos médicos y pediátricos"
+        className="absolute inset-0 h-full w-full object-cover object-left"
+        loading="eager"
+        fetchPriority="high"
+      />
+    </div>
+  </div>
+</section>
 
       {/* ===================================================== */}
       {/* CATEGORÍAS (5) */}

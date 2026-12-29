@@ -4,13 +4,12 @@
 import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle, Clock, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, XCircle, ArrowRight } from "lucide-react";
 import { useCartStore } from "@/lib/store/cart";
 
-const primaryLink =
-  "btn-primary flex h-12 w-full items-center justify-center text-base sm:w-auto sm:px-8";
+const primaryLink = "mimo-btn-primary h-12 w-full sm:w-auto sm:px-8";
 const secondaryLink =
-  "flex h-12 w-full items-center justify-center rounded-lg border border-gray-300 bg-white text-base font-medium text-gray-800 hover:bg-gray-50 sm:w-auto sm:px-8 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800";
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-6 font-label text-label-lg text-mimo-on-surface transition-colors duration-150 hover:bg-mimo-surface-container-low sm:w-auto sm:px-8 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark";
 
 function SuccessContent() {
   const { clearCart } = useCartStore();
@@ -18,7 +17,8 @@ function SuccessContent() {
 
   // Mercado Pago vuelve con ?status=approved | pending | failure
   const status = params.get("status") ?? params.get("collection_status");
-  const orderRef = params.get("external_reference");
+  const rawRef = params.get("external_reference");
+  const orderRef = rawRef && rawRef !== "null" ? rawRef : null;
 
   const state: "approved" | "pending" | "failed" =
     status === "approved"
@@ -36,17 +36,32 @@ function SuccessContent() {
 
   const content = {
     approved: {
-      icon: <CheckCircle className="h-16 w-16 text-green-500 sm:h-20 sm:w-20" aria-hidden="true" />,
+      icon: (
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-mimo-secondary-container text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark">
+          <CheckCircle2 className="h-10 w-10" aria-hidden="true" />
+        </div>
+      ),
+      badge: "PEDIDO CONFIRMADO",
       title: "¡Pago exitoso!",
       text: "Gracias por tu compra. Tu pedido está siendo procesado y vas a recibir un email con los detalles.",
     },
     pending: {
-      icon: <Clock className="h-16 w-16 text-yellow-500 sm:h-20 sm:w-20" aria-hidden="true" />,
+      icon: (
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-mimo-tertiary-container text-mimo-on-tertiary-container dark:bg-mimo-tertiary-container-dark dark:text-mimo-on-tertiary-container-dark">
+          <Clock className="h-10 w-10" aria-hidden="true" />
+        </div>
+      ),
+      badge: "PAGO PENDIENTE",
       title: "Pago pendiente",
       text: "Estamos esperando la confirmación de tu pago. Cuando se acredite, vas a recibir un email y empezamos a preparar tu pedido.",
     },
     failed: {
-      icon: <XCircle className="h-16 w-16 text-red-500 sm:h-20 sm:w-20" aria-hidden="true" />,
+      icon: (
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-mimo-error-container text-mimo-on-error-container dark:bg-mimo-error-container-dark dark:text-mimo-on-error-container-dark">
+          <XCircle className="h-10 w-10" aria-hidden="true" />
+        </div>
+      ),
+      badge: "PAGO RECHAZADO",
       title: "No pudimos procesar el pago",
       text: "El pago fue rechazado o cancelado. Tu carrito sigue guardado, podés intentarlo de nuevo.",
     },
@@ -55,30 +70,50 @@ function SuccessContent() {
   return (
     <div
       role="status"
-      className="container-page flex flex-col items-center py-12 text-center sm:py-20"
+      className="container-page flex flex-col items-center py-12 sm:py-20"
     >
-      <div className="mb-5 sm:mb-6">{content.icon}</div>
-      <h1 className="mb-3 text-2xl font-bold text-gray-900 sm:mb-4 sm:text-4xl dark:text-white">
-        {content.title}
-      </h1>
-      <p className="mb-6 max-w-md text-base text-gray-600 sm:mb-8 sm:text-lg dark:text-gray-400">
-        {content.text}
-      </p>
+      {/* Banner principal */}
+      <div
+        className={`w-full max-w-2xl rounded-mimo-xl border p-6 sm:p-10 ${
+          state === "approved"
+            ? "border-mimo-outline-variant bg-mimo-secondary-container/50 dark:border-mimo-outline-variant-dark dark:bg-mimo-secondary-container-dark/50"
+            : state === "pending"
+              ? "border-mimo-outline-variant bg-mimo-tertiary-container/40 dark:border-mimo-outline-variant-dark dark:bg-mimo-tertiary-container-dark/40"
+              : "border-mimo-outline-variant bg-mimo-error-container/40 dark:border-mimo-outline-variant-dark dark:bg-mimo-error-container-dark/40"
+        }`}
+      >
+        <div className="flex flex-col items-center gap-4 text-center">
+          {content.icon}
 
-      {orderRef && state !== "failed" && (
-        <p className="mb-6 rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-          Referencia del pedido:{" "}
-          <span className="break-all font-mono font-semibold text-gray-900 dark:text-white">
-            {orderRef}
+          <span
+            className={`font-mono text-mono-sm tabular-nums ${
+              state === "approved"
+                ? "text-mimo-on-secondary-container dark:text-mimo-on-secondary-container-dark"
+                : state === "pending"
+                  ? "text-mimo-on-tertiary-container dark:text-mimo-on-tertiary-container-dark"
+                  : "text-mimo-on-error-container dark:text-mimo-on-error-container-dark"
+            }`}
+          >
+            {orderRef ? `PEDIDO ${orderRef} · ${content.badge}` : content.badge}
           </span>
-        </p>
-      )}
 
-      <div className="flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
+          <h1 className="text-balance font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
+            {content.title}
+          </h1>
+
+          <p className="max-w-md text-pretty font-body text-body-md text-mimo-on-surface-variant sm:text-body-lg dark:text-mimo-on-surface-variant-dark">
+            {content.text}
+          </p>
+        </div>
+      </div>
+
+      {/* Botones de acción */}
+      <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:mt-10 sm:w-auto sm:max-w-none sm:flex-row">
         {state === "failed" ? (
           <>
             <Link href="/checkout" className={primaryLink}>
               Reintentar el pago
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link href="/carrito" className={secondaryLink}>
               Volver al carrito
@@ -88,6 +123,7 @@ function SuccessContent() {
           <>
             <Link href="/" className={primaryLink}>
               Volver al inicio
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link href="/productos" className={secondaryLink}>
               Seguir comprando
@@ -95,13 +131,27 @@ function SuccessContent() {
           </>
         )}
       </div>
+
+      {/* Ayuda extra */}
+      {state !== "failed" && (
+        <p className="mt-6 max-w-md text-center font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+          ¿Dudas con tu pedido? Escribinos por WhatsApp y te ayudamos.
+        </p>
+      )}
     </div>
   );
 }
 
 export default function SuccessPage() {
   return (
-    <Suspense fallback={<div className="container-page py-20" />}>
+    <Suspense
+      fallback={
+        <div className="container-page flex flex-col items-center py-20">
+          <div className="h-20 w-20 animate-pulse rounded-full bg-mimo-surface-container dark:bg-mimo-surface-container-dark" />
+          <div className="mt-4 h-8 w-48 animate-pulse rounded-full bg-mimo-surface-container dark:bg-mimo-surface-container-dark" />
+        </div>
+      }
+    >
       <SuccessContent />
     </Suspense>
   );

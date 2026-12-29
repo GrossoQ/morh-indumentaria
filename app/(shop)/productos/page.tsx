@@ -155,7 +155,7 @@ export default async function ProductsPage({
   return (
     <div className="container-page py-6 sm:py-10">
       {/* ===== Encabezado con breadcrumb + contador + ordenar ===== */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-mimo-outline-variant pb-4 sm:mb-8 dark:border-mimo-outline-variant-dark">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border-b border-mimo-outline-variant pb-4 sm:mb-8 dark:border-mimo-outline-variant-dark">
         <div className="flex min-w-0 flex-col gap-1">
           <nav
             aria-label="Ruta de navegación"
@@ -173,13 +173,13 @@ export default async function ProductsPage({
             </span>
           </nav>
 
-          <h1 className="font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
+          <h1 className="font-headline text-headline-md text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
             {searchParams.q
               ? `Resultados para "${searchParams.q}"`
               : "Catálogo de ambos pediátricos"}
           </h1>
 
-          <p className="font-body text-body-md tabular-nums text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+          <p className="font-body text-body-sm tabular-nums text-mimo-on-surface-variant sm:text-body-md dark:text-mimo-on-surface-variant-dark">
             {products.length}{" "}
             {products.length === 1
               ? "producto encontrado"

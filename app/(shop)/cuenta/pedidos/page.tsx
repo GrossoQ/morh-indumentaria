@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { formatPrice, formatDate } from "@/lib/utils";
-import { ArrowLeft, Package } from "lucide-react";
+import { Package, RotateCcw, CheckCircle2, Truck } from "lucide-react";
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING: "Pendiente",
@@ -18,101 +18,135 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  PENDING: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
-  PAID: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-  PREPARING: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  SHIPPED: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
-  DELIVERED: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-  CANCELLED: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  REFUNDED: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+  PENDING: "bg-mimo-tertiary-container text-mimo-on-tertiary-container dark:bg-mimo-tertiary-container-dark dark:text-mimo-on-tertiary-container-dark",
+  PAID: "bg-mimo-secondary-container text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark",
+  PREPARING: "bg-mimo-primary-container text-mimo-on-primary-container dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark",
+  SHIPPED: "bg-mimo-primary-container text-mimo-on-primary-container dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark",
+  DELIVERED: "bg-mimo-surface-container text-mimo-on-surface dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-dark",
+  CANCELLED: "bg-mimo-error-container text-mimo-on-error-container dark:bg-mimo-error-container-dark dark:text-mimo-on-error-container-dark",
+  REFUNDED: "bg-mimo-surface-container text-mimo-on-surface dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-dark",
 };
 
 export default async function MyOrdersPage() {
   const session = await getServerSession(authOptions);
-
-  if (!session) {
-    redirect("/login");
-  }
+  if (!session) redirect("/login");
 
   const user = await prisma.user.findUnique({
     where: { email: session.user?.email || "" },
   });
-
-  if (!user) return redirect("/login");
+  if (!user) redirect("/login");
 
   const orders = await prisma.order.findMany({
-    where: {
-      OR: [
-        { userId: user.id },
-        { guestEmail: user.email },
-      ],
-    },
+    where: { OR: [{ userId: user.id }, { guestEmail: user.email }] },
     include: { items: true },
     orderBy: { createdAt: "desc" },
   });
 
   return (
-    <div className="container-page py-8 sm:py-12 max-w-4xl">
-      <Link
-        href="/cuenta"
-        className="inline-flex items-center text-sm text-gray-500 hover:text-brand-600 mb-4 dark:text-gray-400 dark:hover:text-brand-400"
-      >
-        <ArrowLeft className="mr-1 h-4 w-4" /> Volver a mi cuenta
-      </Link>
-
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">
-        Mis Pedidos
-      </h1>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-headline text-headline-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+          Mis pedidos
+        </h2>
+        <Link
+          href="/productos"
+          className="font-label text-label-lg text-mimo-primary hover:underline dark:text-mimo-primary-dark"
+        >
+          Hacer un nuevo pedido
+        </Link>
+      </div>
 
       {orders.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center dark:border-gray-700">
-          <Package className="h-12 w-12 text-gray-300 mx-auto mb-4 dark:text-gray-600" />
-          <p className="text-gray-500 dark:text-gray-400 mb-4">
+        <div className="flex flex-col items-center gap-3 rounded-mimo-lg border border-dashed border-mimo-outline-variant p-12 text-center dark:border-mimo-outline-variant-dark">
+          <Package className="h-10 w-10 text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark" aria-hidden="true" />
+          <p className="font-body text-body-md text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
             Todavía no hiciste ningún pedido.
           </p>
-          <Link href="/productos" className="text-brand-600 hover:underline dark:text-brand-400">
+          <Link href="/productos" className="mimo-btn-primary">
             Ver productos
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
-          {orders.map((order) => (
-            <div key={order.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                <div>
-                  <p className="font-bold text-gray-900 dark:text-white">
-                    Pedido {order.orderNumber}
-                  </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {formatDate(order.createdAt)}
-                  </p>
-                </div>
-                <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLES[order.status] || "bg-gray-100 text-gray-700"}`}>
-                  {STATUS_LABELS[order.status] || order.status}
-                </span>
-              </div>
-
-              <div className="space-y-2 mb-4">
-                {order.items.map((item) => (
-                  <div key={item.id} className="flex justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">
-                      {item.productName} — Talle {item.size} (x{item.quantity})
+        <div className="flex flex-col gap-4">
+          {orders.map((order) => {
+            const totalQty = order.items.reduce((acc, i) => acc + i.quantity, 0);
+            return (
+              <article
+                key={order.id}
+                className="flex flex-col gap-4 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-5 shadow-mimo sm:p-6 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark"
+              >
+                {/* Header de la orden */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mimo-outline-variant pb-3 dark:border-mimo-outline-variant-dark">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-mono text-mono-sm text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                      Pedido #{order.orderNumber}
                     </span>
-                    <span className="font-medium text-gray-900 dark:text-gray-100">
-                      {formatPrice(item.subtotal)}
+                    <span className="font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+                      {formatDate(order.createdAt)}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-body text-label-sm ${
+                        STATUS_STYLES[order.status] || "bg-mimo-surface-container text-mimo-on-surface"
+                      }`}
+                    >
+                      {order.status === "DELIVERED" && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {order.status === "SHIPPED" && <Truck className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {STATUS_LABELS[order.status] || order.status}
                     </span>
                   </div>
-                ))}
-              </div>
+                  <span className="font-headline text-title-lg tabular-nums text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                    {formatPrice(order.total)}
+                  </span>
+                </div>
 
-              <div className="flex items-center justify-between border-t border-gray-200 pt-3 dark:border-gray-800">
-                <span className="font-bold text-gray-900 dark:text-white">Total</span>
-                <span className="font-bold text-brand-700 dark:text-brand-400">
-                  {formatPrice(order.total)}
-                </span>
-              </div>
-            </div>
-          ))}
+                {/* Items */}
+                <div className="flex flex-col gap-3">
+                  {order.items.map((item) => (
+                    <div key={item.id} className="flex items-center gap-3">
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-mimo-md border border-mimo-outline-variant bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark">
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.productName}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+                            Sin foto
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="line-clamp-2 font-headline text-body-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                          {item.productName}
+                        </p>
+                        <p className="font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+                          Talle {item.size} · {item.color} · x{item.quantity}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-headline text-title-md tabular-nums text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                        {formatPrice(item.subtotal)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Footer con acción */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-mimo-outline-variant pt-3 dark:border-mimo-outline-variant-dark">
+                  <span className="font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+                    {totalQty} {totalQty === 1 ? "prenda" : "prendas"}
+                  </span>
+                  <Link
+                    href="/productos"
+                    className="inline-flex items-center gap-2 rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-4 py-2 font-label text-label-sm text-mimo-on-surface transition-colors duration-150 hover:bg-mimo-secondary-container hover:text-mimo-on-secondary-container dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Volver a comprar
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

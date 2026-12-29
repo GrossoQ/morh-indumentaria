@@ -5,7 +5,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
-import { Check, ChevronDown, Store, Truck, ShieldCheck, Lock } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Store,
+  Truck,
+  ShieldCheck,
+  Lock,
+  ArrowLeft,
+  User,
+  MapPin,
+  CreditCard,
+} from "lucide-react";
 import { useCartStore } from "@/lib/store/cart";
 import { formatPrice } from "@/lib/utils";
 
@@ -14,12 +25,13 @@ type ShippingMethod = "PICKUP" | "CORREO_ARGENTINO";
 const STEPS = ["Tus datos", "Envío", "Pago"];
 
 const labelClass =
-  "mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300";
-const inputClass = "input text-base sm:text-sm";
+  "mb-1.5 block font-label text-label-sm text-mimo-on-surface dark:text-mimo-on-surface-dark";
+const inputClass =
+  "w-full rounded-mimo-md border border-mimo-outline-variant bg-mimo-surface-container-low px-3.5 py-2.5 font-body text-body-md text-mimo-on-surface placeholder:text-mimo-on-surface-variant focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark dark:placeholder:text-mimo-on-surface-variant-dark";
 const primaryBtn =
-  "btn-primary flex h-12 w-full items-center justify-center text-base disabled:cursor-not-allowed disabled:opacity-50";
+  "mimo-btn-primary h-12 w-full text-base disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryBtn =
-  "flex h-12 w-full items-center justify-center rounded-lg border border-gray-300 bg-white text-base font-medium text-gray-800 hover:bg-gray-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800";
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-6 font-label text-label-lg text-mimo-on-surface transition-colors duration-150 hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark";
 
 function Stepper({ step }: { step: number }) {
   return (
@@ -35,21 +47,21 @@ function Stepper({ step }: { step: number }) {
               aria-current={current ? "step" : undefined}
             >
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-mono-sm ${
                   done || current
-                    ? "bg-brand-600 text-white"
-                    : "bg-gray-200 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                    ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
+                    : "bg-mimo-surface-container text-mimo-on-surface-variant dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-variant-dark"
                 }`}
               >
                 {done ? <Check className="h-4 w-4" aria-hidden="true" /> : n}
               </span>
               <span
-                className={`text-sm font-medium ${
+                className={`font-label text-label-lg ${
                   current ? "inline" : "hidden sm:inline"
                 } ${
                   done || current
-                    ? "text-gray-900 dark:text-white"
-                    : "text-gray-400 dark:text-gray-600"
+                    ? "text-mimo-on-surface dark:text-mimo-on-surface-dark"
+                    : "text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark"
                 }`}
               >
                 {label}
@@ -58,7 +70,7 @@ function Stepper({ step }: { step: number }) {
             {n < STEPS.length && (
               <span
                 aria-hidden="true"
-                className="h-px w-6 bg-gray-300 sm:w-10 dark:bg-gray-700"
+                className="h-px w-6 bg-mimo-outline-variant sm:w-10 dark:bg-mimo-outline-variant-dark"
               />
             )}
           </li>
@@ -104,8 +116,8 @@ export default function CheckoutPage() {
   if (!mounted || status === "loading") {
     return (
       <div className="container-page py-8">
-        <div className="mx-auto h-8 w-48 animate-pulse rounded bg-gray-200 dark:bg-gray-800" />
-        <div className="mx-auto mt-8 h-64 max-w-2xl animate-pulse rounded-xl bg-gray-100 dark:bg-gray-900" />
+        <div className="mx-auto h-8 w-48 animate-pulse rounded-full bg-mimo-surface-container dark:bg-mimo-surface-container-dark" />
+        <div className="mx-auto mt-8 h-64 max-w-2xl animate-pulse rounded-mimo-xl bg-mimo-surface-container-low dark:bg-mimo-surface-container-low-dark" />
       </div>
     );
   }
@@ -113,14 +125,14 @@ export default function CheckoutPage() {
   if (status === "unauthenticated") {
     return (
       <div className="container-page py-12 sm:py-20">
-        <div className="mx-auto max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm sm:p-8 dark:border-gray-800 dark:bg-gray-900">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
+        <div className="mx-auto max-w-md rounded-mimo-xl border border-mimo-outline-variant bg-mimo-surface-container-lowest p-6 text-center shadow-mimo sm:p-8 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-mimo-primary-container text-mimo-on-primary-container dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark">
             <Lock className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="mb-2 font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
             Iniciá sesión para continuar
           </h1>
-          <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mb-6 font-body text-body-md text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
             Para finalizar tu compra necesitás iniciar sesión o crear una cuenta.
             Tu carrito va a seguir guardado.
           </p>
@@ -137,7 +149,7 @@ export default function CheckoutPage() {
           </div>
           <Link
             href="/carrito"
-            className="mt-5 inline-block text-sm text-gray-500 hover:underline dark:text-gray-400"
+            className="mt-5 inline-block font-body text-body-sm text-mimo-on-surface-variant hover:underline dark:text-mimo-on-surface-variant-dark"
           >
             Volver al carrito
           </Link>
@@ -149,13 +161,13 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="container-page py-16 text-center sm:py-20">
-        <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
+        <h1 className="mb-2 font-headline text-headline-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
           Tu carrito está vacío
         </h1>
-        <p className="mb-6 text-gray-500 dark:text-gray-400">
+        <p className="mb-6 font-body text-body-md text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
           Agregá productos para poder finalizar la compra.
         </p>
-        <Link href="/productos" className={`${primaryBtn} mx-auto sm:w-auto sm:px-8`}>
+        <Link href="/productos" className="mimo-btn-primary h-12">
           Ver productos
         </Link>
       </div>
@@ -166,7 +178,7 @@ export default function CheckoutPage() {
   const isDelivery = shippingMethod === "CORREO_ARGENTINO";
 
   const handleFinish = async () => {
-    if (loading) return; // evita doble clic
+    if (loading) return;
     setLoading(true);
     setError("");
     try {
@@ -182,14 +194,13 @@ export default function CheckoutPage() {
       const data = await res.json();
 
       if (data.ok && data.data?.init_point) {
-        // El carrito NO se vacía acá: se vacía en la página de éxito,
-        // así no se pierde si el pago falla o el cliente vuelve atrás.
         window.location.href = data.data.init_point;
-        return; // mantiene el botón deshabilitado durante la redirección
+        return;
       }
       console.error("Respuesta del servidor:", data);
       setError(
-        data.error || "No pudimos crear el pago. Revisá los datos e intentá de nuevo."
+        data.error ||
+          "No pudimos crear el pago. Revisá los datos e intentá de nuevo."
       );
     } catch (e) {
       console.error(e);
@@ -200,10 +211,10 @@ export default function CheckoutPage() {
 
   /* ---------- Resumen del pedido ---------- */
   const summaryItems = (
-    <ul className="divide-y divide-gray-100 dark:divide-gray-800">
+    <ul className="divide-y divide-mimo-outline-variant dark:divide-mimo-outline-variant-dark">
       {items.map((item) => (
         <li key={item.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-800">
+          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-mimo-md border border-mimo-outline-variant bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark">
             {item.imageUrl && (
               <Image
                 src={item.imageUrl}
@@ -214,15 +225,15 @@ export default function CheckoutPage() {
                 unoptimized
               />
             )}
-            <span className="absolute -right-0 -top-0 flex h-5 min-w-[20px] items-center justify-center rounded-bl-md bg-gray-700 px-1 text-[10px] font-bold text-white">
+            <span className="absolute -right-0 -top-0 flex h-5 min-w-[20px] items-center justify-center rounded-bl-md bg-mimo-primary px-1 font-body text-label-sm text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark">
               {item.quantity}
             </span>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+            <p className="line-clamp-2 font-headline text-body-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
               {item.title}
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
               {[
                 item.jacketSize && `Chaq. ${item.jacketSize}`,
                 item.pantsSize && `Pant. ${item.pantsSize}`,
@@ -232,7 +243,7 @@ export default function CheckoutPage() {
                 .join(" · ")}
             </p>
           </div>
-          <span className="shrink-0 text-sm font-semibold text-gray-900 dark:text-white">
+          <span className="shrink-0 font-headline text-title-md tabular-nums text-mimo-on-surface dark:text-mimo-on-surface-dark">
             {formatPrice(item.price * item.quantity)}
           </span>
         </li>
@@ -241,42 +252,51 @@ export default function CheckoutPage() {
   );
 
   const summaryTotals = (
-    <div className="mt-4 space-y-2 border-t border-gray-200 pt-4 text-sm dark:border-gray-800">
-      <div className="flex justify-between text-gray-600 dark:text-gray-400">
+    <div className="mt-4 space-y-2 border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
+      <div className="flex justify-between font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
         <span>Subtotal</span>
-        <span>{formatPrice(total)}</span>
+        <span className="tabular-nums">{formatPrice(total)}</span>
       </div>
-      <div className="flex justify-between text-gray-600 dark:text-gray-400">
+      <div className="flex justify-between font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
         <span>Envío</span>
         <span>{isDelivery ? "A coordinar" : "Gratis"}</span>
       </div>
-      <div className="flex justify-between pt-1 text-base font-bold text-gray-900 dark:text-white">
+      <div className="flex justify-between pt-1 font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
         <span>Total</span>
-        <span>{formatPrice(total)}</span>
+        <span className="tabular-nums">{formatPrice(total)}</span>
       </div>
     </div>
   );
 
   return (
     <div className="container-page py-6 sm:py-10">
-      <h1 className="mb-4 text-center text-2xl font-bold text-gray-900 sm:mb-6 sm:text-3xl dark:text-white">
-        Finalizar compra
+      {/* Breadcrumb / volver */}
+      <Link
+        href="/carrito"
+        className="mb-4 inline-flex items-center gap-1.5 font-label text-label-lg text-mimo-primary hover:underline sm:mb-6 dark:text-mimo-primary-dark"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Volver al carrito
+      </Link>
+
+      <h1 className="mb-4 text-center font-headline text-headline-lg-mobile text-mimo-on-surface sm:mb-6 sm:text-headline-lg dark:text-mimo-on-surface-dark">
+        Finalizá tu compra
       </h1>
 
       <Stepper step={step} />
 
-      <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-5 lg:gap-8">
+      <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Resumen en mobile (desplegable) */}
-        <details className="card group p-4 lg:hidden dark:border-gray-800 dark:bg-gray-900">
+        <details className="group rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 lg:hidden dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-            <span className="flex items-center gap-2 text-sm font-medium text-brand-700 dark:text-brand-400">
+            <span className="flex items-center gap-2 font-headline text-body-md text-mimo-primary dark:text-mimo-primary-dark">
               Ver resumen del pedido
               <ChevronDown
                 className="h-4 w-4 transition-transform group-open:rotate-180"
                 aria-hidden="true"
               />
             </span>
-            <span className="font-bold text-gray-900 dark:text-white">
+            <span className="font-headline text-title-md tabular-nums text-mimo-on-surface dark:text-mimo-on-surface-dark">
               {formatPrice(total)}
             </span>
           </summary>
@@ -286,8 +306,8 @@ export default function CheckoutPage() {
           </div>
         </details>
 
-        {/* Formulario */}
-        <div className="min-w-0 lg:col-span-3">
+        {/* Formulario (7 cols) */}
+        <div className="min-w-0 lg:col-span-7">
           {/* PASO 1: DATOS */}
           {step === 1 && (
             <form
@@ -295,14 +315,22 @@ export default function CheckoutPage() {
                 e.preventDefault();
                 goTo(2);
               }}
-              className="card animate-in space-y-4 p-4 fade-in sm:p-6 dark:border-gray-800 dark:bg-gray-900"
+              className="space-y-4 rounded-mimo-xl border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 shadow-mimo sm:p-6 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark"
             >
-              <h2 className="text-lg font-bold text-gray-900 sm:text-xl dark:text-white">
-                Tus datos
-              </h2>
+              <div className="flex items-center gap-2.5">
+                <User
+                  className="h-5 w-5 text-mimo-primary dark:text-mimo-primary-dark"
+                  aria-hidden="true"
+                />
+                <h2 className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                  1. Datos de contacto
+                </h2>
+              </div>
 
               <div>
-                <label htmlFor="email" className={labelClass}>Email</label>
+                <label htmlFor="email" className={labelClass}>
+                  Email
+                </label>
                 <input
                   id="email"
                   type="email"
@@ -316,7 +344,9 @@ export default function CheckoutPage() {
                 />
               </div>
               <div>
-                <label htmlFor="name" className={labelClass}>Nombre completo</label>
+                <label htmlFor="name" className={labelClass}>
+                  Nombre completo
+                </label>
                 <input
                   id="name"
                   type="text"
@@ -329,7 +359,9 @@ export default function CheckoutPage() {
                 />
               </div>
               <div>
-                <label htmlFor="phone" className={labelClass}>Teléfono</label>
+                <label htmlFor="phone" className={labelClass}>
+                  Teléfono
+                </label>
                 <input
                   id="phone"
                   type="tel"
@@ -350,7 +382,7 @@ export default function CheckoutPage() {
                 </button>
                 <Link
                   href="/carrito"
-                  className="block py-2 text-center text-sm text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
+                  className="block py-2 text-center font-body text-body-sm text-mimo-on-surface-variant hover:text-mimo-error dark:text-mimo-on-surface-variant-dark dark:hover:text-mimo-error-dark"
                 >
                   Cancelar y volver al carrito
                 </Link>
@@ -365,11 +397,17 @@ export default function CheckoutPage() {
                 e.preventDefault();
                 goTo(3);
               }}
-              className="card animate-in space-y-4 p-4 fade-in sm:p-6 dark:border-gray-800 dark:bg-gray-900"
+              className="space-y-4 rounded-mimo-xl border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 shadow-mimo sm:p-6 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark"
             >
-              <h2 className="text-lg font-bold text-gray-900 sm:text-xl dark:text-white">
-                Método de envío
-              </h2>
+              <div className="flex items-center gap-2.5">
+                <MapPin
+                  className="h-5 w-5 text-mimo-primary dark:text-mimo-primary-dark"
+                  aria-hidden="true"
+                />
+                <h2 className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                  2. Método de envío
+                </h2>
+              </div>
 
               {(
                 [
@@ -393,10 +431,10 @@ export default function CheckoutPage() {
                 return (
                   <label
                     key={opt.value}
-                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors sm:p-4 ${
+                    className={`flex cursor-pointer items-start gap-3 rounded-mimo-lg border p-3 transition-colors sm:p-4 ${
                       active
-                        ? "border-brand-600 bg-brand-50/40 dark:border-brand-500 dark:bg-brand-900/10"
-                        : "border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600"
+                        ? "border-2 border-mimo-primary bg-mimo-primary-container/20 dark:border-mimo-primary-dark dark:bg-mimo-primary-container-dark/20"
+                        : "border-mimo-outline-variant bg-mimo-surface-container-low hover:border-mimo-primary dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark dark:hover:border-mimo-primary-dark"
                     }`}
                   >
                     <input
@@ -404,17 +442,17 @@ export default function CheckoutPage() {
                       name="shipping"
                       checked={active}
                       onChange={() => setShippingMethod(opt.value)}
-                      className="mt-1 h-4 w-4 shrink-0 text-brand-600"
+                      className="mt-1 h-4 w-4 shrink-0 accent-[#24657E]"
                     />
                     <Icon
-                      className="mt-0.5 h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-mimo-primary dark:text-mimo-primary-dark"
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <span className="block font-semibold text-gray-900 dark:text-white">
+                      <span className="block font-headline text-body-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
                         {opt.title}
                       </span>
-                      <span className="text-sm text-gray-500 dark:text-gray-400">
+                      <span className="font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
                         {opt.desc}
                       </span>
                     </div>
@@ -423,9 +461,11 @@ export default function CheckoutPage() {
               })}
 
               {isDelivery && (
-                <div className="space-y-4 border-t border-gray-100 pt-4 dark:border-gray-800">
+                <div className="space-y-4 border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
                   <div>
-                    <label htmlFor="address" className={labelClass}>Dirección</label>
+                    <label htmlFor="address" className={labelClass}>
+                      Dirección
+                    </label>
                     <input
                       id="address"
                       type="text"
@@ -439,7 +479,9 @@ export default function CheckoutPage() {
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="city" className={labelClass}>Ciudad</label>
+                      <label htmlFor="city" className={labelClass}>
+                        Ciudad
+                      </label>
                       <input
                         id="city"
                         type="text"
@@ -452,7 +494,9 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="postalCode" className={labelClass}>Código postal</label>
+                      <label htmlFor="postalCode" className={labelClass}>
+                        Código postal
+                      </label>
                       <input
                         id="postalCode"
                         type="text"
@@ -460,7 +504,7 @@ export default function CheckoutPage() {
                         autoComplete="postal-code"
                         value={postalCode}
                         onChange={(e) => setPostalCode(e.target.value)}
-                        className={inputClass}
+                        className={`${inputClass} font-mono`}
                         placeholder="1234"
                         required
                       />
@@ -473,12 +517,16 @@ export default function CheckoutPage() {
                 <button type="submit" className={primaryBtn}>
                   Continuar al pago
                 </button>
-                <button type="button" onClick={() => goTo(1)} className={secondaryBtn}>
+                <button
+                  type="button"
+                  onClick={() => goTo(1)}
+                  className={secondaryBtn}
+                >
                   Atrás
                 </button>
                 <Link
                   href="/carrito"
-                  className="block py-2 text-center text-sm text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
+                  className="block py-2 text-center font-body text-body-sm text-mimo-on-surface-variant hover:text-mimo-error dark:text-mimo-on-surface-variant-dark dark:hover:text-mimo-error-dark"
                 >
                   Cancelar y volver al carrito
                 </Link>
@@ -488,16 +536,24 @@ export default function CheckoutPage() {
 
           {/* PASO 3: PAGO */}
           {step === 3 && (
-            <div className="card animate-in space-y-4 p-4 fade-in sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-              <h2 className="text-lg font-bold text-gray-900 sm:text-xl dark:text-white">
-                Revisá y pagá
-              </h2>
+            <div className="space-y-4 rounded-mimo-xl border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 shadow-mimo sm:p-6 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
+              <div className="flex items-center gap-2.5">
+                <CreditCard
+                  className="h-5 w-5 text-mimo-primary dark:text-mimo-primary-dark"
+                  aria-hidden="true"
+                />
+                <h2 className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                  3. Revisá y pagá
+                </h2>
+              </div>
 
-              <dl className="space-y-3 rounded-lg bg-gray-50 p-4 text-sm dark:bg-gray-800/50">
+              <dl className="space-y-3 rounded-mimo-lg bg-mimo-surface-container-low p-4 font-body text-body-sm dark:bg-mimo-surface-container-low-dark">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <dt className="text-xs text-gray-500 dark:text-gray-400">Contacto</dt>
-                    <dd className="break-words text-gray-900 dark:text-gray-100">
+                    <dt className="font-label text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+                      Contacto
+                    </dt>
+                    <dd className="mt-0.5 break-words text-mimo-on-surface dark:text-mimo-on-surface-dark">
                       {name} · {email}
                       <br />
                       {phone}
@@ -506,15 +562,17 @@ export default function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => goTo(1)}
-                    className="shrink-0 text-brand-600 hover:underline dark:text-brand-400"
+                    className="shrink-0 font-label text-label-sm text-mimo-primary hover:underline dark:text-mimo-primary-dark"
                   >
                     Editar
                   </button>
                 </div>
-                <div className="flex items-start justify-between gap-3 border-t border-gray-200 pt-3 dark:border-gray-700">
+                <div className="flex items-start justify-between gap-3 border-t border-mimo-outline-variant pt-3 dark:border-mimo-outline-variant-dark">
                   <div className="min-w-0">
-                    <dt className="text-xs text-gray-500 dark:text-gray-400">Envío</dt>
-                    <dd className="break-words text-gray-900 dark:text-gray-100">
+                    <dt className="font-label text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+                      Envío
+                    </dt>
+                    <dd className="mt-0.5 break-words text-mimo-on-surface dark:text-mimo-on-surface-dark">
                       {isDelivery
                         ? `${address}, ${city} (CP ${postalCode})`
                         : "Retiro en local"}
@@ -523,21 +581,25 @@ export default function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => goTo(2)}
-                    className="shrink-0 text-brand-600 hover:underline dark:text-brand-400"
+                    className="shrink-0 font-label text-label-sm text-mimo-primary hover:underline dark:text-mimo-primary-dark"
                   >
                     Editar
                   </button>
                 </div>
               </dl>
 
-              <div className="flex items-center justify-between text-lg font-bold text-gray-900 dark:text-white">
-                <span>Total a pagar</span>
-                <span>{formatPrice(total)}</span>
+              <div className="flex items-center justify-between">
+                <span className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                  Total a pagar
+                </span>
+                <span className="font-headline text-headline-lg-mobile tabular-nums text-mimo-primary sm:text-headline-lg dark:text-mimo-primary-dark">
+                  {formatPrice(total)}
+                </span>
               </div>
 
-              <p className="flex items-start gap-2 text-sm text-gray-500 dark:text-gray-400">
+              <p className="flex items-start gap-2 font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
                 <ShieldCheck
-                  className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-mimo-primary dark:text-mimo-primary-dark"
                   aria-hidden="true"
                 />
                 Vas a ser redirigido a Mercado Pago para completar el pago de
@@ -547,7 +609,7 @@ export default function CheckoutPage() {
               {error && (
                 <p
                   role="alert"
-                  className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300"
+                  className="rounded-mimo-lg bg-mimo-error-container p-3 font-body text-body-sm text-mimo-on-error-container dark:bg-mimo-error-container-dark dark:text-mimo-on-error-container-dark"
                 >
                   {error}
                 </p>
@@ -560,6 +622,7 @@ export default function CheckoutPage() {
                   disabled={loading}
                   className={primaryBtn}
                 >
+                  <Lock className="h-4 w-4" aria-hidden="true" />
                   {loading ? "Procesando..." : "Pagar con Mercado Pago"}
                 </button>
                 <button
@@ -572,7 +635,7 @@ export default function CheckoutPage() {
                 </button>
                 <Link
                   href="/carrito"
-                  className="block py-2 text-center text-sm text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
+                  className="block py-2 text-center font-body text-body-sm text-mimo-on-surface-variant hover:text-mimo-error dark:text-mimo-on-surface-variant-dark dark:hover:text-mimo-error-dark"
                 >
                   Cancelar y volver al carrito
                 </Link>
@@ -581,11 +644,11 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        {/* Resumen en desktop (fijo a la derecha) */}
-        <aside className="hidden lg:col-span-2 lg:block">
-          <div className="card sticky top-24 p-6 dark:border-gray-800 dark:bg-gray-900">
-            <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">
-              Tu pedido
+        {/* Resumen en desktop (5 cols, sticky) */}
+        <aside className="hidden lg:col-span-5 lg:block">
+          <div className="sticky top-24 rounded-mimo-xl border border-mimo-outline-variant bg-mimo-surface-container-lowest p-6 shadow-mimo dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
+            <h2 className="mb-4 font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
+              Resumen de tu pedido
             </h2>
             {summaryItems}
             {summaryTotals}

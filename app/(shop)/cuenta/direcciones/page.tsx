@@ -2,10 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { Plus, Trash2, Loader2, Edit, ArrowLeft } from "lucide-react";
-
+import { Plus, Trash2, Loader2, Edit } from "lucide-react";
 
 type Address = {
   id: string;
@@ -20,6 +17,12 @@ type Address = {
   postalCode: string;
   isDefault: boolean;
 };
+
+const inputClass =
+  "w-full rounded-mimo-md border border-mimo-outline-variant bg-mimo-surface-container-low px-3.5 py-2.5 font-body text-body-md text-mimo-on-surface placeholder:text-mimo-on-surface-variant focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark dark:placeholder:text-mimo-on-surface-variant-dark";
+
+const labelClass =
+  "mb-1.5 block font-label text-label-sm text-mimo-on-surface dark:text-mimo-on-surface-dark";
 
 export default function AddressesPage() {
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -82,134 +85,218 @@ export default function AddressesPage() {
     fetchAddresses();
   };
 
-  const editingAddress = editingId ? addresses.find((a) => a.id === editingId) : null;
+  const editingAddress = editingId
+    ? addresses.find((a) => a.id === editingId)
+    : null;
 
   return (
-    <div className="container-page py-8 sm:py-12 max-w-4xl">
-      <Link
-        href="/cuenta"
-        className="inline-flex items-center text-sm text-gray-500 hover:text-brand-600 mb-4 dark:text-gray-400 dark:hover:text-brand-400"
-      >
-        <ArrowLeft className="mr-1 h-4 w-4" /> Volver a mi cuenta
-      </Link>
-
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-          Mis Direcciones
-        </h1>
-        <Button onClick={() => { setShowForm(!showForm); setEditingId(null); }}>
-          <Plus className="mr-2 h-4 w-4" /> Nueva dirección
-        </Button>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-headline text-headline-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+          Mis direcciones
+        </h2>
+        <button
+          type="button"
+          onClick={() => {
+            setShowForm(!showForm);
+            setEditingId(null);
+          }}
+          className="mimo-btn-primary h-11 px-5 text-sm"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Nueva dirección
+        </button>
       </div>
 
       {showForm && (
-        <form onSubmit={handleSave} className="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="font-bold text-gray-900 dark:text-white">
-            {editingId ? "Editar Dirección" : "Nueva Dirección"}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form
+          onSubmit={handleSave}
+          className="space-y-4 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-5 shadow-mimo dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark"
+        >
+          <h3 className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
+            {editingId ? "Editar dirección" : "Nueva dirección"}
+          </h3>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Etiqueta (ej: Casa)</label>
-              <input type="text" name="label" defaultValue={editingAddress?.label || ""} className="input mt-1" />
+              <label className={labelClass}>Etiqueta (ej: Casa)</label>
+              <input
+                type="text"
+                name="label"
+                defaultValue={editingAddress?.label || ""}
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Nombre completo</label>
-              <input type="text" name="fullName" defaultValue={editingAddress?.fullName || ""} required className="input mt-1" />
+              <label className={labelClass}>Nombre completo</label>
+              <input
+                type="text"
+                name="fullName"
+                defaultValue={editingAddress?.fullName || ""}
+                required
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Teléfono</label>
-              <input type="tel" name="phone" defaultValue={editingAddress?.phone || ""} required className="input mt-1" />
+              <label className={labelClass}>Teléfono</label>
+              <input
+                type="tel"
+                name="phone"
+                defaultValue={editingAddress?.phone || ""}
+                required
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Código Postal</label>
-              <input type="text" name="postalCode" defaultValue={editingAddress?.postalCode || ""} required className="input mt-1" />
+              <label className={labelClass}>Código Postal</label>
+              <input
+                type="text"
+                name="postalCode"
+                defaultValue={editingAddress?.postalCode || ""}
+                required
+                className={`${inputClass} font-mono`}
+              />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Calle</label>
-              <input type="text" name="street" defaultValue={editingAddress?.street || ""} required className="input mt-1" />
+              <label className={labelClass}>Calle</label>
+              <input
+                type="text"
+                name="street"
+                defaultValue={editingAddress?.street || ""}
+                required
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Número</label>
-              <input type="text" name="number" defaultValue={editingAddress?.number || ""} required className="input mt-1" />
+              <label className={labelClass}>Número</label>
+              <input
+                type="text"
+                name="number"
+                defaultValue={editingAddress?.number || ""}
+                required
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Departamento (opcional)</label>
-              <input type="text" name="apartment" defaultValue={editingAddress?.apartment || ""} className="input mt-1" />
+              <label className={labelClass}>Departamento (opcional)</label>
+              <input
+                type="text"
+                name="apartment"
+                defaultValue={editingAddress?.apartment || ""}
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Ciudad</label>
-              <input type="text" name="city" defaultValue={editingAddress?.city || ""} required className="input mt-1" />
+              <label className={labelClass}>Ciudad</label>
+              <input
+                type="text"
+                name="city"
+                defaultValue={editingAddress?.city || ""}
+                required
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Provincia</label>
-              <input type="text" name="province" defaultValue={editingAddress?.province || ""} required className="input mt-1" />
+              <label className={labelClass}>Provincia</label>
+              <input
+                type="text"
+                name="province"
+                defaultValue={editingAddress?.province || ""}
+                required
+                className={inputClass}
+              />
             </div>
           </div>
+
           <div className="flex justify-end gap-2">
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={() => { setShowForm(false); setEditingId(null); }}
-              className="dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
+            <button
+              type="button"
+              onClick={() => {
+                setShowForm(false);
+                setEditingId(null);
+              }}
+              className="inline-flex h-11 items-center justify-center rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-5 font-label text-label-lg text-mimo-on-surface hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
             >
               Cancelar
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? "Guardando..." : editingId ? "Guardar cambios" : "Guardar dirección"}
-            </Button>
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="mimo-btn-primary h-11 px-5 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving
+                ? "Guardando..."
+                : editingId
+                  ? "Guardar cambios"
+                  : "Guardar dirección"}
+            </button>
           </div>
         </form>
       )}
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
+          <Loader2 className="h-8 w-8 animate-spin text-mimo-primary dark:text-mimo-primary-dark" />
         </div>
       ) : addresses.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center dark:border-gray-700">
-          <p className="text-gray-500 dark:text-gray-400">
+        <div className="rounded-mimo-lg border border-dashed border-mimo-outline-variant p-12 text-center dark:border-mimo-outline-variant-dark">
+          <p className="font-body text-body-md text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
             No tenés direcciones guardadas.
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {addresses.map((addr) => {
-            // Ocultar la dirección que estamos editando
             if (editingId === addr.id) return null;
-            
+
             return (
-              <div key={addr.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                <div className="flex justify-between items-start gap-3">
-                  <div>
-                    <p className="font-bold text-gray-900 dark:text-white">
-                      {addr.label || "Dirección"} {addr.isDefault && <span className="text-xs text-brand-600">(Predeterminada)</span>}
+              <article
+                key={addr.id}
+                className="flex flex-col gap-2 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-5 shadow-mimo dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                        {addr.label || "Dirección"}
+                      </h3>
+                      {addr.isDefault && (
+                        <span className="rounded-full bg-mimo-secondary-container px-2.5 py-1 font-body text-label-sm text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark">
+                          Principal
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+                      {addr.street} {addr.number}
+                      {addr.apartment ? `, ${addr.apartment}` : ""}
                     </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                      {addr.street} {addr.number}{addr.apartment ? `, ${addr.apartment}` : ""}
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                    <p className="font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
                       {addr.city}, {addr.province} — CP {addr.postalCode}
                     </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
+                    <p className="mt-1 font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
                       {addr.fullName} · {addr.phone}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex shrink-0 gap-1">
                     <button
+                      type="button"
                       onClick={() => handleEdit(addr)}
-                      className="text-brand-600 hover:text-brand-700 dark:text-brand-400"
+                      aria-label="Editar dirección"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-mimo-primary hover:bg-mimo-surface-container-low dark:text-mimo-primary-dark dark:hover:bg-mimo-surface-container-low-dark"
                     >
-                      <Edit className="h-5 w-5" />
+                      <Edit className="h-4 w-4" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDelete(addr.id)}
-                      className="text-red-500 hover:text-red-700 dark:text-red-400"
+                      aria-label="Eliminar dirección"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-mimo-error hover:bg-mimo-error-container dark:text-mimo-error-dark dark:hover:bg-mimo-error-container-dark"
                     >
-                      <Trash2 className="h-5 w-5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
