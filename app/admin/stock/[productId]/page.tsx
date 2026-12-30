@@ -21,39 +21,46 @@ export default async function ProductStockPage({
 
   if (!product) return notFound();
 
+  const totalStock = product.variants.reduce((s, v) => s + v.stock, 0);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <div>
         <Link
           href="/admin/stock"
-          className="inline-flex items-center text-sm text-gray-500 hover:text-brand-600 mb-2 dark:text-gray-400 dark:hover:text-brand-400"
+          className="mb-2 inline-flex items-center gap-1.5 font-label text-label-sm text-mimo-on-surface-variant hover:text-mimo-primary dark:text-mimo-on-surface-variant-dark dark:hover:text-mimo-primary-dark"
         >
-          <ArrowLeft className="mr-1 h-4 w-4" /> Volver a la lista
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Volver a la lista
         </Link>
-        
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-              Matriz de Stock
-            </h1>
-            <p className="text-lg font-semibold text-brand-700 mt-1 dark:text-brand-400">
-              {product.name}
-            </p>
-            {/* Datos importantes del producto */}
-            <div className="mt-2 flex flex-wrap gap-2 text-sm">
-              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                {product.garmentType === "JACKET" && "👕 Chaqueta"}
-                {product.garmentType === "PANTS" && "👖 Pantalón"}
-                {product.garmentType === "CAP" && "🧢 Cofia"}
-              </span>
-              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                Estilo: {product.gender === "FEMENINO" ? "Femenino" : product.gender === "MASCULINO" ? "Masculino" : "Unisex"}
-              </span>
-              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                Tela: {product.fabric}
-              </span>
-            </div>
-          </div>
+
+        <h1 className="font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
+          Matriz de Stock
+        </h1>
+        <p className="mt-1 font-headline text-title-md text-mimo-primary dark:text-mimo-primary-dark">
+          {product.name}
+        </p>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <span className="rounded-full bg-mimo-primary-container px-3 py-1 font-body text-label-sm text-mimo-on-primary-container dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark">
+            {product.garmentType === "JACKET" && "Chaqueta"}
+            {product.garmentType === "PANTS" && "Pantalón"}
+            {product.garmentType === "CAP" && "Cofia"}
+          </span>
+          <span className="rounded-full bg-mimo-surface-container-low px-3 py-1 font-body text-label-sm text-mimo-on-surface dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark">
+            Estilo:{" "}
+            {product.gender === "FEMENINO"
+              ? "Femenino"
+              : product.gender === "MASCULINO"
+                ? "Masculino"
+                : "Unisex"}
+          </span>
+          <span className="rounded-full bg-mimo-surface-container-low px-3 py-1 font-body text-label-sm text-mimo-on-surface dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark">
+            Tela: {product.fabric}
+          </span>
+          <span className="rounded-full bg-mimo-secondary-container px-3 py-1 font-body text-label-sm text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark">
+            Stock total: {totalStock} uds
+          </span>
         </div>
       </div>
 

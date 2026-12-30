@@ -2,6 +2,7 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { Sidebar } from "@/components/admin/sidebar";
 
 export default async function AdminLayout({
@@ -11,20 +12,23 @@ export default async function AdminLayout({
 }) {
   const session = await getServerSession(authOptions);
 
-  if (!session) {
-    redirect("/login");
-  }
+  if (!session) redirect("/login");
 
-  // Verificar que el usuario tenga rol de admin/vendedor/readonly
   const role = (session.user as any)?.role;
   if (!role || !["ADMIN", "SELLER", "READONLY"].includes(role)) {
     redirect("/cuenta");
   }
 
+  // Badges para el sidebar
+  const [lowStock, pendingOrders] = await Promise.all([
+    prisma.variant.count({ where: { stock: { lte: 2 } } }),
+    prisma.order.count({ where: { status: "PENDING" } }),
+  ]);
+
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950">
-      <Sidebar />
-      <main className="flex-1 p-4 md:p-8 pt-20 md:pt-8 overflow-x-hidden">
+    <div className="flex min-h-dvh bg-mimo-background dark:bg-mimo-background-dark">
+      <Sidebar badges={{ lowStock, pendingOrders }} />
+      <main className="min-w-0 flex-1 overflow-x-hidden p-4 pt-20 md:p-8 md:pt-8">
         {children}
       </main>
     </div>

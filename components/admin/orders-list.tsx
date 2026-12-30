@@ -14,6 +14,7 @@ type Order = {
   status: string;
   guestName: string | null;
   guestEmail: string | null;
+  shippingMethod?: string | null;
   user: { name: string | null; email: string } | null;
 };
 
@@ -28,20 +29,44 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  PENDING: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
-  PAID: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-  PREPARING: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  SHIPPED: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
-  DELIVERED: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-  CANCELLED: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  REFUNDED: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+  PENDING:
+    "bg-mimo-lilac-container text-mimo-on-lilac-container dark:bg-mimo-lilac-container-dark dark:text-mimo-on-lilac-container-dark",
+  PAID: "bg-mimo-secondary-container text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark",
+  PREPARING:
+    "bg-mimo-primary-container text-mimo-on-primary-container dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark",
+  SHIPPED:
+    "bg-mimo-primary-container text-mimo-on-primary-container dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark",
+  DELIVERED:
+    "bg-mimo-surface-container text-mimo-on-surface dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-dark",
+  CANCELLED:
+    "bg-mimo-error-container text-mimo-on-error-container dark:bg-mimo-error-container-dark dark:text-mimo-on-error-container-dark",
+  REFUNDED:
+    "bg-mimo-surface-container text-mimo-on-surface dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-dark",
 };
 
+const SHIPPING_LABELS: Record<string, string> = {
+  PICKUP: "Retiro en local",
+  CORREO_ARGENTINO: "Correo Argentino",
+  ANDREANI: "Andreani",
+};
+
+const CHIP_FILTERS = [
+  { key: "ALL", label: "Todos" },
+  { key: "PENDING", label: "Pendientes" },
+  { key: "PREPARING", label: "En preparación" },
+  { key: "SHIPPED", label: "En camino" },
+  { key: "DELIVERED", label: "Entregados" },
+] as const;
+
 function StatusBadge({ status }: { status: string }) {
-  const style = STATUS_STYLES[status] ?? "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300";
+  const style =
+    STATUS_STYLES[status] ??
+    "bg-mimo-surface-container text-mimo-on-surface dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-dark";
   const label = STATUS_LABELS[status] ?? status;
   return (
-    <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold sm:px-3 ${style}`}>
+    <span
+      className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 font-body text-label-sm ${style}`}
+    >
       {label}
     </span>
   );
@@ -49,22 +74,25 @@ function StatusBadge({ status }: { status: string }) {
 
 export function OrdersList({ orders }: { orders: Order[] }) {
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
 
   const filteredAndSorted = useMemo(() => {
-    let result = orders.filter((order) => {
+    const result = orders.filter((order) => {
       const searchLower = search.toLowerCase();
       const matchesSearch =
         order.orderNumber.toLowerCase().includes(searchLower) ||
-        (order.guestName || order.user?.name || "").toLowerCase().includes(searchLower) ||
-        (order.guestEmail || order.user?.email || "").toLowerCase().includes(searchLower);
-      
-      const matchesStatus = statusFilter === "ALL" || order.status === statusFilter;
+        (order.guestName || order.user?.name || "")
+          .toLowerCase()
+          .includes(searchLower) ||
+        (order.guestEmail || order.user?.email || "")
+          .toLowerCase()
+          .includes(searchLower);
+      const matchesStatus =
+        statusFilter === "ALL" || order.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
 
-    // Ordenamiento por fecha
     result.sort((a, b) => {
       const dateA = new Date(a.createdAt).getTime();
       const dateB = new Date(b.createdAt).getTime();
@@ -76,46 +104,83 @@ export function OrdersList({ orders }: { orders: Order[] }) {
 
   return (
     <div className="space-y-4">
-      {/* Barra de búsqueda y filtros */}
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Buscar por N° pedido, cliente o email..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-4 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          />
-        </div>
-        
-        <div className="flex gap-2">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          >
-            <option value="ALL">Todos los estados</option>
-            {Object.entries(STATUS_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
+      {/* Filtros: búsqueda + sort + chips de estado */}
+      <div className="space-y-3">
+        {/* Búsqueda + sort */}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              placeholder="Buscar por N° pedido, cliente o email..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest py-2.5 pl-10 pr-4 font-body text-body-sm text-mimo-on-surface focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
+            />
+          </div>
 
           <button
             onClick={() => setSortOrder(sortOrder === "desc" ? "asc" : "desc")}
-            className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-800"
-            title={sortOrder === "desc" ? "Más recientes primero" : "Más antiguos primero"}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-3.5 py-2.5 font-label text-label-sm text-mimo-on-surface hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark"
+            title={
+              sortOrder === "desc"
+                ? "Más recientes primero"
+                : "Más antiguos primero"
+            }
           >
-            <ArrowUpDown className="h-4 w-4 text-gray-500" />
-            <span className="hidden sm:inline">
-              {sortOrder === "desc" ? "Más recientes" : "Más antiguos"}
-            </span>
+            <ArrowUpDown
+              className="h-4 w-4 text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark"
+              aria-hidden="true"
+            />
+            <span>{sortOrder === "desc" ? "Más recientes" : "Más antiguos"}</span>
           </button>
+        </div>
+
+        {/* Chips de filtro por estado */}
+        <div
+          className="flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="group"
+          aria-label="Filtrar por estado"
+        >
+          {CHIP_FILTERS.map((f) => {
+            const count =
+              f.key === "ALL"
+                ? orders.length
+                : orders.filter((o) => o.status === f.key).length;
+            const active = statusFilter === f.key;
+            return (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setStatusFilter(f.key)}
+                aria-pressed={active}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 font-label text-label-sm transition-colors duration-150 ${
+                  active
+                    ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
+                    : "bg-mimo-surface-container-low text-mimo-on-surface hover:bg-mimo-surface-container dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-dark"
+                }`}
+              >
+                {f.label}
+                <span
+                  className={`font-mono text-mono-sm tabular-nums ${
+                    active
+                      ? "text-mimo-on-primary/80 dark:text-mimo-on-primary-dark/80"
+                      : "text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark"
+                  }`}
+                >
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {filteredAndSorted.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white px-6 py-10 text-center text-gray-500 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+        <div className="rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest px-6 py-10 text-center font-body text-body-sm text-mimo-on-surface-variant shadow-mimo dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-variant-dark">
           No se encontraron pedidos con esos filtros.
         </div>
       ) : (
@@ -123,21 +188,26 @@ export function OrdersList({ orders }: { orders: Order[] }) {
           {/* ===== Mobile: cards ===== */}
           <ul className="space-y-3 md:hidden">
             {filteredAndSorted.map((order) => {
-              const customerName = order.guestName || order.user?.name || "Invitado";
-              const customerEmail = order.guestEmail || order.user?.email || "";
+              const customerName =
+                order.guestName || order.user?.name || "Invitado";
+              const customerEmail =
+                order.guestEmail || order.user?.email || "";
+              const shippingLabel = order.shippingMethod
+                ? SHIPPING_LABELS[order.shippingMethod] ?? order.shippingMethod
+                : null;
 
               return (
                 <li key={order.id}>
                   <Link
                     href={`/admin/pedidos/${order.id}`}
-                    className="block rounded-xl border border-gray-200 bg-white p-4 shadow-sm active:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:active:bg-gray-800/60"
+                    className="block rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 shadow-mimo active:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:active:bg-mimo-surface-container-low-dark"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="break-words font-semibold text-gray-900 dark:text-gray-100">
-                          {order.orderNumber}
+                        <p className="break-words font-mono text-mono-sm text-mimo-on-surface dark:text-mimo-on-surface-dark">
+                          #{order.orderNumber}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
                           {formatDate(order.createdAt)}
                         </p>
                       </div>
@@ -145,22 +215,28 @@ export function OrdersList({ orders }: { orders: Order[] }) {
                     </div>
 
                     <div className="mt-3 min-w-0">
-                      <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
+                      <p className="truncate font-headline text-body-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
                         {customerName}
                       </p>
                       {customerEmail && (
-                        <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                        <p className="truncate font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
                           {customerEmail}
+                        </p>
+                      )}
+                      {shippingLabel && (
+                        <p className="mt-1 font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+                          {shippingLabel}
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-gray-800">
-                      <span className="font-bold text-gray-900 dark:text-gray-100">
+                    <div className="mt-3 flex items-center justify-between border-t border-mimo-outline-variant pt-3 dark:border-mimo-outline-variant-dark">
+                      <span className="font-headline text-title-md tabular-nums text-mimo-on-surface dark:text-mimo-on-surface-dark">
                         {formatPrice(order.total)}
                       </span>
-                      <span className="inline-flex items-center text-sm font-medium text-brand-600 dark:text-brand-400">
-                        Ver detalle <ChevronRight className="ml-0.5 h-4 w-4" />
+                      <span className="inline-flex items-center font-label text-label-sm text-mimo-primary dark:text-mimo-primary-dark">
+                        Ver detalle
+                        <ChevronRight className="ml-0.5 h-4 w-4" aria-hidden="true" />
                       </span>
                     </div>
                   </Link>
@@ -170,50 +246,77 @@ export function OrdersList({ orders }: { orders: Order[] }) {
           </ul>
 
           {/* ===== Desktop: tabla ===== */}
-          <div className="hidden overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm md:block dark:border-gray-800 dark:bg-gray-900">
+          <div className="hidden overflow-hidden rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest shadow-mimo md:block dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-gray-50 text-gray-700 dark:bg-gray-800/50 dark:text-gray-300">
+              <table className="w-full text-left">
+                <thead className="bg-mimo-primary-container text-mimo-on-primary-container dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark">
                   <tr>
-                    <th className="px-4 py-4 font-medium lg:px-6">N° Pedido</th>
-                    <th className="px-4 py-4 font-medium lg:px-6">Fecha</th>
-                    <th className="px-4 py-4 font-medium lg:px-6">Cliente</th>
-                    <th className="px-4 py-4 font-medium lg:px-6">Total</th>
-                    <th className="px-4 py-4 font-medium lg:px-6">Estado</th>
-                    <th className="px-4 py-4 text-right font-medium lg:px-6">Acciones</th>
+                    <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                      N° Pedido
+                    </th>
+                    <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                      Fecha
+                    </th>
+                    <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                      Cliente
+                    </th>
+                    <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                      Envío
+                    </th>
+                    <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                      Total
+                    </th>
+                    <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                      Estado
+                    </th>
+                    <th className="px-4 py-3.5 text-right font-label text-label-lg lg:px-6">
+                      Acciones
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                <tbody className="divide-y divide-mimo-outline-variant dark:divide-mimo-outline-variant-dark">
                   {filteredAndSorted.map((order) => {
-                    const customerName = order.guestName || order.user?.name || "Invitado";
-                    const customerEmail = order.guestEmail || order.user?.email || "";
+                    const customerName =
+                      order.guestName || order.user?.name || "Invitado";
+                    const customerEmail =
+                      order.guestEmail || order.user?.email || "";
+                    const shippingLabel = order.shippingMethod
+                      ? SHIPPING_LABELS[order.shippingMethod] ??
+                        order.shippingMethod
+                      : "—";
 
                     return (
-                      <tr key={order.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                        <td className="whitespace-nowrap px-4 py-4 font-medium text-gray-900 lg:px-6 dark:text-gray-100">
-                          {order.orderNumber}
+                      <tr
+                        key={order.id}
+                        className="hover:bg-mimo-surface-container-low dark:hover:bg-mimo-surface-container-low-dark"
+                      >
+                        <td className="whitespace-nowrap px-4 py-3.5 font-mono text-mono-sm text-mimo-on-surface lg:px-6 dark:text-mimo-on-surface-dark">
+                          #{order.orderNumber}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-4 text-gray-500 lg:px-6 dark:text-gray-400">
+                        <td className="whitespace-nowrap px-4 py-3.5 font-body text-body-sm text-mimo-on-surface-variant lg:px-6 dark:text-mimo-on-surface-variant-dark">
                           {formatDate(order.createdAt)}
                         </td>
-                        <td className="px-4 py-4 lg:px-6">
-                          <p className="max-w-[140px] truncate font-medium text-gray-900 lg:max-w-[220px] dark:text-gray-100">
+                        <td className="px-4 py-3.5 lg:px-6">
+                          <p className="max-w-[140px] truncate font-headline text-body-md text-mimo-on-surface lg:max-w-[220px] dark:text-mimo-on-surface-dark">
                             {customerName}
                           </p>
-                          <p className="max-w-[140px] truncate text-xs text-gray-500 lg:max-w-[220px] dark:text-gray-400">
+                          <p className="max-w-[140px] truncate font-body text-label-sm text-mimo-on-surface-variant lg:max-w-[220px] dark:text-mimo-on-surface-variant-dark">
                             {customerEmail}
                           </p>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-4 font-bold text-gray-900 lg:px-6 dark:text-gray-100">
+                        <td className="whitespace-nowrap px-4 py-3.5 font-body text-body-sm text-mimo-on-surface-variant lg:px-6 dark:text-mimo-on-surface-variant-dark">
+                          {shippingLabel}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 font-headline text-title-md tabular-nums text-mimo-on-surface lg:px-6 dark:text-mimo-on-surface-dark">
                           {formatPrice(order.total)}
                         </td>
-                        <td className="px-4 py-4 lg:px-6">
+                        <td className="px-4 py-3.5 lg:px-6">
                           <StatusBadge status={order.status} />
                         </td>
-                        <td className="px-4 py-4 text-right lg:px-6">
+                        <td className="px-4 py-3.5 text-right lg:px-6">
                           <Link
                             href={`/admin/pedidos/${order.id}`}
-                            className="whitespace-nowrap font-medium text-brand-600 hover:underline dark:text-brand-400"
+                            className="whitespace-nowrap font-label text-label-sm text-mimo-primary hover:underline dark:text-mimo-primary-dark"
                           >
                             Ver detalle
                           </Link>

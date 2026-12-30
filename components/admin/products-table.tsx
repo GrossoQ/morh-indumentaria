@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
 import { Edit, Trash2, Loader2, Search, Percent } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 type Product = {
   id: string;
@@ -18,31 +17,51 @@ type Product = {
   variants: { stock: number }[];
 };
 
-type SortOption = "name" | "price_desc" | "price_asc" | "stock_desc" | "stock_asc" | "offer_first" | "status_first";
+type SortOption =
+  | "name"
+  | "price_desc"
+  | "price_asc"
+  | "stock_desc"
+  | "stock_asc"
+  | "offer_first"
+  | "status_first";
 
-export function ProductsTable({ initialProducts }: { initialProducts: Product[] }) {
+const inputBase =
+  "rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-3.5 py-2 font-body text-body-sm text-mimo-on-surface focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark";
+
+export function ProductsTable({
+  initialProducts,
+}: {
+  initialProducts: Product[];
+}) {
   const router = useRouter();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  
-  // Filtros combinables
+
   const [filterType, setFilterType] = useState("ALL");
   const [filterStatus, setFilterStatus] = useState("ALL");
   const [filterOffer, setFilterOffer] = useState("ALL");
   const [sortBy, setSortBy] = useState<SortOption>("name");
-  
+
   const [offerEditing, setOfferEditing] = useState<string | null>(null);
   const [offerValue, setOfferValue] = useState("");
   const [updatingOffer, setUpdatingOffer] = useState<string | null>(null);
 
   const filteredAndSorted = useMemo(() => {
-    let result = initialProducts.filter((product) => {
-      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesType = filterType === "ALL" || product.garmentType === filterType;
-      const matchesStatus = filterStatus === "ALL" || product.status === filterStatus;
+    const result = initialProducts.filter((product) => {
+      const matchesSearch = product.name
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
+      const matchesType =
+        filterType === "ALL" || product.garmentType === filterType;
+      const matchesStatus =
+        filterStatus === "ALL" || product.status === filterStatus;
       const hasOffer = product.salePct && product.salePct > 0;
-      const matchesOffer = filterOffer === "ALL" || (filterOffer === "WITH" && hasOffer) || (filterOffer === "WITHOUT" && !hasOffer);
+      const matchesOffer =
+        filterOffer === "ALL" ||
+        (filterOffer === "WITH" && hasOffer) ||
+        (filterOffer === "WITHOUT" && !hasOffer);
       return matchesSearch && matchesType && matchesStatus && matchesOffer;
     });
 
@@ -87,7 +106,8 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
 
   const handleDeleteSelected = async () => {
     if (selectedIds.length === 0) return;
-    if (!confirm(`¿Seguro que querés eliminar ${selectedIds.length} productos?`)) return;
+    if (!confirm(`¿Seguro que querés eliminar ${selectedIds.length} productos?`))
+      return;
 
     setIsDeleting(true);
     try {
@@ -103,7 +123,7 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
       } else {
         alert("Error al eliminar los productos");
       }
-    } catch (e) {
+    } catch {
       alert("Error de conexión");
     } finally {
       setIsDeleting(false);
@@ -116,7 +136,10 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
       const res = await fetch(`/api/admin/products/${productId}/sale`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ salePct: offerValue && Number(offerValue) > 0 ? Number(offerValue) : null }),
+        body: JSON.stringify({
+          salePct:
+            offerValue && Number(offerValue) > 0 ? Number(offerValue) : null,
+        }),
       });
 
       if (res.ok) {
@@ -126,7 +149,7 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
       } else {
         alert("Error al actualizar la oferta");
       }
-    } catch (e) {
+    } catch {
       alert("Error de conexión");
     } finally {
       setUpdatingOffer(null);
@@ -141,20 +164,27 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
     setSortBy("name");
   };
 
-  const hasActiveFilters = searchTerm || filterType !== "ALL" || filterStatus !== "ALL" || filterOffer !== "ALL";
+  const hasActiveFilters =
+    searchTerm ||
+    filterType !== "ALL" ||
+    filterStatus !== "ALL" ||
+    filterOffer !== "ALL";
 
   return (
     <div className="space-y-4">
-      {/* Barra de búsqueda y filtros */}
+      {/* Filtros */}
       <div className="space-y-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark"
+            aria-hidden="true"
+          />
           <input
             type="text"
             placeholder="Buscar producto..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-4 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            className="w-full rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest py-2.5 pl-10 pr-4 font-body text-body-sm text-mimo-on-surface focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
           />
         </div>
 
@@ -162,17 +192,18 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            className={inputBase}
           >
             <option value="ALL">Todos los tipos</option>
             <option value="JACKET">Chaquetas</option>
             <option value="PANTS">Pantalones</option>
+            <option value="CAP">Cofias</option>
           </select>
 
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            className={inputBase}
           >
             <option value="ALL">Todos los estados</option>
             <option value="ACTIVE">Activos</option>
@@ -182,7 +213,7 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
           <select
             value={filterOffer}
             onChange={(e) => setFilterOffer(e.target.value)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            className={inputBase}
           >
             <option value="ALL">Todas las ofertas</option>
             <option value="WITH">Con oferta</option>
@@ -192,7 +223,7 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            className={inputBase}
           >
             <option value="name">Nombre (A-Z)</option>
             <option value="price_desc">Precio (mayor a menor)</option>
@@ -204,59 +235,63 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
           </select>
 
           {hasActiveFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={clearFilters}
-              className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+              className="rounded-full border border-mimo-error/40 px-3.5 py-2 font-label text-label-sm text-mimo-error hover:bg-mimo-error-container dark:border-mimo-error-dark/40 dark:text-mimo-error-dark dark:hover:bg-mimo-error-container-dark"
             >
               Limpiar filtros
-            </Button>
+            </button>
           )}
         </div>
 
-        {/* Contador de resultados */}
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
           {filteredAndSorted.length} de {initialProducts.length} productos
         </p>
       </div>
 
-      {/* Barra de acciones masivas */}
+      {/* Acciones masivas */}
       {selectedIds.length > 0 && (
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-red-50 p-3 sm:p-4 border border-red-200 dark:bg-red-950/30 dark:border-red-900">
-          <p className="text-sm font-medium text-red-800 dark:text-red-400">
+        <div className="flex items-center justify-between gap-2 rounded-mimo-lg border border-mimo-error/30 bg-mimo-error-container p-3 dark:border-mimo-error-dark/30 dark:bg-mimo-error-container-dark">
+          <p className="font-body text-body-sm text-mimo-on-error-container dark:text-mimo-on-error-container-dark">
             {selectedIds.length} seleccionado(s)
           </p>
-          <Button 
-            variant="primary" 
-            onClick={handleDeleteSelected} 
+          <button
+            type="button"
+            onClick={handleDeleteSelected}
             disabled={isDeleting}
-            className="bg-red-600 hover:bg-red-700 text-white shrink-0"
-            size="sm"
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-mimo-error px-4 font-label text-label-sm text-mimo-on-error hover:opacity-90 disabled:opacity-50 dark:bg-mimo-error-dark dark:text-mimo-on-error-dark"
           >
-            {isDeleting ? <Loader2 className="h-4 w-4 animate-spin sm:mr-2" /> : <Trash2 className="h-4 w-4 sm:mr-2" />}
-            <span className="hidden sm:inline">Eliminar Seleccionados</span>
-          </Button>
+            {isDeleting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2 className="h-4 w-4" />
+            )}
+            <span className="hidden sm:inline">Eliminar seleccionados</span>
+          </button>
         </div>
       )}
 
       {/* ===== Mobile: cards ===== */}
       <ul className="space-y-3 md:hidden">
         {filteredAndSorted.length === 0 ? (
-          <li className="rounded-xl border border-gray-200 bg-white p-6 text-center text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+          <li className="rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-6 text-center font-body text-body-sm text-mimo-on-surface-variant dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-variant-dark">
             No se encontraron productos con esos filtros.
           </li>
         ) : (
           filteredAndSorted.map((product) => {
-            const totalStock = product.variants.reduce((acc, v) => acc + v.stock, 0);
+            const totalStock = product.variants.reduce(
+              (acc, v) => acc + v.stock,
+              0
+            );
             const isSelected = selectedIds.includes(product.id);
             const isEditingOffer = offerEditing === product.id;
 
             return (
               <li
                 key={product.id}
-                className={`rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 ${
-                  isSelected ? "ring-2 ring-brand-500" : ""
+                className={`rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 shadow-mimo dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark ${
+                  isSelected ? "ring-2 ring-mimo-primary" : ""
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -264,29 +299,31 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
                     type="checkbox"
                     checked={isSelected}
                     onChange={() => toggleSelect(product.id)}
-                    className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                    className="mt-1 h-4 w-4 shrink-0 rounded accent-[#24657E]"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="font-semibold text-gray-900 dark:text-gray-100 truncate">
+                        <p className="truncate font-headline text-body-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
                           {product.name}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
                           {product.garmentType} · Stock: {totalStock} uds.
                         </p>
                       </div>
-                      <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-bold ${
-                        product.status === "ACTIVE" 
-                          ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" 
-                          : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400"
-                      }`}>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-1 font-body text-label-sm ${
+                          product.status === "ACTIVE"
+                            ? "bg-mimo-secondary-container text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark"
+                            : "bg-mimo-surface-container text-mimo-on-surface-variant dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-variant-dark"
+                        }`}
+                      >
                         {product.status === "ACTIVE" ? "Activo" : "Oculto"}
                       </span>
                     </div>
 
                     <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                      <span className="font-headline text-title-md tabular-nums text-mimo-on-surface dark:text-mimo-on-surface-dark">
                         {formatPrice(product.basePrice)}
                       </span>
                       {isEditingOffer ? (
@@ -296,19 +333,26 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
                             value={offerValue}
                             onChange={(e) => setOfferValue(e.target.value)}
                             placeholder="%"
-                            className="w-14 rounded border border-brand-500 bg-white px-2 py-1 text-sm dark:bg-gray-800 dark:text-white"
+                            className="w-14 rounded-full border border-mimo-primary bg-mimo-surface-container-lowest px-2 py-1 font-mono text-mono-sm text-mimo-on-surface dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
                             autoFocus
                           />
                           <button
                             onClick={() => handleSaveOffer(product.id)}
                             disabled={updatingOffer === product.id}
-                            className="text-green-600 hover:text-green-700"
+                            className="font-label text-label-sm text-mimo-secondary dark:text-mimo-secondary-dark"
                           >
-                            {updatingOffer === product.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "✓"}
+                            {updatingOffer === product.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              "✓"
+                            )}
                           </button>
                           <button
-                            onClick={() => { setOfferEditing(null); setOfferValue(""); }}
-                            className="text-red-500 hover:text-red-700"
+                            onClick={() => {
+                              setOfferEditing(null);
+                              setOfferValue("");
+                            }}
+                            className="font-label text-label-sm text-mimo-error dark:text-mimo-error-dark"
                           >
                             ✕
                           </button>
@@ -319,22 +363,24 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
                             setOfferEditing(product.id);
                             setOfferValue(product.salePct?.toString() || "");
                           }}
-                          className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-bold ${
+                          className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-body text-label-sm ${
                             product.salePct && product.salePct > 0
-                              ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" 
-                              : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                              ? "bg-mimo-tertiary-container text-mimo-on-tertiary-container dark:bg-mimo-tertiary-container-dark dark:text-mimo-on-tertiary-container-dark"
+                              : "bg-mimo-surface-container text-mimo-on-surface-variant dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-variant-dark"
                           }`}
                         >
                           <Percent className="h-3 w-3" />
-                          {product.salePct && product.salePct > 0 ? `${product.salePct}` : "Sin oferta"}
+                          {product.salePct && product.salePct > 0
+                            ? `${product.salePct}%`
+                            : "Sin oferta"}
                         </button>
                       )}
                     </div>
 
-                    <div className="mt-3 flex justify-end border-t border-gray-100 pt-3 dark:border-gray-800">
-                      <Link 
-                        href={`/admin/productos/${product.id}`} 
-                        className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
+                    <div className="mt-3 flex justify-end border-t border-mimo-outline-variant pt-3 dark:border-mimo-outline-variant-dark">
+                      <Link
+                        href={`/admin/productos/${product.id}`}
+                        className="inline-flex items-center gap-1 font-label text-label-sm text-mimo-primary hover:underline dark:text-mimo-primary-dark"
                       >
                         <Edit className="h-4 w-4" /> Editar
                       </Link>
@@ -348,48 +394,81 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
       </ul>
 
       {/* ===== Desktop: tabla ===== */}
-      <div className="hidden overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm md:block dark:border-gray-800 dark:bg-gray-900">
+      <div className="hidden overflow-hidden rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest shadow-mimo md:block dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-700 dark:bg-gray-800/50 dark:text-gray-300">
+          <table className="w-full text-left">
+            <thead className="bg-mimo-primary-container text-mimo-on-primary-container dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark">
               <tr>
-                <th className="px-4 py-4 w-12 lg:px-6"></th>
-                <th className="px-4 py-4 font-medium lg:px-6">Producto</th>
-                <th className="px-4 py-4 font-medium lg:px-6">Tipo</th>
-                <th className="px-4 py-4 font-medium lg:px-6">Precio</th>
-                <th className="px-4 py-4 font-medium lg:px-6">Oferta</th>
-                <th className="px-4 py-4 font-medium lg:px-6">Stock</th>
-                <th className="px-4 py-4 font-medium lg:px-6">Estado</th>
-                <th className="px-4 py-4 font-medium text-right lg:px-6">Acciones</th>
+                <th className="w-12 px-4 py-3.5 lg:px-6"></th>
+                <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                  Producto
+                </th>
+                <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                  Tipo
+                </th>
+                <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                  Precio
+                </th>
+                <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                  Oferta
+                </th>
+                <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                  Stock
+                </th>
+                <th className="px-4 py-3.5 font-label text-label-lg lg:px-6">
+                  Estado
+                </th>
+                <th className="px-4 py-3.5 text-right font-label text-label-lg lg:px-6">
+                  Acciones
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody className="divide-y divide-mimo-outline-variant dark:divide-mimo-outline-variant-dark">
               {filteredAndSorted.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-10 text-center text-gray-500 dark:text-gray-400">
+                  <td
+                    colSpan={8}
+                    className="px-6 py-10 text-center font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark"
+                  >
                     No se encontraron productos con esos filtros.
                   </td>
                 </tr>
               ) : (
                 filteredAndSorted.map((product) => {
-                  const totalStock = product.variants.reduce((acc, v) => acc + v.stock, 0);
+                  const totalStock = product.variants.reduce(
+                    (acc, v) => acc + v.stock,
+                    0
+                  );
                   const isSelected = selectedIds.includes(product.id);
                   const isEditingOffer = offerEditing === product.id;
 
                   return (
-                    <tr key={product.id} className={`hover:bg-gray-50 dark:hover:bg-gray-800/50 ${isSelected ? "bg-brand-50/50 dark:bg-brand-900/20" : ""}`}>
-                      <td className="px-4 py-4 lg:px-6">
+                    <tr
+                      key={product.id}
+                      className={`hover:bg-mimo-surface-container-low dark:hover:bg-mimo-surface-container-low-dark ${
+                        isSelected
+                          ? "bg-mimo-primary-container/40 dark:bg-mimo-primary-container-dark/40"
+                          : ""
+                      }`}
+                    >
+                      <td className="px-4 py-3.5 lg:px-6">
                         <input
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleSelect(product.id)}
-                          className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                          className="h-4 w-4 rounded accent-[#24657E]"
                         />
                       </td>
-                      <td className="px-4 py-4 font-medium text-gray-900 lg:px-6 dark:text-gray-100">{product.name}</td>
-                      <td className="px-4 py-4 text-gray-500 lg:px-6 dark:text-gray-400">{product.garmentType}</td>
-                      <td className="px-4 py-4 font-medium text-gray-900 lg:px-6 dark:text-gray-100">{formatPrice(product.basePrice)}</td>
-                      <td className="px-4 py-4 lg:px-6">
+                      <td className="px-4 py-3.5 font-headline text-body-md text-mimo-on-surface lg:px-6 dark:text-mimo-on-surface-dark">
+                        {product.name}
+                      </td>
+                      <td className="px-4 py-3.5 font-body text-body-sm text-mimo-on-surface-variant lg:px-6 dark:text-mimo-on-surface-variant-dark">
+                        {product.garmentType}
+                      </td>
+                      <td className="px-4 py-3.5 font-body text-body-md tabular-nums text-mimo-on-surface lg:px-6 dark:text-mimo-on-surface-dark">
+                        {formatPrice(product.basePrice)}
+                      </td>
+                      <td className="px-4 py-3.5 lg:px-6">
                         {isEditingOffer ? (
                           <div className="flex items-center gap-2">
                             <input
@@ -397,19 +476,26 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
                               value={offerValue}
                               onChange={(e) => setOfferValue(e.target.value)}
                               placeholder="%"
-                              className="w-16 rounded border border-brand-500 bg-white px-2 py-1 text-sm dark:bg-gray-800 dark:text-white"
+                              className="w-16 rounded-full border border-mimo-primary bg-mimo-surface-container-lowest px-2 py-1 font-mono text-mono-sm text-mimo-on-surface dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
                               autoFocus
                             />
                             <button
                               onClick={() => handleSaveOffer(product.id)}
                               disabled={updatingOffer === product.id}
-                              className="text-green-600 hover:text-green-700"
+                              className="font-label text-label-sm text-mimo-secondary dark:text-mimo-secondary-dark"
                             >
-                              {updatingOffer === product.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "✓"}
+                              {updatingOffer === product.id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                "✓"
+                              )}
                             </button>
                             <button
-                              onClick={() => { setOfferEditing(null); setOfferValue(""); }}
-                              className="text-red-500 hover:text-red-700"
+                              onClick={() => {
+                                setOfferEditing(null);
+                                setOfferValue("");
+                              }}
+                              className="font-label text-label-sm text-mimo-error dark:text-mimo-error-dark"
                             >
                               ✕
                             </button>
@@ -420,29 +506,38 @@ export function ProductsTable({ initialProducts }: { initialProducts: Product[] 
                               setOfferEditing(product.id);
                               setOfferValue(product.salePct?.toString() || "");
                             }}
-                            className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-bold ${
+                            className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-body text-label-sm ${
                               product.salePct && product.salePct > 0
-                                ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" 
-                                : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                                ? "bg-mimo-tertiary-container text-mimo-on-tertiary-container dark:bg-mimo-tertiary-container-dark dark:text-mimo-on-tertiary-container-dark"
+                                : "bg-mimo-surface-container text-mimo-on-surface-variant dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-variant-dark"
                             }`}
                           >
                             <Percent className="h-3 w-3" />
-                            {product.salePct && product.salePct > 0 ? `${product.salePct}` : "Sin oferta"}
+                            {product.salePct && product.salePct > 0
+                              ? `${product.salePct}%`
+                              : "Sin oferta"}
                           </button>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-gray-900 lg:px-6 dark:text-gray-100">{totalStock} uds.</td>
-                      <td className="px-4 py-4 lg:px-6">
-                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                          product.status === "ACTIVE" 
-                            ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" 
-                            : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400"
-                        }`}>
+                      <td className="px-4 py-3.5 font-mono text-mono-sm tabular-nums text-mimo-on-surface lg:px-6 dark:text-mimo-on-surface-dark">
+                        {totalStock}
+                      </td>
+                      <td className="px-4 py-3.5 lg:px-6">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-1 font-body text-label-sm ${
+                            product.status === "ACTIVE"
+                              ? "bg-mimo-secondary-container text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark"
+                              : "bg-mimo-surface-container text-mimo-on-surface-variant dark:bg-mimo-surface-container-dark dark:text-mimo-on-surface-variant-dark"
+                          }`}
+                        >
                           {product.status === "ACTIVE" ? "Activo" : "Oculto"}
                         </span>
                       </td>
-                      <td className="px-4 py-4 text-right lg:px-6">
-                        <Link href={`/admin/productos/${product.id}`} className="text-brand-600 font-medium hover:underline flex items-center justify-end gap-1 dark:text-brand-400">
+                      <td className="px-4 py-3.5 text-right lg:px-6">
+                        <Link
+                          href={`/admin/productos/${product.id}`}
+                          className="inline-flex items-center justify-end gap-1 font-label text-label-sm text-mimo-primary hover:underline dark:text-mimo-primary-dark"
+                        >
                           <Edit className="h-4 w-4" /> Editar
                         </Link>
                       </td>

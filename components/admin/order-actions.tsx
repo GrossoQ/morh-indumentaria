@@ -3,10 +3,22 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle, Package, Truck, XCircle, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+  CheckCircle,
+  Package,
+  Truck,
+  XCircle,
+  Loader2,
+} from "lucide-react";
 
-type OrderStatus = "PENDING" | "PAID" | "PREPARING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
+type OrderStatus =
+  | "PENDING"
+  | "PAID"
+  | "PREPARING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED"
+  | "REFUNDED";
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING: "Pendiente",
@@ -18,7 +30,16 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
   REFUNDED: "Reembolsado",
 };
 
-export function OrderActions({ orderId, currentStatus }: { orderId: string; currentStatus: OrderStatus }) {
+const baseBtn =
+  "inline-flex h-11 w-full items-center justify-start gap-2 rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-4 font-label text-label-lg text-mimo-on-surface transition-colors hover:bg-mimo-surface-container-low disabled:opacity-50 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark";
+
+export function OrderActions({
+  orderId,
+  currentStatus,
+}: {
+  orderId: string;
+  currentStatus: OrderStatus;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
 
@@ -36,81 +57,80 @@ export function OrderActions({ orderId, currentStatus }: { orderId: string; curr
       } else {
         alert("Error al actualizar el estado");
       }
-    } catch (e) {
+    } catch {
       alert("Error de conexión");
     } finally {
       setLoading(null);
     }
   };
 
-  // Si el pedido ya está entregado o cancelado, no mostramos acciones
-  const isFinal = currentStatus === "DELIVERED" || currentStatus === "CANCELLED" || currentStatus === "REFUNDED";
+  const isFinal =
+    currentStatus === "DELIVERED" ||
+    currentStatus === "CANCELLED" ||
+    currentStatus === "REFUNDED";
 
   if (isFinal) {
     return (
-      <div className="rounded-lg bg-gray-50 p-4 text-center text-sm text-gray-500 dark:bg-gray-800/50 dark:text-gray-400">
-        Este pedido está {STATUS_LABELS[currentStatus].toLowerCase()} y no se puede modificar.
+      <div className="rounded-mimo-md bg-mimo-surface-container-low p-4 text-center font-body text-body-sm text-mimo-on-surface-variant dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-variant-dark">
+        Este pedido está {STATUS_LABELS[currentStatus].toLowerCase()} y no se
+        puede modificar.
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      {/* Botón Preparando (si está Pagado) */}
+      {/* Preparando (si está Pagado) */}
       {currentStatus === "PAID" && (
-        <Button
-          className="h-11 w-full justify-start dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
-          variant="outline"
+        <button
+          className={baseBtn}
           onClick={() => updateStatus("PREPARING")}
           disabled={loading === "PREPARING"}
         >
           {loading === "PREPARING" ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Package className="mr-2 h-4 w-4" />
+            <Package className="h-4 w-4" />
           )}
-          Marcar como Preparando
-        </Button>
+          Marcar como preparando
+        </button>
       )}
 
-      {/* Botón Enviado (si está Preparando) */}
+      {/* Enviado (si está Preparando) */}
       {currentStatus === "PREPARING" && (
-        <Button
-          className="h-11 w-full justify-start dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
-          variant="outline"
+        <button
+          className={baseBtn}
           onClick={() => updateStatus("SHIPPED")}
           disabled={loading === "SHIPPED"}
         >
           {loading === "SHIPPED" ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Truck className="mr-2 h-4 w-4" />
+            <Truck className="h-4 w-4" />
           )}
-          Marcar como Enviado
-        </Button>
+          Marcar como enviado
+        </button>
       )}
 
-      {/* Botón Entregado (si está Enviado) */}
+      {/* Entregado (si está Enviado) */}
       {currentStatus === "SHIPPED" && (
-        <Button
-          className="h-11 w-full justify-start dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
-          variant="outline"
+        <button
+          className={baseBtn}
           onClick={() => updateStatus("DELIVERED")}
           disabled={loading === "DELIVERED"}
         >
           {loading === "DELIVERED" ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <CheckCircle className="mr-2 h-4 w-4" />
+            <CheckCircle className="h-4 w-4" />
           )}
-          Marcar como Entregado
-        </Button>
+          Marcar como entregado
+        </button>
       )}
 
-      {/* Botón Cancelar (si no está Entregado) */}
-      <Button
-        className="h-11 w-full justify-start text-red-600 hover:text-red-700 dark:border-gray-700 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/30"
-        variant="outline"
+      {/* Cancelar (si no está entregado) */}
+      <button
+        className="inline-flex h-11 w-full items-center justify-start gap-2 rounded-full border border-mimo-error/40 bg-mimo-surface-container-lowest px-4 font-label text-label-lg text-mimo-error transition-colors hover:bg-mimo-error-container disabled:opacity-50 dark:border-mimo-error-dark/40 dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-error-dark dark:hover:bg-mimo-error-container-dark"
         onClick={() => {
           if (confirm("¿Seguro que querés cancelar este pedido?")) {
             updateStatus("CANCELLED");
@@ -119,12 +139,12 @@ export function OrderActions({ orderId, currentStatus }: { orderId: string; curr
         disabled={loading === "CANCELLED"}
       >
         {loading === "CANCELLED" ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          <XCircle className="mr-2 h-4 w-4" />
+          <XCircle className="h-4 w-4" />
         )}
-        Cancelar Pedido
-      </Button>
+        Cancelar pedido
+      </button>
     </div>
   );
 }
