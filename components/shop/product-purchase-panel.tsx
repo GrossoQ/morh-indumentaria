@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, toTitleCase } from "@/lib/utils";
 import { useCartStore } from "@/lib/store/cart";
 import {
   ShoppingBag,
@@ -47,7 +47,7 @@ type BundleAvailability = {
 
 type Mode = "JACKET_PANTS" | "FULL_SET" | "SINGLE";
 
-const SIZES = ["S", "M", "L", "XL", "XXL"];
+const SIZES = ["S", "M", "L", "XL"];
 
 const SIZE_GUIDE = [
   { size: "S", chest: "87-91", waist: "67-71", hip: "93-97" },
@@ -86,7 +86,7 @@ function SizeGrid({
   );
 
   return (
-    <div className="grid grid-cols-5 gap-2">
+    <div className="grid grid-cols-4 gap-2">
       {SIZES.map((size) => {
         const variant = variants.find((v) => v.size === size);
         const available = variant ? variant.stock - variant.reserved : 0;
@@ -339,12 +339,13 @@ export function ProductPurchasePanel({
   const gridProps = { selectedColor, selectedContextura };
 
   const handleAddToCart = () => {
+    const formattedName = toTitleCase(product.name);
     const title =
       mode === "SINGLE"
-        ? product.name
+        ? formattedName
         : mode === "JACKET_PANTS"
-          ? `${product.name.split("—")[0]} — Chaqueta + Pantalón`
-          : `${product.name.split("—")[0]} — Conjunto Completo`;
+          ? `${formattedName.split("—")[0]} — Chaqueta + Pantalón`
+          : `${formattedName.split("—")[0]} — Conjunto Completo`;
 
     addItem({
       type: mode,
@@ -385,7 +386,7 @@ export function ProductPurchasePanel({
         </span>
 
         <h1 className="text-balance font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
-          {product.name}
+          {toTitleCase(product.name)}
         </h1>
 
         {product.description && (
@@ -435,13 +436,22 @@ export function ProductPurchasePanel({
         )}
       </div>
 
-      {/* ===== Contextura (Sexo) ===== */}
+      {/* ===== Contextura Física ===== */}
       {availableContexturas.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-label text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
-            Sexo:
-          </span>
-          <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <span className="font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+              Contextura Física
+            </span>
+            <span className="font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+              {selectedContextura === "HOMBRE"
+                ? "Hombre"
+                : selectedContextura === "MUJER"
+                  ? "Mujer"
+                  : "Unisex"}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             {availableContexturas.map((ctx) => (
               <button
                 key={ctx}

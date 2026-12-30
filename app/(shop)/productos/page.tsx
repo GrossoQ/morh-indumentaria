@@ -9,6 +9,7 @@ import { Prisma } from "@prisma/client";
 
 type SearchParams = {
   genero?: string;
+  patron?: string;
   sexo?: string;
   talle?: string;
   tela?: string;
@@ -66,11 +67,23 @@ export default async function ProductsPage({
     ];
   }
 
-  // Filtro por Tipo de Prenda
+  if (searchParams.patron === "ESTAMPADO" || searchParams.patron === "LISO") {
+    where.pattern = searchParams.patron;
+  }
+
+  // Filtro por Tipo de Prenda / Estampado o Liso
   if (searchParams.tipo === "CONJUNTO") {
     where.bundleJackets = { some: { active: true } };
+  } else if (searchParams.tipo === "ESTAMPADO" || searchParams.tipo === "LISO") {
+    where.pattern = searchParams.tipo;
+  } else if (
+    searchParams.tipo === "JACKET" ||
+    searchParams.tipo === "PANTS" ||
+    searchParams.tipo === "CAP"
+  ) {
+    where.garmentType = searchParams.tipo;
   } else if (searchParams.tipo) {
-    where.garmentType = searchParams.tipo as any;
+    where.id = "__sin_resultados__";
   }
 
   // Buscador
@@ -205,7 +218,10 @@ export default async function ProductsPage({
 
         <div className="min-w-0 flex-1">
           {products.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-low p-10 text-center dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark">
+            <div
+              key={JSON.stringify(searchParams)}
+              className="animate-admin-page flex flex-col items-center gap-3 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-low p-10 text-center dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark"
+            >
               <h3 className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
                 No encontramos ambos con esa combinación
               </h3>
@@ -222,7 +238,10 @@ export default async function ProductsPage({
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+            <div
+              key={JSON.stringify(searchParams)}
+              className="animate-admin-page grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4"
+            >
               {products.map((product) => (
                 <ProductCard
                   key={product.id}

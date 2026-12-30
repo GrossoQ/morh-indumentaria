@@ -4,6 +4,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { formatPrice, formatDate } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   Tag,
   Plus,
@@ -583,14 +584,16 @@ const openMenu = (c: Coupon, e: React.MouseEvent<HTMLButtonElement>) => {
                   <label className="mb-1.5 block font-label text-label-sm text-mimo-on-surface dark:text-mimo-on-surface-dark">
                     Tipo
                   </label>
-                  <select
+                  <CustomSelect
                     value={type}
-                    onChange={(e) => setType(e.target.value)}
-                    className="w-full rounded-mimo-md border border-mimo-outline-variant bg-mimo-surface-container-low px-3.5 py-2.5 font-body text-body-md text-mimo-on-surface focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark dark:text-mimo-on-surface-dark"
-                  >
-                    <option value="PERCENT">Porcentaje (%)</option>
-                    <option value="FIXED">Monto fijo ($)</option>
-                  </select>
+                    onChange={setType}
+                    options={[
+                      { value: "PERCENT", label: "Porcentaje (%)" },
+                      { value: "FIXED", label: "Monto fijo ($)" },
+                    ]}
+                    ariaLabel="Tipo de descuento"
+                    buttonClassName="rounded-mimo-md bg-mimo-surface-container-low py-2.5 text-body-md dark:bg-mimo-surface-container-low-dark"
+                  />
                 </div>
                 <div>
                   <label className="mb-1.5 block font-label text-label-sm text-mimo-on-surface dark:text-mimo-on-surface-dark">

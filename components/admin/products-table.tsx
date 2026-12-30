@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { CustomSelect } from "@/components/ui/custom-select";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
@@ -189,50 +190,59 @@ export function ProductsTable({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <select
+          <CustomSelect
             value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className={inputBase}
-          >
-            <option value="ALL">Todos los tipos</option>
-            <option value="JACKET">Chaquetas</option>
-            <option value="PANTS">Pantalones</option>
-            <option value="CAP">Cofias</option>
-          </select>
+            onChange={setFilterType}
+            options={[
+              { value: "ALL", label: "Todos los tipos" },
+              { value: "JACKET", label: "Chaquetas" },
+              { value: "PANTS", label: "Pantalones" },
+              { value: "CAP", label: "Cofias" },
+            ]}
+            ariaLabel="Filtrar por tipo"
+            className="min-w-[155px]"
+          />
 
-          <select
+          <CustomSelect
             value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className={inputBase}
-          >
-            <option value="ALL">Todos los estados</option>
-            <option value="ACTIVE">Activos</option>
-            <option value="HIDDEN">Ocultos</option>
-          </select>
+            onChange={setFilterStatus}
+            options={[
+              { value: "ALL", label: "Todos los estados" },
+              { value: "ACTIVE", label: "Activos" },
+              { value: "HIDDEN", label: "Ocultos" },
+            ]}
+            ariaLabel="Filtrar por estado"
+            className="min-w-[165px]"
+          />
 
-          <select
+          <CustomSelect
             value={filterOffer}
-            onChange={(e) => setFilterOffer(e.target.value)}
-            className={inputBase}
-          >
-            <option value="ALL">Todas las ofertas</option>
-            <option value="WITH">Con oferta</option>
-            <option value="WITHOUT">Sin oferta</option>
-          </select>
+            onChange={setFilterOffer}
+            options={[
+              { value: "ALL", label: "Todas las ofertas" },
+              { value: "WITH", label: "Con oferta" },
+              { value: "WITHOUT", label: "Sin oferta" },
+            ]}
+            ariaLabel="Filtrar por oferta"
+            className="min-w-[160px]"
+          />
 
-          <select
+          <CustomSelect
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className={inputBase}
-          >
-            <option value="name">Nombre (A-Z)</option>
-            <option value="price_desc">Precio (mayor a menor)</option>
-            <option value="price_asc">Precio (menor a mayor)</option>
-            <option value="stock_desc">Stock (mayor a menor)</option>
-            <option value="stock_asc">Stock (menor a mayor)</option>
-            <option value="offer_first">Oferta primero</option>
-            <option value="status_first">Activos primero</option>
-          </select>
+            onChange={(v) => setSortBy(v as SortOption)}
+            options={[
+              { value: "name", label: "Nombre (A-Z)" },
+              { value: "price_desc", label: "Precio (mayor a menor)" },
+              { value: "price_asc", label: "Precio (menor a mayor)" },
+              { value: "stock_desc", label: "Stock (mayor a menor)" },
+              { value: "stock_asc", label: "Stock (menor a mayor)" },
+              { value: "offer_first", label: "Oferta primero" },
+              { value: "status_first", label: "Activos primero" },
+            ]}
+            ariaLabel="Ordenar productos"
+            className="min-w-[185px]"
+            align="right"
+          />
 
           {hasActiveFilters && (
             <button

@@ -10,6 +10,7 @@ import {
   Package,
   Layers,
   ShoppingCart,
+  RotateCcw,
   Users,
   Tag,
   BarChart3,
@@ -29,6 +30,7 @@ const menuItems = [
   { name: "Productos", href: "/admin/productos", icon: Package },
   { name: "Stock", href: "/admin/stock", icon: Layers, badgeKey: "lowStock" as const },
   { name: "Pedidos", href: "/admin/pedidos", icon: ShoppingCart, badgeKey: "pendingOrders" as const },
+  { name: "Devoluciones", href: "/admin/devoluciones", icon: RotateCcw, badgeKey: "activeReturns" as const },
   { name: "Clientes", href: "/admin/clientes", icon: Users },
   { name: "Promociones", href: "/admin/promociones", icon: Tag },
   { name: "Reportes", href: "/admin/reportes", icon: BarChart3 },
@@ -38,6 +40,7 @@ const menuItems = [
 type BadgeCounts = {
   lowStock?: number;
   pendingOrders?: number;
+  activeReturns?: number;
 };
 
 function SidebarContent({
@@ -113,7 +116,10 @@ function SidebarContent({
           {!isCollapsed && <span>Ver tienda</span>}
         </Link>
         <button
-          onClick={() => signOut({ callbackUrl: "/login" })}
+          onClick={async () => {
+            await signOut({ redirect: false });
+            window.location.href = "/";
+          }}
           title={isCollapsed ? "Cerrar sesión" : undefined}
           className={cn(
             "flex w-full items-center gap-3 rounded-mimo-md px-3 py-2.5 font-label text-label-lg text-mimo-error hover:bg-mimo-error-container dark:text-mimo-error-dark dark:hover:bg-mimo-error-container-dark",
@@ -181,7 +187,7 @@ export function Sidebar({ badges }: { badges?: BadgeCounts } = {}) {
       {/* ===== Drawer mobile ===== */}
       <div
         className={cn(
-          "fixed inset-0 z-50 md:hidden",
+          "fixed inset-0 z-50 transition-[visibility] duration-300 md:hidden",
           open ? "visible" : "invisible pointer-events-none"
         )}
         aria-hidden={!open}
@@ -189,13 +195,13 @@ export function Sidebar({ badges }: { badges?: BadgeCounts } = {}) {
         <div
           onClick={() => setOpen(false)}
           className={cn(
-            "absolute inset-0 bg-black/50 transition-opacity duration-200",
+            "absolute inset-0 bg-black/50 transition-opacity duration-300 ease-out",
             open ? "opacity-100" : "opacity-0"
           )}
         />
         <aside
           className={cn(
-            "absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-mimo-outline-variant bg-mimo-surface-container-lowest shadow-xl transition-transform duration-200 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark",
+            "absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-mimo-outline-variant bg-mimo-surface-container-lowest shadow-xl transition-transform duration-300 ease-out dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark",
             open ? "translate-x-0" : "-translate-x-full"
           )}
         >

@@ -20,14 +20,17 @@ export default async function AdminLayout({
   }
 
   // Badges para el sidebar
-  const [lowStock, pendingOrders] = await Promise.all([
+  const [lowStock, pendingOrders, activeReturns] = await Promise.all([
     prisma.variant.count({ where: { stock: { lte: 2 } } }),
     prisma.order.count({ where: { status: "PENDING" } }),
+    prisma.returnRequest.count({
+      where: { status: { in: ["REQUESTED", "IN_TRANSIT", "RECEIVED"] } },
+    }),
   ]);
 
   return (
     <div className="flex min-h-dvh bg-mimo-background dark:bg-mimo-background-dark">
-      <Sidebar badges={{ lowStock, pendingOrders }} />
+      <Sidebar badges={{ lowStock, pendingOrders, activeReturns }} />
       <main className="min-w-0 flex-1 overflow-x-hidden p-4 pt-20 md:p-8 md:pt-8">
         {children}
       </main>

@@ -2,6 +2,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 const OPTIONS = [
   { value: "30d", label: "Últimos 30 días" },
@@ -23,17 +24,13 @@ export function ReportsPeriodSelector({ current }: { current: string }) {
   };
 
   return (
-    <select
+    <CustomSelect
       value={current}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label="Período del reporte"
-      className="rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-4 py-2.5 font-label text-label-sm text-mimo-on-surface focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
-    >
-      {OPTIONS.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+      onChange={onChange}
+      options={OPTIONS}
+      ariaLabel="Período del reporte"
+      align="right"
+      buttonClassName="min-w-[175px] font-label text-label-sm"
+    />
   );
 }

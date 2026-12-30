@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ok, bad, handleError } from "@/lib/server/http";
 import { z } from "zod";
-import { ProductStatus, GarmentType, Gender } from "@prisma/client";
+import { ProductStatus, GarmentType, Gender, Pattern } from "@prisma/client";
 
 const ALLOWED_ROLES = ["ADMIN", "SELLER"];
 
@@ -15,6 +15,7 @@ const productSchema = z.object({
   description: z.string().min(10),
   garmentType: z.nativeEnum(GarmentType),
   gender: z.nativeEnum(Gender),
+  pattern: z.nativeEnum(Pattern).optional(),
   fabric: z.string().min(2),
   basePrice: z.number().int().nonnegative(),
   saleEndsAt: z.string().nullable().optional(),
@@ -54,6 +55,7 @@ export async function POST(req: NextRequest) {
           modelGroup: input.slug,
           garmentType: input.garmentType,
           gender: input.gender,
+          pattern: input.pattern || Pattern.ESTAMPADO,
           fabric: input.fabric,
           basePrice: input.basePrice,
           saleEndsAt: input.saleEndsAt ? new Date(input.saleEndsAt) : null,
@@ -141,6 +143,7 @@ export async function PUT(req: NextRequest) {
           description: input.description,
           garmentType: input.garmentType,
           gender: input.gender,
+          ...(input.pattern ? { pattern: input.pattern } : {}),
           fabric: input.fabric,
           basePrice: input.basePrice,
           salePct: input.salePct || null,

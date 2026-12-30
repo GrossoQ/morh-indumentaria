@@ -21,6 +21,7 @@ function LoginForm() {
       ? rawCallbackUrl
       : "/";
   const registered = searchParams.get("registered") === "true";
+  const verified = searchParams.get("verified") === "true";
   const reset = searchParams.get("reset") === "true";
 
   const [email, setEmail] = useState("");
@@ -39,13 +40,17 @@ function LoginForm() {
     setError("");
 
     const res = await signIn("credentials", {
-      email,
+      email: email.trim().toLowerCase(),
       password,
       redirect: false,
     });
 
     if (res?.error) {
-      setError("Email o contraseña incorrectos.");
+      setError(
+        res.error === "EMAIL_NOT_VERIFIED"
+          ? "Confirmá tu email antes de iniciar sesión. Revisá tu casilla (y spam)."
+          : "Email o contraseña incorrectos."
+      );
       setLoading(false);
       return;
     }
@@ -100,7 +105,12 @@ function LoginForm() {
         {/* Banners de estado */}
         {registered && (
           <div className="rounded-mimo-md bg-mimo-secondary-container p-3 font-body text-body-sm text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark">
-            ¡Cuenta creada! Ya podés iniciar sesión.
+            ¡Cuenta creada! Revisá tu email para confirmarla antes de iniciar sesión.
+          </div>
+        )}
+        {verified && (
+          <div className="rounded-mimo-md bg-mimo-secondary-container p-3 font-body text-body-sm text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark">
+            ¡Email confirmado! Ya podés iniciar sesión.
           </div>
         )}
         {reset && (
@@ -123,6 +133,9 @@ function LoginForm() {
                 id="email"
                 type="email"
                 autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className={`${inputClass} pl-10`}

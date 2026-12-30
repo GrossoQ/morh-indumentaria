@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Package, Search, Shirt, Layers, Stethoscope } from "lucide-react";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type Product = {
   id: string;
@@ -45,16 +46,19 @@ export function StockList({ products }: { products: Product[] }) {
             className="w-full rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest py-2.5 pl-10 pr-4 font-body text-body-sm text-mimo-on-surface focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
           />
         </div>
-        <select
+        <CustomSelect
           value={filterType}
-          onChange={(e) => setFilterType(e.target.value)}
-          className="rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-4 py-2.5 font-body text-body-sm text-mimo-on-surface focus:border-mimo-primary focus:outline-none focus:ring-2 focus:ring-mimo-primary/20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark"
-        >
-          <option value="ALL">Todos los tipos</option>
-          <option value="JACKET">Chaquetas</option>
-          <option value="PANTS">Pantalones</option>
-          <option value="CAP">Cofias</option>
-        </select>
+          onChange={setFilterType}
+          options={[
+            { value: "ALL", label: "Todos los tipos" },
+            { value: "JACKET", label: "Chaquetas" },
+            { value: "PANTS", label: "Pantalones" },
+            { value: "CAP", label: "Cofias" },
+          ]}
+          ariaLabel="Filtrar por tipo de prenda"
+          className="sm:w-52"
+          buttonClassName="py-2.5"
+        />
       </div>
 
       {/* Grid */}

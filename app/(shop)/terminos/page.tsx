@@ -35,17 +35,17 @@ export default function TerminosPage() {
           Envíos
         </h2>
         <p>
-          Realizamos envíos a todo el país por Correo Argentino, Andreani o moto
-          mensajería en CABA y GBA. Los plazos de entrega son estimativos y
-          dependen del transporte elegido.
+          Realizamos envíos a domicilio a todo el país exclusivamente mediante
+          Correo Argentino. Los plazos de entrega son estimativos y pueden
+          variar según la localidad.
         </p>
 
         <h2 className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
           Medios de pago
         </h2>
         <p>
-          Aceptamos Mercado Pago (tarjetas de crédito, débito y dinero en
-          cuenta), transferencia bancaria con 10% de descuento y hasta 6 cuotas
+          Los pagos se procesan exclusivamente a través de Mercado Pago
+          (tarjetas de crédito, débito y dinero en cuenta), con hasta 6 cuotas
           sin interés según promoción vigente.
         </p>
 

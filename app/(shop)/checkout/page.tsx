@@ -20,7 +20,7 @@ import {
 import { useCartStore } from "@/lib/store/cart";
 import { formatPrice } from "@/lib/utils";
 
-type ShippingMethod = "PICKUP" | "CORREO_ARGENTINO";
+type ShippingMethod = "CORREO_ARGENTINO";
 
 const STEPS = ["Tus datos", "Envío", "Pago"];
 
@@ -98,7 +98,7 @@ export default function CheckoutPage() {
   const [city, setCity] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [shippingMethod, setShippingMethod] =
-    useState<ShippingMethod>("PICKUP");
+    useState<ShippingMethod>("CORREO_ARGENTINO");
 
   useEffect(() => {
     if (session?.user) {
@@ -412,16 +412,9 @@ export default function CheckoutPage() {
               {(
                 [
                   {
-                    value: "PICKUP",
-                    icon: Store,
-                    title: "Retiro en local (gratis)",
-                    // TODO: leer la dirección real desde StoreSettings
-                    desc: "Av. Corrientes 1234, CABA",
-                  },
-                  {
                     value: "CORREO_ARGENTINO",
                     icon: Truck,
-                    title: "Envío a domicilio",
+                    title: "Envío a domicilio (Correo Argentino)",
                     desc: "Coordinamos el costo según tu código postal",
                   },
                 ] as const
@@ -573,9 +566,7 @@ export default function CheckoutPage() {
                       Envío
                     </dt>
                     <dd className="mt-0.5 break-words text-mimo-on-surface dark:text-mimo-on-surface-dark">
-                      {isDelivery
-                        ? `${address}, ${city} (CP ${postalCode})`
-                        : "Retiro en local"}
+                      {`${address}, ${city} (CP ${postalCode}) — Correo Argentino`}
                     </dd>
                   </div>
                   <button

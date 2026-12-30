@@ -1,7 +1,7 @@
 // components/shop/cart-drawer.tsx
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ShoppingBag, Truck, ArrowRight } from "lucide-react";
@@ -17,6 +17,26 @@ export function CartDrawer() {
   const { isOpen, closeCart, items, removeItem, updateQuantity, getTotal, getItemCount } =
     useCartStore();
 
+  // Para animar la salida, mantenemos el drawer montado un rato después de cerrar
+  const [mounted, setMounted] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setMounted(true);
+      // Esperamos un frame para que el navegador pinte el estado inicial (fuera de pantalla)
+      // y recién ahí aplicamos el estado final para que aníme.
+      const raf = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setVisible(true));
+      });
+      return () => cancelAnimationFrame(raf);
+    } else {
+      setVisible(false);
+      const t = setTimeout(() => setMounted(false), 300);
+      return () => clearTimeout(t);
+    }
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeCart();
@@ -29,7 +49,7 @@ export function CartDrawer() {
     };
   }, [isOpen, closeCart]);
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   const total = getTotal();
   const count = getItemCount();
@@ -39,8 +59,12 @@ export function CartDrawer() {
   const pct = Math.min(100, Math.round((total / FREE_SHIPPING_THRESHOLD) * 100));
 
   return (
-    <div className="fixed inset-0 z-[100] flex justify-end">
-      {/* Fondo oscuro */}
+    <div
+      className={`fixed inset-0 z-[100] flex justify-end transition-opacity duration-300 ${
+        isOpen ? "opacity-100" : "pointer-events-none opacity-0"
+      }`}
+    >
+      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-sm"
         onClick={closeCart}
@@ -52,11 +76,14 @@ export function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Carrito de compras"
-        className="relative flex h-dvh max-h-dvh w-full max-w-sm flex-col bg-mimo-surface-container-lowest shadow-xl sm:max-w-md dark:bg-mimo-surface-container-lowest-dark"
+        className={`relative flex h-dvh max-h-dvh w-full max-w-sm flex-col bg-mimo-surface-container-lowest shadow-xl transition-transform sm:max-w-md dark:bg-mimo-surface-container-lowest-dark ${
+          visible
+            ? "translate-x-0 duration-300 ease-out"
+            : "translate-x-full duration-300 ease-in"
+        }`}
       >
         {/* ===== Cabecera + barra de envío ===== */}
         <div className="flex shrink-0 flex-col">
-          {/* Título + cerrar */}
           <div className="flex items-center justify-between gap-3 border-b border-mimo-outline-variant px-4 py-3.5 sm:px-6 dark:border-mimo-outline-variant-dark">
             <div className="flex items-center gap-2">
               <ShoppingBag
@@ -76,7 +103,6 @@ export function CartDrawer() {
             </button>
           </div>
 
-          {/* Barra de envío gratis */}
           {items.length > 0 && (
             <div className="flex flex-col gap-1.5 border-b border-mimo-outline-variant bg-mimo-secondary-container/40 px-4 py-3 sm:gap-2 sm:px-6 dark:border-mimo-outline-variant-dark dark:bg-mimo-secondary-container-dark/40">
               <div className="flex items-center gap-2 text-mimo-on-secondary-container dark:text-mimo-on-secondary-container-dark">
@@ -135,7 +161,6 @@ export function CartDrawer() {
                     key={item.id}
                     className="flex items-start gap-3 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-low p-3 sm:gap-3.5 sm:p-3.5 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark"
                   >
-                    {/* Imagen */}
                     <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-mimo-md border border-mimo-outline-variant bg-mimo-surface-container-lowest sm:h-24 sm:w-20 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
                       {item.imageUrl ? (
                         <Image
@@ -153,7 +178,6 @@ export function CartDrawer() {
                       )}
                     </div>
 
-                    {/* Detalles */}
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="line-clamp-2 font-headline text-body-md leading-snug text-mimo-on-surface sm:text-title-md dark:text-mimo-on-surface-dark">
@@ -174,7 +198,6 @@ export function CartDrawer() {
                       </p>
 
                       <div className="flex items-center justify-between gap-2 pt-1">
-                        {/* Stepper */}
                         <div className="inline-flex items-center gap-2 rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-1.5 py-0.5 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
                           <button
                             onClick={() => updateQuantity(item.id, item.quantity - 1)}
@@ -199,7 +222,6 @@ export function CartDrawer() {
                           </button>
                         </div>
 
-                        {/* Total del item */}
                         <span className="font-headline text-title-md tabular-nums text-mimo-primary dark:text-mimo-primary-dark">
                           {formatPrice(item.price * item.quantity)}
                         </span>
@@ -212,7 +234,7 @@ export function CartDrawer() {
           )}
         </div>
 
-        {/* ===== Footer (totales + CTA) ===== */}
+        {/* ===== Footer ===== */}
         {items.length > 0 && (
           <div className="flex shrink-0 flex-col gap-3 border-t border-mimo-outline-variant bg-mimo-surface-container-low px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-6 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark">
             <div className="flex flex-col gap-1">

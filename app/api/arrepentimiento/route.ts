@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     // Buscar el pedido
     const order = await prisma.order.findUnique({
       where: { orderNumber: input.orderNumber },
-      include: { user: true }, // <-- AGREGAR ESTO
+      include: { user: true, items: { take: 1 } },
     });
 
     if (!order) {
@@ -28,8 +28,8 @@ export async function POST(req: NextRequest) {
 
     // Verificar que el email coincida
     const orderEmail = order.guestEmail || order.user?.email;
-    if (orderEmail !== input.email) {
-    return bad("El email no coincide con el del pedido", 400);
+    if (orderEmail?.toLowerCase() !== input.email.toLowerCase()) {
+      return bad("El email no coincide con el del pedido", 400);
     }
 
     // Verificar que esté dentro del plazo de 10 días
@@ -41,15 +41,39 @@ export async function POST(req: NextRequest) {
       return bad("El plazo de 10 días para arrepentirte ya venció", 400);
     }
 
-    // Marcar el pedido como cancelado (o en un estado que indique arrepentimiento)
-    await prisma.order.update({
-      where: { id: order.id },
-      data: {
-        status: "CANCELLED",
-        cancelledAt: new Date(),
-        notes: `${order.notes || ""}\n[ARRREPENTIMIENTO] ${input.reason || "Sin motivo"}`.trim(),
-      },
-    });
+    const totalReturns = await prisma.returnRequest.count();
+    const code = `DEV-${1001 + totalReturns}`;
+    const snap = order.shippingSnapshot as { city?: string; province?: string } | null;
+    const customerLocation = [snap?.city, snap?.province].filter(Boolean).join(", ") || null;
+    const firstItem = order.items[0];
+    const itemSummary = firstItem
+      ? `${firstItem.productName} · Talle ${firstItem.size}`
+      : `Pedido ${order.orderNumber}`;
+
+    await prisma.$transaction([
+      prisma.order.update({
+        where: { id: order.id },
+        data: {
+          status: "CANCELLED",
+          cancelledAt: new Date(),
+          notes: `${order.notes || ""}\n[ARREPENTIMIENTO] ${input.reason || "Sin motivo"}`.trim(),
+        },
+      }),
+      prisma.returnRequest.create({
+        data: {
+          code,
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          customerName: order.guestName || order.user?.name || "Cliente",
+          customerEmail: input.email.toLowerCase(),
+          customerLocation,
+          itemSummary,
+          reason: "REGRET",
+          status: "REQUESTED",
+          notes: input.reason || null,
+        },
+      }),
+    ]);
 
     // Enviar email de notificación
     await sendArrepentimientoEmail({

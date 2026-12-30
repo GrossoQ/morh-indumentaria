@@ -120,3 +120,44 @@ export async function sendPasswordResetEmail(args: {
     return { success: false, error };
   }
 }
+
+export async function sendEmailVerificationEmail(args: {
+  to: string;
+  verifyUrl: string;
+  customerName?: string | null;
+}) {
+  try {
+    const greeting = args.customerName ? `Hola ${args.customerName},` : "Hola,";
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #111827;">
+        <h1 style="color: #1f7a92;">Confirmá tu email</h1>
+        <p>${greeting}</p>
+        <p>Gracias por registrarte en <strong>MORH Indumentaria</strong>. Para activar tu cuenta e iniciar sesión, confirmá tu correo electrónico haciendo clic en el botón:</p>
+        <p style="margin: 24px 0;">
+          <a href="${args.verifyUrl}" style="background-color: #1f7a92; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600;">
+            Confirmar email
+          </a>
+        </p>
+        <p style="font-size: 14px; color: #4b5563;">Este enlace vence en 24 horas. Si no creaste esta cuenta, podés ignorar este correo.</p>
+        <p style="font-size: 12px; color: #6b7280; word-break: break-all;">Si el botón no funciona, copiá y pegá este enlace en tu navegador:<br>${args.verifyUrl}</p>
+        <p>Gracias,<br>Equipo de MORH Indumentaria</p>
+      </div>
+    `;
+
+    const { data, error } = await resend.emails.send({
+      from: process.env.EMAIL_FROM || "onboarding@resend.dev",
+      to: [args.to],
+      subject: "Confirmá tu email — MORH Indumentaria",
+      html,
+    });
+
+    if (error) {
+      console.error("Error enviando email de verificación:", error);
+      return { success: false, error };
+    }
+    return { success: true, data };
+  } catch (error) {
+    console.error("Excepción enviando email de verificación:", error);
+    return { success: false, error };
+  }
+}

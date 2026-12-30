@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Shirt, Layers, Stethoscope } from "lucide-react";
-import { formatPrice, formatInstallments } from "@/lib/utils";
+import { formatPrice, formatInstallments, toTitleCase } from "@/lib/utils";
 
 type ProductCardProps = {
   product: {
@@ -74,7 +74,7 @@ export function ProductCard({
       if (!colorMap.has(v.color)) {
         colorMap.set(v.color, { name: v.color, hex: v.colorHex });
       }
-      if (v.size) sizeSet.add(v.size);
+      if (v.size && v.size !== "XXL" && v.size !== "XXXL") sizeSet.add(v.size);
     }
   });
   const colors = Array.from(colorMap.values()).slice(0, 5); // máx 5 swatches
@@ -118,7 +118,7 @@ export function ProductCard({
         </p>
 
         <h3 className="line-clamp-2 font-headline text-body-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
-          {product.name}
+          {toTitleCase(product.name)}
         </h3>
 
         {/* Precio */}

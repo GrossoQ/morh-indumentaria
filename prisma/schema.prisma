@@ -37,6 +37,11 @@ enum Gender {
   UNISEX
 }
 
+enum Pattern {
+  ESTAMPADO
+  LISO
+}
+
 enum ProductStatus {
   ACTIVE
   HIDDEN
@@ -92,6 +97,23 @@ enum CouponType {
   FIXED
 }
 
+enum ReturnStatus {
+  REQUESTED   // solicitada
+  IN_TRANSIT  // en tránsito de vuelta
+  RECEIVED    // recibida en depósito
+  RESOLVED    // resuelta / cambio despachado / reembolsada
+  REJECTED    // rechazada
+}
+
+enum ReturnReason {
+  WRONG_SIZE     // cambio de talle
+  OTHER_PATTERN  // otro estampado
+  REFUND         // reembolso
+  DEFECTIVE      // falla de fábrica
+  REGRET         // arrepentimiento (Ley 24.240)
+  OTHER          // otro
+}
+
 // ============================================================
 // USUARIOS
 // ============================================================
@@ -120,6 +142,18 @@ model User {
 }
 
 model PasswordResetToken {
+  id        String    @id @default(cuid())
+  email     String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email])
+  @@index([expiresAt])
+}
+
+model EmailVerificationToken {
   id        String    @id @default(cuid())
   email     String
   tokenHash String    @unique
@@ -174,6 +208,7 @@ model Product {
 
   garmentType   GarmentType
   gender        Gender        @default(UNISEX) // "Estilo" (Femenino/Masculino/Unisex)
+  pattern       Pattern       @default(ESTAMPADO)
   fabric        String        // "Antifluido", "Spandex", "Arciel"...
   line          String?       // marca/línea
 
@@ -374,6 +409,7 @@ model Order {
 
   items             OrderItem[]
   stockMovements    StockMovement[]
+  returnRequests    ReturnRequest[]
 
   paidAt            DateTime?
   shippedAt         DateTime?
@@ -529,4 +565,44 @@ model StoreSettings {
   legalReturns          String? @db.Text
 
   updatedAt             DateTime @updatedAt
+}
+
+// ============================================================
+// DEVOLUCIONES Y CAMBIOS
+// ============================================================
+
+model ReturnRequest {
+  id               String       @id @default(cuid())
+  code             String       @unique // ej: "DEV-1001"
+
+  orderId          String
+  order            Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderNumber      String
+
+  customerName     String
+  customerEmail    String
+  customerLocation String?
+  itemSummary      String
+
+  reason           ReturnReason @default(WRONG_SIZE)
+  status           ReturnStatus @default(REQUESTED)
+
+  carrier          String       @default("Correo Argentino")
+  trackingCode     String?
+
+  notes            String?      @db.Text
+  adminNotes       String?      @db.Text
+
+  labelSentAt      DateTime?
+  inTransitAt      DateTime?
+  receivedAt       DateTime?
+  resolvedAt       DateTime?
+  restocked        Boolean      @default(false)
+
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([status])
+  @@index([orderId])
+  @@index([createdAt])
 }

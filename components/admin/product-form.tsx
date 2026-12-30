@@ -4,6 +4,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type VariantForm = {
   id?: string;
@@ -34,6 +35,7 @@ export function ProductForm({ initialData }: { initialData?: any }) {
     initialData?.garmentType || "JACKET"
   );
   const [gender, setGender] = useState(initialData?.gender || "UNISEX");
+  const [pattern, setPattern] = useState(initialData?.pattern || "ESTAMPADO");
   const [fabric, setFabric] = useState(initialData?.fabric || "Microfibra");
   const [basePrice, setBasePrice] = useState(
     initialData?.basePrice?.toString() || ""
@@ -146,6 +148,7 @@ export function ProductForm({ initialData }: { initialData?: any }) {
         description,
         garmentType,
         gender,
+        pattern,
         fabric,
         basePrice: Number(basePrice) || 0,
         saleEndsAt: saleEndsAt || null,
@@ -234,62 +237,75 @@ export function ProductForm({ initialData }: { initialData?: any }) {
                 <label htmlFor="garmentType" className={labelClass}>
                   Tipo de prenda
                 </label>
-                <select
+                <CustomSelect
                   id="garmentType"
                   value={garmentType}
-                  onChange={(e) => setGarmentType(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="JACKET">Chaqueta</option>
-                  <option value="PANTS">Pantalón</option>
-                  <option value="CAP">Cofia</option>
-                </select>
+                  onChange={setGarmentType}
+                  options={[
+                    { value: "JACKET", label: "Chaqueta" },
+                    { value: "PANTS", label: "Pantalón" },
+                    { value: "CAP", label: "Cofia" },
+                  ]}
+                  buttonClassName="rounded-mimo-md bg-mimo-surface-container-low py-2.5 text-body-md dark:bg-mimo-surface-container-low-dark"
+                />
               </div>
               <div>
                 <label htmlFor="gender" className={labelClass}>
                   Estilo
                 </label>
-                <select
+                <CustomSelect
                   id="gender"
                   value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="UNISEX">Unisex</option>
-                  <option value="FEMENINO">Femenino</option>
-                  <option value="MASCULINO">Masculino</option>
-                </select>
+                  onChange={setGender}
+                  options={[
+                    { value: "UNISEX", label: "Unisex" },
+                    { value: "FEMENINO", label: "Femenino" },
+                    { value: "MASCULINO", label: "Masculino" },
+                  ]}
+                  buttonClassName="rounded-mimo-md bg-mimo-surface-container-low py-2.5 text-body-md dark:bg-mimo-surface-container-low-dark"
+                />
+              </div>
+              <div>
+                <label htmlFor="pattern" className={labelClass}>
+                  Estampado o Liso
+                </label>
+                <CustomSelect
+                  id="pattern"
+                  value={pattern}
+                  onChange={setPattern}
+                  options={[
+                    { value: "ESTAMPADO", label: "Estampado" },
+                    { value: "LISO", label: "Liso" },
+                  ]}
+                  buttonClassName="rounded-mimo-md bg-mimo-surface-container-low py-2.5 text-body-md dark:bg-mimo-surface-container-low-dark"
+                />
               </div>
               <div>
                 <label htmlFor="fabric" className={labelClass}>
                   Tela
                 </label>
-                <select
+                <CustomSelect
                   id="fabric"
                   value={fabric}
-                  onChange={(e) => setFabric(e.target.value)}
-                  className={inputClass}
-                >
-                  {fabricOptions.map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setFabric}
+                  options={fabricOptions.map((f) => ({ value: f, label: f }))}
+                  buttonClassName="rounded-mimo-md bg-mimo-surface-container-low py-2.5 text-body-md dark:bg-mimo-surface-container-low-dark"
+                />
               </div>
               <div>
                 <label htmlFor="status" className={labelClass}>
                   Estado
                 </label>
-                <select
+                <CustomSelect
                   id="status"
                   value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="ACTIVE">Activo (visible en catálogo)</option>
-                  <option value="HIDDEN">Oculto</option>
-                </select>
+                  onChange={setStatus}
+                  options={[
+                    { value: "ACTIVE", label: "Activo (visible en catálogo)" },
+                    { value: "HIDDEN", label: "Oculto" },
+                  ]}
+                  buttonClassName="rounded-mimo-md bg-mimo-surface-container-low py-2.5 text-body-md dark:bg-mimo-surface-container-low-dark"
+                />
               </div>
             </div>
           </section>
@@ -324,21 +340,16 @@ export function ProductForm({ initialData }: { initialData?: any }) {
                   <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-6">
                     <div className="sm:col-span-1">
                       <label className={subLabelClass}>Talle</label>
-                      <select
+                      <CustomSelect
                         value={v.size}
-                        onChange={(e) =>
-                          updateVariant(index, "size", e.target.value)
-                        }
-                        className={`${inputClass} py-1.5 font-mono text-mono-sm`}
-                      >
-                        {["XS", "S", "M", "L", "XL", "XXL", "Único"].map(
-                          (s) => (
-                            <option key={s} value={s}>
-                              {s}
-                            </option>
-                          )
-                        )}
-                      </select>
+                        onChange={(val) => updateVariant(index, "size", val)}
+                        options={["S", "M", "L", "XL", "Único"].map((s) => ({
+                          value: s,
+                          label: s,
+                        }))}
+                        ariaLabel="Talle"
+                        buttonClassName="rounded-mimo-md bg-mimo-surface-container-lowest py-1.5 font-mono text-mono-sm dark:bg-mimo-surface-container-lowest-dark"
+                      />
                     </div>
                     <div className="sm:col-span-2">
                       <label className={subLabelClass}>Color</label>
@@ -352,17 +363,19 @@ export function ProductForm({ initialData }: { initialData?: any }) {
                       />
                     </div>
                     <div className="sm:col-span-1">
-                      <label className={subLabelClass}>Sexo</label>
-                      <select
+                      <label className={subLabelClass}>Contextura Física</label>
+                      <CustomSelect
                         value={v.contextura}
-                        onChange={(e) =>
-                          updateVariant(index, "contextura", e.target.value)
+                        onChange={(val) =>
+                          updateVariant(index, "contextura", val)
                         }
-                        className={`${inputClass} py-1.5`}
-                      >
-                        <option value="MUJER">Mujer</option>
-                        <option value="HOMBRE">Hombre</option>
-                      </select>
+                        options={[
+                          { value: "MUJER", label: "Mujer" },
+                          { value: "HOMBRE", label: "Hombre" },
+                        ]}
+                        ariaLabel="Contextura Física"
+                        buttonClassName="rounded-mimo-md bg-mimo-surface-container-lowest py-1.5 dark:bg-mimo-surface-container-lowest-dark"
+                      />
                     </div>
                     <div className="sm:col-span-1">
                       <label className={subLabelClass}>Stock</label>

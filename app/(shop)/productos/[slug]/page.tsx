@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Shirt, Layers, Stethoscope, ShieldCheck, Truck, ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getBundleAvailabilityByProduct } from "@/lib/server/bundles";
+import { toTitleCase } from "@/lib/utils";
 import { ProductPurchasePanel } from "@/components/shop/product-purchase-panel";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { ProductDetailsTabs } from "@/components/shop/product-details-tabs";
@@ -168,7 +169,7 @@ export default async function ProductPage({
           aria-current="page"
           className="min-w-0 truncate font-medium text-mimo-on-surface dark:text-mimo-on-surface-dark"
         >
-          {product.name}
+          {toTitleCase(product.name)}
         </span>
       </nav>
 

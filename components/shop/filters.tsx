@@ -6,11 +6,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { SlidersHorizontal, X, Ruler } from "lucide-react";
 
-const SIZES = ["XS", "S", "M", "L", "XL", "Único"];
+const SIZES = ["S", "M", "L", "XL", "Único"];
 const ESTILOS = [
   { label: "Femenino", value: "FEMENINO" },
   { label: "Masculino", value: "MASCULINO" },
   { label: "Unisex", value: "UNISEX" },
+];
+const PATTERNS = [
+  { label: "Estampado", value: "ESTAMPADO" },
+  { label: "Liso", value: "LISO" },
 ];
 const SEXOS = [
   { label: "Mujer", value: "MUJER" },
@@ -25,10 +29,11 @@ const GARMENTS = [
 const LABELS: Record<string, Record<string, string>> = {
   tipo: Object.fromEntries(GARMENTS.map((g) => [g.value, g.label])),
   genero: Object.fromEntries(ESTILOS.map((e) => [e.value, e.label])),
+  patron: Object.fromEntries(PATTERNS.map((p) => [p.value, p.label])),
   sexo: Object.fromEntries(SEXOS.map((s) => [s.value, s.label])),
 };
 
-const FILTER_KEYS = ["tipo", "genero", "sexo", "talle", "color"] as const;
+const FILTER_KEYS = ["tipo", "genero", "patron", "sexo", "talle", "color"] as const;
 
 function ChipGroup({
   title,
@@ -63,7 +68,7 @@ function ChipGroup({
               type="button"
               aria-pressed={active}
               onClick={() => onSelect(active ? null : o.value)}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-label text-label-sm transition-colors duration-150 ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-label text-label-sm transition-all duration-150 active:scale-95 ${
                 active
                   ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
                   : "border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark"
@@ -98,6 +103,7 @@ export function Filters({
   const [isOpen, setIsOpen] = useState(false);
 
   const currentGender = searchParams.get("genero");
+  const currentPattern = searchParams.get("patron");
   const currentSize = searchParams.get("talle");
   const currentGarment = searchParams.get("tipo");
   const currentSexo = searchParams.get("sexo");
@@ -353,20 +359,40 @@ export function Filters({
           </div>
 
           {/* Estilo */}
-          <div className="border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
+          <div className="space-y-3 border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
             <ChipGroup
               title="Estilo"
               options={ESTILOS}
               current={currentGender}
               onSelect={(v) => updateFilter("genero", v)}
             />
+            <div className="flex flex-wrap gap-2">
+              {PATTERNS.map((p) => {
+                const active = currentPattern === p.value;
+                return (
+                  <button
+                    key={p.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => updateFilter("patron", active ? null : p.value)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-label text-label-sm transition-all duration-150 active:scale-95 ${
+                      active
+                        ? "bg-mimo-primary text-mimo-on-primary dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark"
+                        : "border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Sexo (solo si hay estilo) */}
-          {currentGender && (
+          {/* Contextura Física (si hay estilo o estampado/liso) */}
+          {(currentGender || currentPattern) && (
             <div className="border-t border-mimo-outline-variant pt-4 dark:border-mimo-outline-variant-dark">
               <ChipGroup
-                title="Sexo"
+                title="Contextura Física"
                 options={SEXOS}
                 current={currentSexo}
                 onSelect={(v) => updateFilter("sexo", v)}

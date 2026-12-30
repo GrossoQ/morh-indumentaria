@@ -60,12 +60,22 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#" className={linkClass}>
+                <a
+                  href="https://www.tiktok.com/@morhindumentaria?_r=1&_t=ZS-9CeJDrM3qvE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
                   TikTok @morhindumentaria
                 </a>
               </li>
               <li>
-                <a href="#" className={linkClass}>
+                <a
+                  href="https://www.facebook.com/share/1FpNim3oHx/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
                   Facebook MORH Indumentaria
                 </a>
               </li>
@@ -79,7 +89,6 @@ export function Footer() {
               <span className={chipClass}>Mercado Pago</span>
               <span className={chipClass}>Visa / Mastercard</span>
               <span className={chipClass}>6 cuotas sin interés</span>
-              <span className={chipClass}>Transferencia 15% OFF</span>
             </div>
           </div>
 
@@ -88,8 +97,7 @@ export function Footer() {
             <h3 className={titleClass}>Envíos a todo el país</h3>
             <div className="flex flex-wrap gap-2">
               <span className={chipClass}>Correo Argentino</span>
-              <span className={chipClass}>Andreani</span>
-              <span className={chipClass}>Moto CABA y GBA</span>
+              <span className={chipClass}>Envío a domicilio</span>
             </div>
           </div>
         </div>
