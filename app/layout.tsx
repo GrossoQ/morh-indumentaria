@@ -1,14 +1,8 @@
 // app/layout.tsx
 import type { Metadata, Viewport } from "next";
-import { Inter, Fredoka, Varela_Round, Source_Code_Pro } from "next/font/google";
+import { Fredoka, Varela_Round, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers/providers";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 const fredoka = Fredoka({
   subsets: ["latin"],
@@ -80,11 +74,11 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="es-AR"
-      className={`${inter.variable} ${fredoka.variable} ${varela.variable} ${sourceCode.variable}`}
+      lang="es"
       suppressHydrationWarning
+      className={`${fredoka.variable} ${varela.variable} ${sourceCode.variable} scroll-smooth`}
     >
-      <body className="bg-mimo-background font-sans text-mimo-on-background antialiased dark:bg-mimo-background-dark dark:text-mimo-on-background-dark">
+      <body className="bg-mimo-background font-body text-mimo-on-background antialiased dark:bg-mimo-background-dark dark:text-mimo-on-background-dark">
         <Providers>{children}</Providers>
       </body>
     </html>

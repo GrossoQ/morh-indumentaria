@@ -50,7 +50,6 @@ type Mode = "JACKET_PANTS" | "FULL_SET" | "SINGLE";
 const SIZES = ["S", "M", "L", "XL", "XXL"];
 
 const SIZE_GUIDE = [
-  { size: "XS", chest: "82-86", waist: "62-66", hip: "88-92" },
   { size: "S", chest: "87-91", waist: "67-71", hip: "93-97" },
   { size: "M", chest: "92-97", waist: "72-77", hip: "98-103" },
   { size: "L", chest: "98-104", waist: "78-84", hip: "104-110" },

@@ -89,7 +89,6 @@ const BENEFITS = [
 // GUÍA DE TALLES
 // ============================================================
 const SIZE_GUIDE = [
-  { size: "XS", chest: "80 - 85 cm", waist: "60 - 65 cm", hip: "86 - 91 cm" },
   { size: "S", chest: "86 - 92 cm", waist: "66 - 72 cm", hip: "92 - 98 cm" },
   { size: "M", chest: "93 - 99 cm", waist: "73 - 79 cm", hip: "99 - 105 cm" },
   { size: "L", chest: "100 - 107 cm", waist: "80 - 87 cm", hip: "106 - 113 cm" },
@@ -373,7 +372,10 @@ export default async function HomePage() {
       {/* ===================================================== */}
       {/* GUÍA DE TALLES */}
       {/* ===================================================== */}
-      <section id="guia-talles" className="container-page pb-10 sm:pb-16">
+      <section
+        id="guia-talles"
+        className="container-page scroll-mt-24 pb-10 sm:pb-16"
+      >
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-12">
           <div className="flex flex-col gap-4 lg:col-span-5">
             <h2 className="font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">

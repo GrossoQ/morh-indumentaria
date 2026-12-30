@@ -2,188 +2,178 @@
 
 ## 📂 Estructura del Proyecto MORH Indumentaria
 
-> Última actualización: migración visual Fases 1–5 + fixes de Home, Header/Footer, Producto, Catálogo y fondo.
+> Última actualización: Fases 1–9 completas (migración visual `mimo-*` + limpieza + Admin).
+> Nota: los tokens viejos (`brand`, `surgical`, `accent`) y las clases CSS viejas (`.btn-primary`, `.card`, `.input`, `.btn-secondary`, `.card-hover`) fueron **eliminados**.
 
 ### 🏠 Raíz (Configuración general)
-- **`.env`**: Variables secretas (contraseñas de DB, tokens de Mercado Pago, API keys). *Nunca se sube a GitHub.*
-- **`.env.example`**: Plantilla del `.env` (con valores falsos) para cuando alguien clone el proyecto.
-- **`.gitignore`**: Lista de archivos que Git debe ignorar (node_modules, .env, .next).
-- **`package.json`**: Lista de dependencias y atajos (scripts) para ejecutar comandos.
-- **`next.config.js`**: Configuración de Next.js (permite imágenes de dominios externos como Cloudinary).
-- **`tailwind.config.ts`**: Paleta de colores de MORH + tokens nuevos `mimo-*` (light/dark), tipografías, radios, spacing, font sizes y transiciones.
-- **`tsconfig.json`**: Reglas de TypeScript (el alias `@/` para importar fácil).
-- **`seed-morh.ts`**: Script para cargar los 120 productos de MORH en la base de datos.
-- **`global.d.ts`**: Archivo para que TypeScript entienda los archivos `.css`.
-- **`AGENTS.md` / `COMANDOS.md` / `ESTRUCTURA.md`**: Documentación del proyecto.
+- **`.env`**: Variables secretas (DB, Mercado Pago, Cloudinary, Resend, NextAuth). *Nunca se sube a GitHub.*
+- **`.env.example`**: Plantilla del `.env` con valores falsos.
+- **`.gitignore`**: Archivos ignorados por Git.
+- **`package.json`**: Dependencias y scripts.
+- **`next.config.js`**: Configuración de Next.js (dominios de imágenes externas).
+- **`tailwind.config.ts`**: **Solo tokens `mimo-*`** (light + dark), fuentes, radios, spacing, tipografías, sombras y transiciones. **Sin `brand`/`surgical`/`accent`.**
+- **`tsconfig.json`**: Reglas de TypeScript (alias `@/`).
+- **`seed-morh.ts`**: Script para cargar los 120 productos.
+- **`global.d.ts`**: Tipos para archivos `.css`.
+- **`AGENTS.md` / `COMANDOS.md` / `ESTRUCTURA.md`**: Documentación.
 
 ---
 
-### 📁 `app/` (Las rutas y páginas)
-*Acá vive cada pantalla de la web.*
+### 📁 `app/` (Rutas y páginas)
 
-- **`layout.tsx`** (raíz): El "cascarón" principal. Carga fuentes, modo oscuro, ThemeProvider y el `<body>` con `bg-mimo-background` (crema `#FDF9F3` / dark `#141310`).
-- **`globals.css`**: Estilos globales. Variables CSS (`:root` / `.dark`), clases viejas (`.btn-primary`, `.card`, `.input`) y clases nuevas (`mimo-btn-primary`, `mimo-btn-secondary`, `mimo-input`, `mimo-card`).
-- **`not-found.tsx`**: Página de error 404 para la tienda.
+- **`layout.tsx`**: Cascarón principal. Carga fuentes, modo oscuro, `ThemeProvider` y `<body className="bg-mimo-background ...">`. El `<html>` tiene `scroll-smooth` (anclas con animación).
+- **`globals.css`**: Variables CSS (`--mimo-*`), `body` con `mimo-background`, scrollbar, y utilidades `mimo-btn-primary`, `mimo-btn-secondary`, `mimo-input`, `mimo-card`, `container-page`. **Sin clases viejas.**
+- **`not-found.tsx`**: 404 global migrado a `mimo-*`.
 - **`robots.ts` / `sitemap.ts`**: SEO.
 
 #### 👥 `(shop)/` (Tienda pública)
-*Todo lo que ve el cliente. El `(shop)` es un "grupo" que comparte el Header y el Footer.*
-- **`page.tsx`**: **Home** — Hero pastel, 5 categorías (Femenino, Masculino, Estampados, Lisos, Ofertas), "Los 8 más elegidos" (Prisma), Beneficios, Guía de talles, Opiniones, Newsletter (`NewsletterForm`).
-- **`productos/page.tsx`**: **Catálogo** — breadcrumb + contador + `SortSelect`, filtros (`Filters`): mobile con chips horizontales / desktop con panel y recuadro, grilla de `ProductCard`, estado vacío.
-- **`productos/[slug]/page.tsx`**: **Ficha de producto** — breadcrumb desktop / "Volver" mobile, `ProductGallery` (7 cols) + `ProductPurchasePanel` (5 cols), `ProductDetailsTabs` (tabs desktop / acordeón mobile), relacionados (`ProductCard`), JSON-LD.
-- **`carrito/page.tsx`**: Página del carrito completo.
-- **`checkout/page.tsx`**: Formulario de compra en 3 pasos (Datos → Envío → Pago).
-- **`checkout/exito/page.tsx`**: Página de "¡Pago Exitoso!" al volver de Mercado Pago.
-- **`arrepentimiento/`, `contacto/`, `devoluciones/`, `privacidad/`**: Páginas legales/informativas.
-- **`cuenta/`**: Perfil, pedidos, direcciones.
-- **`layout.tsx`**: Envuelve las páginas con Header, Footer y CartDrawer.
+- **`layout.tsx`**: Envuelve con `Header`, `Footer`, `CartDrawer`. Skip-to-content con `focus:bg-mimo-primary`.
+- **`page.tsx`**: **Home** — Hero pastel, 5 categorías, "Los 8 más elegidos", Beneficios, **Guía de talles** (con `id="guia-talles"` + `scroll-mt-24` + fila `XS`), Opiniones, Newsletter (`NewsletterForm`).
+- **`productos/page.tsx`**: **Catálogo** — breadcrumb + contador + `SortSelect`, `Filters`, `ProductCard`, estado vacío.
+- **`productos/[slug]/page.tsx`**: **Ficha de producto** — `ProductGallery`, `ProductPurchasePanel`, `ProductDetailsTabs`, relacionados, JSON-LD.
+- **`carrito/page.tsx`**: **Carrito** — cards de items, resumen lateral, barra fija mobile. Migrado a `mimo-*`.
+- **`checkout/page.tsx`**: **Checkout 3 pasos** — datos → envío → pago, resumen sidebar.
+- **`checkout/exito/page.tsx`**: **Confirmación** — 3 estados (approved / pending / failed).
+- **`contacto/page.tsx`**, **`devoluciones/page.tsx`**, **`privacidad/page.tsx`**, **`terminos/page.tsx`**, **`arrepentimiento/page.tsx`**: Páginas legales/informativas migradas.
+- **`cuenta/`**: perfil (`page.tsx`), pedidos (`pedidos/page.tsx`), direcciones (`direcciones/page.tsx`). Layout con cabecera + `CuentaNav`.
+- **`terminos/page.tsx`**: términos y condiciones.
 
-#### 🔐 `admin/` (Panel de administración)
-*Todo lo que ves logueado como admin en `/admin`.*
-- **`page.tsx`**: Dashboard con métricas (ventas, pedidos, stock bajo).
-- **`productos/`**: Listado, creación y edición de productos.
-- **`stock/`**: Listado de productos y matriz de stock (talle × color).
-- **`pedidos/`**: Listado y detalle de pedidos.
-- **`clientes/`**: Listado de clientes.
-- **`promociones/`**: Gestión de cupones de descuento.
-- **`reportes/`**: Reportes de ventas y productos más vendidos.
-- **`configuracion/`**: Datos del negocio (descuentos, envíos).
-- **`layout.tsx`**: Sidebar + protección (si no estás logueado, te manda a `/login`).
-- **`not-found.tsx`**: Página 404 personalizada del admin (botón para volver al Dashboard).
+#### 🔐 `admin/` (Panel)
+- **`layout.tsx`**: Sidebar + protección de sesión/rol. Pasa badges reales (`lowStock`, `pendingOrders`) al Sidebar.
+- **`page.tsx`**: **Dashboard** con 4 KPIs (ventas del mes, pedidos del mes, alertas de stock, pedidos pendientes) + gráfico 7 días + más vendidos + últimos pedidos.
+- **`productos/`**: listado con KPIs (total, activos, ocultos, con oferta, valor inventario) + `ProductsTable`. **`nuevo/page.tsx`** y **`[id]/page.tsx`** con `ProductForm` (layout 2 columnas).
+- **`stock/`**: `page.tsx` (lista) y `[productId]/page.tsx` (matriz de stock con `XS`/`Único`).
+- **`pedidos/`**: listado con KPIs (total, pendientes, pagados, preparando, enviados, entregados) + `OrdersList` con chips de estado. **`[id]/page.tsx`** con detalle y `OrderActions`.
+- **`clientes/page.tsx`**: listado con 4 KPIs (total, con compras, sin compras, gasto promedio) + `ClientsList` con filtros como chips + `ExportClientsButton` (CSV).
+- **`promociones/page.tsx`**: listado con 3 KPIs (activos, canjes del mes, descuento otorgado) + `PromotionsClient` con menú desplegable (editar / pausar-activar / duplicar / eliminar) y modal de crear/editar.
+- **`reportes/page.tsx`**: 4 KPIs (facturación neta, margen bruto — "Próximamente", tasa de recompra, cambios y devoluciones — "Próximamente") + selector de período funcional (30d / trimestre / año) + `ReportsExportButton` (CSV) + ingresos por categoría + medios de pago + envíos por método.
+- **`configuracion/page.tsx`**: 4 secciones (datos tienda, envíos, medios de pago, alertas) con inputs readonly. Botón "Guardar cambios" arriba (deshabilitado).
+- **`not-found.tsx`**: 404 del admin con `mimo-*`.
 
 #### 🔑 `(auth)/`
-- **`login/page.tsx`**, **`registro/page.tsx`**, **`recuperar-contrasena/page.tsx`**, **`restablecer-contrasena/page.tsx`**.
+- **`layout.tsx`**: Header mínimo (logo MORH + "Volver a la tienda") + centrado.
+- **`login/page.tsx`**: `signIn("credentials")` + callbackUrl + Google (deshabilitado).
+- **`registro/page.tsx`**: sin especialidad ni checkbox de cupón. Google (deshabilitado).
+- **`recuperar-contrasena/page.tsx`**: formulario + banner inline de éxito.
+- **`restablecer-contrasena/page.tsx`**: con token + validaciones.
 
-#### 🌐 `api/` (El "Backend")
-*Rutas que reciben datos del frontend y devuelven JSON.*
-- **`auth/[...nextauth]/`**: Login y sesión (NextAuth).
-- **`admin/`**: APIs protegidas para el admin.
-  - **`products/`**: Crear, editar y borrar productos.
-  - **`stock/`**: Actualizar stock manualmente (con motivos).
-  - **`coupons/`**: Crear y borrar cupones.
-  - **`upload/`**: Subir imágenes a Cloudinary.
-- **`bundles/`**:
-  - **`[productId]/`**: Devuelve los conjuntos disponibles de un producto.
-  - **`calculate/`**: Calcula el precio con descuento de un conjunto.
-- **`cart/`**: (Opcional) Guardar carrito en DB (no se usa, usamos Zustand).
-- **`checkout/`**: Crea la preferencia de pago en Mercado Pago.
-- **`webhooks/mercadopago/`**: **El más importante.** Recibe el aviso de pago, crea el pedido, descuenta stock y envía el email.
-- **`stock/`**: Endpoints para reservar, liberar y consultar stock (los usamos en los tests).
-- **`cuenta/`**: Pedidos y perfil del usuario.
-- **`orders/confirm/`**: Endpoint auxiliar para la página de éxito.
+#### 🌐 `api/` (Backend)
+- **`auth/[...nextauth]/route.ts`**: NextAuth.
+- **`auth/registro/route.ts`**, **`auth/recuperar/route.ts`**, **`auth/restablecer/route.ts`**: Auth.
+- **`admin/products/route.ts`** + **`[id]/sale/route.ts`**: CRUD de productos y toggle de oferta.
+- **`admin/stock/route.ts`**: ajuste de stock.
+- **`admin/coupons/route.ts`** (GET/POST/DELETE) + **`admin/coupons/[id]/route.ts`** (PATCH: editar/pausar/duplicar).
+- **`admin/orders/[id]/status/route.ts`**: PATCH para cambiar estado del pedido.
+- **`admin/upload/route.ts`**: subida a Cloudinary.
+- **`bundles/[productId]/route.ts`** + **`bundles/calculate/route.ts`**: conjuntos.
+- **`checkout/route.ts`**: preferencia Mercado Pago.
+- **`webhooks/mercadopago/route.ts`**: crea pedido, descuenta stock, envía email.
+- **`stock/*`**: reserve, release, availability, movements, cleanup. *(A estas rutas se les puede agregar `export const dynamic = "force-dynamic"` para silenciar los warnings del build, pero funcionan igual).*
+- **`cuenta/perfil/route.ts`**, **`cuenta/direcciones/route.ts`**: cuenta.
+- **`arrepentimiento/route.ts`**: formulario de arrepentimiento.
 
 ---
 
-### 📁 `components/` (Los "bloques" de la web)
-*Pedazos de interfaz reutilizables.*
+### 📁 `components/`
 
-#### 🎨 `ui/` (Base)
-- **`button.tsx`**: El botón genérico con sus variantes (primary, outline, ghost).
-- **`theme-toggle.tsx`**: El botón sol/luna para cambiar de tema.
+#### 🎨 `ui/`
+- **`button.tsx`**: Migrado a `mimo-*` (pill, focus-visible, dark mode). **Sin dependencias de tokens viejos.**
+- **`theme-toggle.tsx`**: `<button>` propio con `mimo-*` (ya no depende de `button.tsx`).
 
 #### 🏗️ `layout/`
-- **`header.tsx`**: Barra superior de envíos/cuotas + logo MORH (`/logo-morh.jpg`) + nav (Femenino, Masculino, Estampados, Lisos, Ofertas) + buscador pill + theme toggle + cuenta + carrito con badge real + menú hamburguesa mobile + chips mobile.
-- **`header-search.tsx`**: El buscador del header (input + lógica de búsqueda; estilos `mimo-*`).
-- **`footer.tsx`**: 4 columnas (Marca + WhatsApp, Redes, Medios de pago, Envíos) + barra inferior + botones flotantes (Instagram/WhatsApp).
+- **`header.tsx`**: Barra de envíos fuera del sticky (se va al scrollear) + header sticky con logo MORH, nav (Femenino, Masculino, Estampados, Lisos, Ofertas), buscador, theme toggle, cuenta, carrito con badge real, menú mobile con fondo blanco.
+- **`header-search.tsx`**: Buscador con `mimo-*`.
+- **`footer.tsx`**: 4 columnas + barra inferior + botones flotantes.
 
-#### 🛍️ `shop/` (Tienda)
-- **`product-card.tsx`**: La tarjeta de producto (`mimo-*`).
-- **`product-gallery.tsx`**: Galería con miniaturas (columna en desktop / grid 4 cols en mobile), imagen principal `aspect-[4/5]`, badge "Estampado original" (lila), zoom + lightbox.
-- **`product-purchase-panel.tsx`**: **El corazón de la página de producto.** Lógica de conjuntos intacta (modos `JACKET_PANTS` / `FULL_SET` / `SINGLE`, cálculo vía `/api/bundles/calculate`), selector de contextura/color/talle, guía de talles desplegable, precio + transferencia + cuotas, atributos clave y botón pill. Incluye barra fija inferior en mobile.
-- **`product-details-tabs.tsx`**: **NUEVO** — tabs en desktop y acordeón en mobile (Descripción y tela / Cuidados de lavado / Envíos y cambios).
-- **`filters.tsx`**: Mobile = chips horizontales (color/talle) + "Limpiar" + tip de talles. Desktop = panel con recuadro, filtros activos, separadores `border-t` y tip de talles. Link "¿Dudas con tu talle?" → `/#guia-talles`.
-- **`sort-select.tsx`**: **NUEVO** — Client Component con `<select>` de orden (relevancia, precio-asc, precio-desc, novedades, ofertas).
-- **`newsletter-form.tsx`**: **NUEVO** — Client Component con `onSubmit` + `preventDefault` (TODO: conectar a API/Resend).
-- **`cart-drawer.tsx`**: El panel lateral que se abre al agregar algo al carrito (estilos viejos por ahora — Fase 6).
-- **`arrepentimiento-form.tsx`**, **`login-button.tsx`**.
+#### 🛍️ `shop/`
+- **`product-card.tsx`**: Tarjeta con `mimo-*`.
+- **`product-gallery.tsx`**: Miniaturas (columna desktop / grid 4 cols mobile), imagen `aspect-[4/5]`, badge "Estampado original", zoom + lightbox.
+- **`product-purchase-panel.tsx`**: Panel de compra con lógica de conjuntos intacta + guía de talles desplegable + atributos clave.
+- **`product-details-tabs.tsx`**: Tabs desktop / acordeón mobile.
+- **`filters.tsx`**: Mobile con chips horizontales (color/talle) + tip de talles. Desktop con panel y recuadro. Link "¿Dudas con tu talle?" → `/#guia-talles`.
+- **`sort-select.tsx`**: `<select>` de orden (relevancia, precio-asc, precio-desc, novedades, ofertas).
+- **`newsletter-form.tsx`**: Client Component con `onSubmit` + `preventDefault`.
+- **`cart-drawer.tsx`**: Panel lateral del carrito (slide-over).
+- **`arrepentimiento-form.tsx`**: Formulario con `mimo-*` (sin `Button` viejo).
+- **`profile-editor.tsx`**: Editor de perfil con `mimo-*`.
+- **`cuenta-nav.tsx`**: Sidebar/chips de cuenta.
 
-#### ⚙️ `admin/` (Panel)
-- **`sidebar.tsx`**: Menú lateral del admin.
-- **`products-table.tsx`**: Tabla con buscador, filtros y checkboxes para borrar productos.
-- **`product-form.tsx`**: Formulario para crear/editar productos.
-- **`stock-matrix.tsx`**: La grilla de stock (talle × color) editable.
-- **`clients-list.tsx`**, **`orders-list.tsx`**, **`order-actions.tsx`**, **`stock-list.tsx`**.
+#### ⚙️ `admin/`
+- **`sidebar.tsx`**: Sidebar desktop colapsable + drawer mobile + badges reales.
+- **`products-table.tsx`**: Tabla con filtros, sort, selección múltiple, borrado, oferta inline.
+- **`product-form.tsx`**: Formulario 2 columnas (datos+variantes izq / precio+imagen der).
+- **`stock-list.tsx`**: Lista de productos con stock por sexo.
+- **`stock-matrix.tsx`**: Grilla talle × color editable (con `XS` y `Único`).
+- **`orders-list.tsx`**: Lista con chips de estado + sort + búsqueda.
+- **`order-actions.tsx`**: Botones de cambio de estado (Preparando / Enviado / Entregado / Cancelar).
+- **`clients-list.tsx`**: Lista con chips de segmento + avatar con iniciales + última compra.
+- **`promotions-client.tsx`**: Tabla/cards de cupones + menú desplegable (editar/pausar/duplicar/eliminar) + modal crear/editar.
+- **`reports-period-selector.tsx`**: Selector de período (funcional).
+- **`reports-export-button.tsx`**: Exporta CSV con datos del reporte.
+- **`export-clients-button.tsx`**: Exporta CSV de clientes.
 
 #### 🎭 `providers/`
-- **`theme-provider.tsx`**: El que le dice a Next.js que use `next-themes` para el modo oscuro.
-- **`providers.tsx`**: Agrupa providers (theme, session, etc.).
+- **`providers.tsx`**, **`theme-provider.tsx`**.
 
 ---
 
-### 📁 `lib/` (La lógica del "cerebro")
-*Funciones y configuraciones que corren en el servidor o en el cliente.*
+### 📁 `lib/`
+- **`prisma.ts`**, **`auth.ts`**, **`utils.ts`**.
 
-- **`prisma.ts`**: El cliente de Prisma (singleton para no abrir mil conexiones).
-- **`auth.ts`**: Configuración de NextAuth (login, roles, protección).
-- **`utils.ts`**: Funciones útiles (`cn` para clases, `formatPrice` para moneda, `formatInstallments`, `formatDate`).
-
-#### 🛡️ `server/` (Lógica de servidor)
-- **`stock.ts`**: Reservar, liberar y descontar stock (con transacciones).
-- **`bundles.ts`**: Calcular precios y disponibilidad de conjuntos.
-- **`email.ts`**: Enviar emails con Resend.
-- **`http.ts`**: Helpers para responder desde las APIs (`ok`, `bad`, `handleError`).
+#### 🛡️ `server/`
+- **`stock.ts`**, **`bundles.ts`**, **`email.ts`**, **`http.ts`**.
 
 #### 🏪 `store/`
-- **`cart.ts`**: El estado global del carrito (Zustand + localStorage).
+- **`cart.ts`**: Zustand + localStorage.
 
 #### 📝 `validators/`
-- **`stock.ts`**: Reglas de validación (Zod) para reservas.
-- **`bundle.ts`**: Reglas de validación (Zod) para conjuntos.
+- **`bundle.ts`**, **`stock.ts`**.
 
 ---
 
 ### 📁 `emails/`
-- **`order-confirmation.tsx`**: Plantilla del email de confirmación de compra (React Email).
-
----
+- **`order-confirmation.tsx`**.
 
 ### 📁 `prisma/`
-- **`schema.prisma`**: El modelo de la base de datos (19 tablas con sus relaciones).
-- **`seed.ts`**: Script para cargar datos de prueba iniciales (6 modelos de ambos).
-
----
+- **`schema.prisma`**, **`seed.ts`**.
 
 ### 📁 `public/`
-- **`logo-morh.jpg`**: Logo de MORH Indumentaria.
-- **`placeholder.svg`**: Placeholder para imágenes faltantes.
-- **Imágenes estáticas** (logo, iconos, etc.). Podés agregar la foto de portada de la Home acá.
+- **`logo-morh.jpg`**, **`placeholder.svg`**.
 
 ---
 
-### 📄 Otros archivos importantes
-- **`middleware.ts`** (si lo agregás): Para proteger rutas antes de que carguen.
-- **`README.md`**: Instrucciones de instalación para futuros desarrolladores.
+### 🎨 Sistema de diseño (migración visual completada)
 
----
-
-### 🎨 Sistema de diseño (migración visual)
 - **Tokens nuevos**: `mimo-*` en `tailwind.config.ts` (light + dark).
 - **Fondo global**: `bg-mimo-background` (`#FDF9F3` light / `#141310` dark) en `<body>`.
 - **Fuentes**: Fredoka (display/headline/title/label), Varela Round (body), Source Code Pro (mono).
-- **Clases utilitarias nuevas**: `mimo-btn-primary`, `mimo-btn-secondary`, `mimo-input`, `mimo-card`.
-- **Iconos**: `lucide-react` (se reemplazaron los `material-symbols-outlined` de los HTML).
-- **Tokens viejos** (`brand`, `surgical`, `accent`): se mantienen hasta Fase 9.
+- **Clases utilitarias**: `mimo-btn-primary`, `mimo-btn-secondary`, `mimo-input`, `mimo-card`.
+- **Iconos**: `lucide-react`.
+- **Tokens viejos** (`brand`, `surgical`, `accent`): **eliminados**.
+- **Clases viejas** (`.btn-primary`, `.btn-secondary`, `.card`, `.card-hover`, `.input`): **eliminadas**.
 
 ---
 
-### 🧠 Resumen mental (por dónde va cada cosa)
-1. **El cliente entra a una página** → `app/(shop)/...`
-2. **Pide datos** → `lib/server/...` (a través de Prisma)
-3. **Ve un componente** → `components/shop/...`
-4. **Paga** → `app/api/checkout/` (Mercado Pago)
-5. **Mercado Pago avisa** → `app/api/webhooks/mercadopago/` (crea pedido + email)
-6. **Vos lo ves** → `app/admin/...`
+### 🧠 Resumen mental
+1. Cliente entra → `app/(shop)/...`
+2. Datos → `lib/server/...` vía Prisma
+3. UI → `components/shop/...` (tokens `mimo-*`)
+4. Pago → `app/api/checkout/` (Mercado Pago)
+5. MP avisa → `app/api/webhooks/mercadopago/`
+6. Admin → `app/admin/...`
 
 ---
 
-### ⏳ Pendientes de migración
-- **Fase 6**: Carrito + Checkout + Confirmación.
-- **Fase 7**: Cuenta (`/cuenta`, `/login`, `/registro`).
-- **Fase 8**: Admin (layout, sidebar, dashboard, productos, stock, pedidos, clientes, promociones, reportes, configuración).
-- **Fase 9**: Limpieza (borrar tokens viejos `brand`/`surgical`/`accent` y clases CSS viejas).
-- **Imágenes reales** de Cloudinary (hero, categorías, productos) — hoy hay placeholders con `TODO`.
-- **Reviews**: eliminadas de la ficha de producto por ahora.
-- **Newsletter**: falta conectar API/Resend.
-- **Links reales**: TikTok/Facebook (footer), WhatsApp real (footer + flotante).
+### ⏳ Pendientes (opcionales)
+- **Cloudinary**: reemplazar placeholders (`TODO`) en Home, Categorías, Productos por imágenes reales.
+- **Google OAuth**: implementar provider + cambiar botones deshabilitados en Login/Registro.
+- **`PATCH /api/admin/settings`** + edición en `/admin/configuracion`.
+- **Reviews**: agregar modelo si se quieren reviews reales (hoy están hardcodeadas o eliminadas).
+- **Tracking de envíos**: agregar campos `trackingCode`, `shippedAt`, `deliveredAt` (parcial) + timeline en `/checkout/exito` y `/cuenta/pedidos`.
+- **Margen bruto / Cambios y devoluciones** en Reportes: requieren campos de costo y devoluciones en Prisma.
+- **`startsAt` en Coupon**: para cupones programados (el HTML los muestra).
+- **Modelo de "Favoritos"** en Prisma (el HTML de cuenta lo muestra).
+- **Warnings del build** en `/api/stock/*`: agregar `export const dynamic = "force-dynamic"` (opcional, cosmético).
+- **Newsletter**: conectar a Resend o tabla de Prisma.
 
 ---
