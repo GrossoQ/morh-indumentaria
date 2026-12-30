@@ -1,6 +1,7 @@
 // app/(shop)/arrepentimiento/page.tsx
 import type { Metadata } from "next";
 import { ArrepentimientoForm } from "@/components/shop/arrepentimiento-form";
+
 export const metadata: Metadata = {
   title: "Botón de Arrepentimiento | MORH Indumentaria",
   description: "Ejercé tu derecho de arrepentimiento conforme a la Ley 24.240.",
@@ -8,17 +9,17 @@ export const metadata: Metadata = {
 
 export default function ArrepentimientoPage() {
   return (
-    <div className="container-page py-8 sm:py-12 max-w-2xl">
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
+    <div className="container-page max-w-2xl py-8 sm:py-12">
+      <h1 className="mb-2 font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
         Botón de Arrepentimiento
       </h1>
-      <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-        Conforme al artículo 34 de la Ley 24.240 de Defensa del Consumidor, 
-        tenés derecho a arrepentirte de tu compra dentro de los 10 días corridos 
+      <p className="mb-6 font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+        Conforme al artículo 34 de la Ley 24.240 de Defensa del Consumidor,
+        tenés derecho a arrepentirte de tu compra dentro de los 10 días corridos
         desde la recepción del producto.
       </p>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <div className="rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-6 shadow-mimo dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
         <ArrepentimientoForm />
       </div>
     </div>

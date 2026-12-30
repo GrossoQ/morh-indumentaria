@@ -5,7 +5,6 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { SlidersHorizontal, X, Ruler } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 const SIZES = ["XS", "S", "M", "L", "XL", "Único"];
 const ESTILOS = [

@@ -3,6 +3,8 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ok, handleError } from "@/lib/server/http";
 
+export const dynamic = "force-dynamic";
+
 // GET /api/stock/movements/history?variantId=xxx&limit=50
 // GET /api/stock/movements/history?productId=xxx&limit=50
 export async function GET(req: NextRequest) {

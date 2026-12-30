@@ -9,27 +9,23 @@ import { useCartStore } from "@/lib/store/cart";
 import { formatPrice } from "@/lib/utils";
 
 const qtyBtn =
-  "flex h-10 w-10 items-center justify-center text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-800";
-
-const primaryLink =
-  "btn-primary flex h-12 w-full items-center justify-center gap-2 text-base";
+  "flex h-8 w-8 items-center justify-center rounded-full text-mimo-on-surface hover:bg-mimo-surface-container disabled:cursor-not-allowed disabled:opacity-40 dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-dark";
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, getTotal } = useCartStore();
 
-  // El carrito vive en localStorage: hasta montar, el servidor no lo conoce
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {
     return (
       <div className="container-page py-8 sm:py-12">
-        <div className="mb-6 h-8 w-40 animate-pulse rounded bg-gray-200 dark:bg-gray-800" />
+        <div className="mb-6 h-8 w-40 animate-pulse rounded-full bg-mimo-surface-container dark:bg-mimo-surface-container-dark" />
         <div className="space-y-4">
           {[0, 1].map((i) => (
             <div
               key={i}
-              className="h-28 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-900"
+              className="h-28 animate-pulse rounded-mimo-lg bg-mimo-surface-container-low dark:bg-mimo-surface-container-low-dark"
             />
           ))}
         </div>
@@ -41,16 +37,16 @@ export default function CartPage() {
     return (
       <div className="container-page flex flex-col items-center py-16 text-center sm:py-20">
         <ShoppingBag
-          className="mb-4 h-14 w-14 text-gray-300 dark:text-gray-600"
+          className="mb-4 h-14 w-14 text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark"
           aria-hidden="true"
         />
-        <h1 className="mb-2 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white">
+        <h1 className="mb-2 font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
           Tu carrito está vacío
         </h1>
-        <p className="mb-6 text-gray-500 sm:mb-8 dark:text-gray-400">
+        <p className="mb-6 font-body text-body-md text-mimo-on-surface-variant sm:mb-8 dark:text-mimo-on-surface-variant-dark">
           ¿No sabés qué llevar? Mirá nuestro catálogo.
         </p>
-        <Link href="/productos" className={`${primaryLink} sm:w-auto sm:px-8`}>
+        <Link href="/productos" className="mimo-btn-primary h-12 sm:w-auto sm:px-8">
           Ver productos
         </Link>
       </div>
@@ -67,16 +63,15 @@ export default function CartPage() {
   };
 
   return (
-    // pb-28 deja lugar a la barra fija de mobile
     <div className="container-page py-6 pb-28 sm:py-12 lg:pb-12">
       <div className="mb-5 flex items-center justify-between gap-3 sm:mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white">
+        <h1 className="font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
           Tu carrito
         </h1>
         <button
           type="button"
           onClick={handleClear}
-          className="text-sm text-gray-500 hover:text-red-600 hover:underline dark:text-gray-400 dark:hover:text-red-400"
+          className="font-body text-body-sm text-mimo-on-surface-variant hover:text-mimo-error hover:underline dark:text-mimo-on-surface-variant-dark dark:hover:text-mimo-error-dark"
         >
           Vaciar carrito
         </button>
@@ -97,9 +92,9 @@ export default function CartPage() {
             return (
               <li
                 key={item.id}
-                className="card flex gap-3 p-3 sm:gap-4 sm:p-4 dark:border-gray-800 dark:bg-gray-900"
+                className="flex gap-3 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-3 shadow-mimo sm:gap-4 sm:p-4 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark"
               >
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-50 sm:h-28 sm:w-28 dark:border-gray-800 dark:bg-gray-800">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-mimo-md border border-mimo-outline-variant bg-mimo-surface-container-low sm:h-28 sm:w-28 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-low-dark">
                   {item.imageUrl ? (
                     <Image
                       src={item.imageUrl}
@@ -110,7 +105,7 @@ export default function CartPage() {
                       unoptimized
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-gray-400 dark:text-gray-600">
+                    <div className="flex h-full items-center justify-center font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
                       Sin foto
                     </div>
                   )}
@@ -119,14 +114,14 @@ export default function CartPage() {
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="line-clamp-2 text-sm font-semibold text-gray-900 sm:text-lg dark:text-gray-100">
+                      <h3 className="line-clamp-2 font-headline text-body-md text-mimo-on-surface sm:text-title-md dark:text-mimo-on-surface-dark">
                         {item.title}
                       </h3>
-                      <p className="mt-0.5 text-xs text-gray-500 sm:text-sm dark:text-gray-400">
+                      <p className="mt-0.5 font-body text-label-sm text-mimo-on-surface-variant sm:text-body-sm dark:text-mimo-on-surface-variant-dark">
                         Color: {item.color}
                       </p>
                       {sizes && (
-                        <p className="text-xs text-gray-500 sm:text-sm dark:text-gray-400">
+                        <p className="font-body text-label-sm text-mimo-on-surface-variant sm:text-body-sm dark:text-mimo-on-surface-variant-dark">
                           {sizes}
                         </p>
                       )}
@@ -135,14 +130,14 @@ export default function CartPage() {
                       type="button"
                       onClick={() => removeItem(item.id)}
                       aria-label={`Quitar ${item.title}`}
-                      className="-mr-2 -mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-500 dark:text-gray-500 dark:hover:bg-red-950/30 dark:hover:text-red-400"
+                      className="-mr-2 -mt-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-mimo-on-surface-variant hover:bg-mimo-error-container hover:text-mimo-error dark:text-mimo-on-surface-variant-dark dark:hover:bg-mimo-error-container-dark dark:hover:text-mimo-error-dark"
                     >
-                      <Trash2 className="h-5 w-5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
 
                   <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-                    <div className="flex items-center overflow-hidden rounded-lg border border-gray-300 dark:border-gray-700">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-mimo-outline-variant bg-mimo-surface-container-lowest px-1.5 py-0.5 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
@@ -150,10 +145,10 @@ export default function CartPage() {
                         aria-label="Restar una unidad"
                         className={qtyBtn}
                       >
-                        <Minus className="h-4 w-4" />
+                        <Minus className="h-3.5 w-3.5" />
                       </button>
                       <span
-                        className="w-8 text-center font-medium text-gray-900 dark:text-white"
+                        className="min-w-4 text-center font-mono text-body-sm tabular-nums text-mimo-on-surface dark:text-mimo-on-surface-dark"
                         aria-live="polite"
                       >
                         {item.quantity}
@@ -164,16 +159,16 @@ export default function CartPage() {
                         aria-label="Sumar una unidad"
                         className={qtyBtn}
                       >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
                     <div className="text-right">
-                      <span className="block text-base font-bold text-gray-900 sm:text-xl dark:text-white">
+                      <span className="block font-headline text-title-md tabular-nums text-mimo-on-surface sm:text-title-lg dark:text-mimo-on-surface-dark">
                         {formatPrice(item.price * item.quantity)}
                       </span>
                       {item.quantity > 1 && (
-                        <span className="block text-xs text-gray-400 dark:text-gray-500">
+                        <span className="block font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
                           {formatPrice(item.price)} c/u
                         </span>
                       )}
@@ -185,18 +180,18 @@ export default function CartPage() {
           })}
         </ul>
 
-        {/* Resumen de compra (en mobile queda debajo de la lista) */}
+        {/* Resumen de compra */}
         <aside className="lg:col-span-1">
-          <div className="card p-4 sm:p-6 lg:sticky lg:top-24 dark:border-gray-800 dark:bg-gray-900">
-            <h2 className="mb-4 text-lg font-bold text-gray-900 sm:text-xl dark:text-white">
+          <div className="rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 shadow-mimo sm:p-6 lg:sticky lg:top-24 dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
+            <h2 className="mb-4 font-headline text-title-lg text-mimo-on-surface sm:text-headline-md dark:text-mimo-on-surface-dark">
               Resumen de compra
             </h2>
-            <div className="mb-4 space-y-3 border-b border-gray-200 pb-4 text-sm text-gray-600 sm:mb-6 sm:pb-6 dark:border-gray-800 dark:text-gray-400">
+            <div className="mb-4 space-y-3 border-b border-mimo-outline-variant pb-4 font-body text-body-sm text-mimo-on-surface-variant sm:mb-6 sm:pb-6 dark:border-mimo-outline-variant-dark dark:text-mimo-on-surface-variant-dark">
               <div className="flex justify-between gap-2">
                 <span>
                   Subtotal ({count} {count === 1 ? "producto" : "productos"})
                 </span>
-                <span>{formatPrice(total)}</span>
+                <span className="tabular-nums">{formatPrice(total)}</span>
               </div>
               <div className="flex justify-between gap-2">
                 <span>Envío</span>
@@ -204,21 +199,20 @@ export default function CartPage() {
               </div>
             </div>
             <div className="mb-4 flex items-center justify-between sm:mb-6">
-              <span className="text-lg font-bold text-gray-900 dark:text-white">
+              <span className="font-headline text-title-lg text-mimo-on-surface dark:text-mimo-on-surface-dark">
                 Total
               </span>
-              <span className="text-xl font-bold text-brand-700 sm:text-2xl dark:text-brand-400">
+              <span className="font-headline text-headline-md tabular-nums text-mimo-primary sm:text-headline-lg dark:text-mimo-primary-dark">
                 {formatPrice(total)}
               </span>
             </div>
 
-            {/* En desktop; en mobile se usa la barra fija */}
-            <Link href="/checkout" className={`${primaryLink} hidden lg:flex`}>
-              Iniciar compra <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            <Link href="/checkout" className="mimo-btn-primary hidden h-12 w-full lg:inline-flex">
+              Iniciar compra <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/productos"
-              className="mt-3 block text-center text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
+              className="mt-3 block text-center font-label text-label-lg text-mimo-primary hover:underline dark:text-mimo-primary-dark"
             >
               Seguir comprando
             </Link>
@@ -226,19 +220,19 @@ export default function CartPage() {
         </aside>
       </div>
 
-      {/* Barra fija inferior (solo mobile y tablet) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur lg:hidden dark:border-gray-800 dark:bg-gray-950/95">
+      {/* Barra fija inferior (mobile/tablet) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-mimo-outline-variant bg-mimo-surface-container-lowest/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur lg:hidden dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark/95">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
           <div className="shrink-0">
-            <span className="block text-xs text-gray-500 dark:text-gray-400">
+            <span className="block font-body text-label-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
               Total
             </span>
-            <span className="text-lg font-bold text-gray-900 dark:text-white">
+            <span className="font-headline text-title-lg tabular-nums text-mimo-on-surface dark:text-mimo-on-surface-dark">
               {formatPrice(total)}
             </span>
           </div>
-          <Link href="/checkout" className={primaryLink}>
-            Iniciar compra <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          <Link href="/checkout" className="mimo-btn-primary h-11 flex-1">
+            Iniciar compra <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

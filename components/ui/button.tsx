@@ -14,15 +14,23 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex items-center justify-center gap-2 rounded-full font-label transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mimo-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-mimo-primary-dark dark:focus-visible:ring-offset-mimo-background-dark",
           {
-            "bg-accent-500 text-white hover:bg-accent-600 focus:ring-accent-500": variant === "primary",
-            "bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-600": variant === "secondary",
-            "border border-gray-300 bg-white text-gray-700 hover:border-brand-500 hover:text-brand-600 focus:ring-brand-500": variant === "outline",
-            "text-gray-700 hover:bg-gray-100 focus:ring-gray-500": variant === "ghost",
-            "px-3 py-1.5 text-sm": size === "sm",
-            "px-4 py-2.5 text-base": size === "md",
-            "px-6 py-3 text-lg": size === "lg",
+            // Primary
+            "bg-mimo-primary text-mimo-on-primary hover:opacity-90 dark:bg-mimo-primary-dark dark:text-mimo-on-primary-dark":
+              variant === "primary",
+            // Secondary
+            "bg-mimo-secondary text-mimo-on-secondary hover:opacity-90 dark:bg-mimo-secondary-dark dark:text-mimo-on-secondary-dark":
+              variant === "secondary",
+            // Outline
+            "border border-mimo-outline-variant bg-mimo-surface-container-lowest text-mimo-on-surface hover:bg-mimo-surface-container-low dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark":
+              variant === "outline",
+            // Ghost
+            "text-mimo-on-surface hover:bg-mimo-surface-container-low dark:text-mimo-on-surface-dark dark:hover:bg-mimo-surface-container-low-dark":
+              variant === "ghost",
+            "h-8 px-3 text-label-sm": size === "sm",
+            "h-11 px-5 text-label-lg": size === "md",
+            "h-12 px-6 text-label-lg": size === "lg",
           },
           className
         )}

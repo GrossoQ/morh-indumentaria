@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 
 export default function ContactoPage() {
   return (
-    <div className="container-page py-8 sm:py-12 max-w-2xl">
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">
+    <div className="container-page max-w-2xl py-8 sm:py-12">
+      <h1 className="mb-6 font-headline text-headline-lg-mobile text-mimo-on-surface sm:text-headline-lg dark:text-mimo-on-surface-dark">
         Contacto
       </h1>
-      
-      <p className="text-gray-600 dark:text-gray-300 mb-8">
+
+      <p className="mb-8 font-body text-body-md text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
         ¿Tenés alguna consulta? Escribinos y te respondemos a la brevedad.
       </p>
 
@@ -23,37 +23,49 @@ export default function ContactoPage() {
           href="https://wa.me/5491100000000"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:border-brand-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-700"
+          className="flex items-center gap-4 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 shadow-mimo transition-colors hover:border-mimo-primary dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:hover:border-mimo-primary-dark"
         >
-          <div className="rounded-full bg-green-100 p-3 dark:bg-green-900/30">
-            <MessageCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mimo-secondary-container text-mimo-on-secondary-container dark:bg-mimo-secondary-container-dark dark:text-mimo-on-secondary-container-dark">
+            <MessageCircle className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <p className="font-semibold text-gray-900 dark:text-white">WhatsApp</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">+54 9 11 0000-0000</p>
+            <p className="font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+              WhatsApp
+            </p>
+            <p className="font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+              +54 9 11 0000-0000
+            </p>
           </div>
         </a>
 
         <a
           href="mailto:hola@morh.com.ar"
-          className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:border-brand-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-700"
+          className="flex items-center gap-4 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 shadow-mimo transition-colors hover:border-mimo-primary dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark dark:hover:border-mimo-primary-dark"
         >
-          <div className="rounded-full bg-brand-100 p-3 dark:bg-brand-900/30">
-            <Mail className="h-6 w-6 text-brand-600 dark:text-brand-400" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mimo-primary-container text-mimo-on-primary-container dark:bg-mimo-primary-container-dark dark:text-mimo-on-primary-container-dark">
+            <Mail className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <p className="font-semibold text-gray-900 dark:text-white">Email</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">hola@morh.com.ar</p>
+            <p className="font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+              Email
+            </p>
+            <p className="font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+              hola@morh.com.ar
+            </p>
           </div>
         </a>
 
-        <div className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <div className="rounded-full bg-accent-100 p-3 dark:bg-accent-900/30">
-            <MapPin className="h-6 w-6 text-accent-600 dark:text-accent-400" />
+        <div className="flex items-center gap-4 rounded-mimo-lg border border-mimo-outline-variant bg-mimo-surface-container-lowest p-4 shadow-mimo dark:border-mimo-outline-variant-dark dark:bg-mimo-surface-container-lowest-dark">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mimo-tertiary-container text-mimo-on-tertiary-container dark:bg-mimo-tertiary-container-dark dark:text-mimo-on-tertiary-container-dark">
+            <MapPin className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <p className="font-semibold text-gray-900 dark:text-white">Dirección</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">[completar con tu dirección]</p>
+            <p className="font-headline text-title-md text-mimo-on-surface dark:text-mimo-on-surface-dark">
+              Dirección
+            </p>
+            <p className="font-body text-body-sm text-mimo-on-surface-variant dark:text-mimo-on-surface-variant-dark">
+              [completar con tu dirección]
+            </p>
           </div>
         </div>
       </div>

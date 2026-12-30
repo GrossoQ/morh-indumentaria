@@ -11,7 +11,7 @@ const config: Config = {
   theme: {
     extend: {
       // ============================================================
-      // FUENTES (Mimo Ambos)
+      // FUENTES
       // ============================================================
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
@@ -24,51 +24,10 @@ const config: Config = {
       },
 
       // ============================================================
-      // COLORES — Viejos (brand, surgical, accent) se mantienen
-      // en paralelo hasta terminar la migración.
-      // Nuevos tokens: mimo-* (light) y mimo-*-dark (dark)
+      // COLORES — Mimo Ambos (light + dark)
       // ============================================================
       colors: {
-        // --- VIEJOS (se mantienen en paralelo) ---
-        brand: {
-          50:  "#eff9fb",
-          100: "#d6f0f5",
-          200: "#b1e2eb",
-          300: "#7ccddd",
-          400: "#3fb1c9",
-          500: "#2496af",
-          600: "#1f7a92",
-          700: "#1f6478",
-          800: "#215363",
-          900: "#1f4654",
-          950: "#0f2c38",
-        },
-        surgical: {
-          50:  "#f0fdf5",
-          100: "#dcfce8",
-          200: "#bbf7d0",
-          300: "#86efac",
-          400: "#4ade80",
-          500: "#22c55e",
-          600: "#16a34a",
-          700: "#15803d",
-          800: "#166534",
-          900: "#14532d",
-        },
-        accent: {
-          50:  "#fff7ed",
-          100: "#ffedd5",
-          200: "#fed7aa",
-          300: "#fdba74",
-          400: "#fb923c",
-          500: "#f97316",
-          600: "#ea580c",
-          700: "#c2410c",
-          800: "#9a3412",
-          900: "#7c2d12",
-        },
-
-        // --- NUEVOS (Mimo Ambos, light) ---
+        // --- light ---
         "mimo-primary": "#24657E",
         "mimo-on-primary": "#FFFFFF",
         "mimo-primary-container": "#8ECAE6",
@@ -107,7 +66,7 @@ const config: Config = {
         "mimo-lilac-container": "#E6D9F7",
         "mimo-on-lilac-container": "#4B356B",
 
-        // --- NUEVOS (Mimo Ambos, dark) ---
+        // --- dark ---
         "mimo-primary-dark": "#B0E5FF",
         "mimo-on-primary-dark": "#003546",
         "mimo-primary-container-dark": "#8ECAE6",
@@ -148,8 +107,7 @@ const config: Config = {
       },
 
       // ============================================================
-      // BORDER RADIUS (Mimo Ambos)
-      // Se agregan como mimo-* para no pisar los existentes
+      // BORDER RADIUS
       // ============================================================
       borderRadius: {
         "mimo-sm": "8px",
@@ -160,7 +118,7 @@ const config: Config = {
       },
 
       // ============================================================
-      // SPACING (Mimo Ambos)
+      // SPACING
       // ============================================================
       spacing: {
         "gutter-xs": "4px",
@@ -173,7 +131,7 @@ const config: Config = {
       },
 
       // ============================================================
-      // FONT SIZE (Mimo Ambos)
+      // FONT SIZE
       // ============================================================
       fontSize: {
         "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.5px", fontWeight: "600" }],
@@ -192,16 +150,14 @@ const config: Config = {
       },
 
       // ============================================================
-      // SHADOWS (se mantienen los existentes + nuevo mimo)
+      // SHADOWS
       // ============================================================
       boxShadow: {
-        card: "0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06)",
-        "card-hover": "0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.08)",
         "mimo": "0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04)",
       },
 
       // ============================================================
-      // TRANSITIONS (Mimo Ambos)
+      // TRANSITIONS
       // ============================================================
       transitionDuration: {
         "state-change": "150ms",
